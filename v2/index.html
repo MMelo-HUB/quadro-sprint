@@ -87,8 +87,8 @@ details.rbk>summary b{color:var(--blue2);font-size:1.05em;margin-right:.3em}deta
 .prt{align-self:flex-start;font-size:.7em;font-weight:800;border-radius:6px;padding:0 .4em;text-transform:uppercase;letter-spacing:.03em}.prt.urg{background:#fde2e2;color:#a12a2a}.prt.imp{background:#fff1dc;color:#9a4b00}.prt.med{background:#e7efff;color:#2c4ea0}
 .sbghost{position:fixed;z-index:99;pointer-events:none;opacity:.9;box-shadow:0 6px 18px rgba(0,0,0,.18);border-color:var(--orange)!important;background:var(--orangeL)!important}.sbm.arrastando{opacity:.4}body.sbdrag{cursor:grabbing;user-select:none}button.sbm{touch-action:none}
 .sbh{display:flex;align-items:center;gap:.6em;flex-wrap:wrap}.sbparte{margin-left:auto;font-size:.9em;font-weight:700;color:var(--muted);text-transform:none;letter-spacing:0;display:flex;align-items:center;gap:.4em}.sbparte select{width:auto;font-size:.95em;padding:.15em .3em}
-.grade td.gcard{position:relative;user-select:none;-webkit-user-select:none}.grade td[data-drag]{cursor:grab;touch-action:none}.rsz{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:26px;height:9px;border-radius:5px;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.25);cursor:ns-resize;touch-action:none;z-index:3}
-.rsz::before{content:"";position:absolute;left:6px;right:6px;top:3px;border-top:1px solid rgba(0,0,0,.45);border-bottom:1px solid rgba(0,0,0,.45);height:1px}.rsz{opacity:0;transition:opacity .2s}.grade td.gcard:hover .rsz{opacity:.8!important}.grade td.gcard.recem .rsz{animation:rszpisca 5s forwards}
+.grade .gcard{position:relative;user-select:none;-webkit-user-select:none}.grade [data-drag]{cursor:grab;touch-action:none}.rsz{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:26px;height:9px;border-radius:5px;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.25);cursor:ns-resize;touch-action:none;z-index:3}
+.rsz::before{content:"";position:absolute;left:6px;right:6px;top:3px;border-top:1px solid rgba(0,0,0,.45);border-bottom:1px solid rgba(0,0,0,.45);height:1px}.rsz{opacity:0;transition:opacity .2s}.grade .gcard:hover .rsz{opacity:.8!important}.grade .gcard.recem .rsz{animation:rszpisca 5s forwards}
 @keyframes rszpisca{0%,70%{opacity:.8}100%{opacity:0}}@media (hover:none){.rsz{display:none}}
 .trbt{display:flex;flex-wrap:wrap;gap:.4em;align-items:center;padding:.3em 0}.trbt .ct{width:100%;font-size:.8em}
 .rszov{position:fixed;z-index:98;pointer-events:none;border:2px dashed var(--blue);background:rgba(37,99,235,.10);border-radius:8px;display:flex;align-items:flex-end;justify-content:center;font-weight:800;color:var(--blue2);font-size:.8em;padding-bottom:2px}body.rszando{cursor:ns-resize;user-select:none}
@@ -387,28 +387,40 @@ table.disp tr.ok td:first-child b::after{content:" ✓";color:#1e7a45}table.disp
 .grade th.t{width:4.5em;text-align:right;vertical-align:top}
 .grade{--rh:4.4em;--gap:calc(6px + .3em)}
 .grade .gx{position:relative;height:calc(var(--rh) * var(--n) + var(--gap) * (var(--n) - 1));overflow:hidden}
-.grade .gx.n1 b{-webkit-line-clamp:2!important}
+.grade .gx.n1 b{-webkit-line-clamp:1!important}.grade .gx.n1 small{display:none}
+.grade .gx.n2 b{-webkit-line-clamp:2!important}
+.grade th.t{position:relative;padding:0 .2em}.grade th.t .tlab{position:absolute;top:0;right:.2em;z-index:2}.grade th.t .th2{position:absolute;right:.2em;top:calc(var(--i) * 25% + 2px)}
+.grade td.tcol{padding:0;background:none;border:0;cursor:default;overflow:visible}
+.grade .tc{--H:4.4em;--G:4px;position:relative;height:calc(var(--H) * 4 + var(--G) * 3)}
+.grade .tc>.hb,.grade .tc>.gi{position:absolute;left:0;right:0;box-sizing:border-box;border-radius:6px;border:1.5px solid transparent;overflow:hidden}
+.grade .tc>.hb{top:calc((var(--H) + var(--G)) * var(--i));height:var(--H);background:var(--bg);cursor:pointer}.grade .tc>.hb.hj{background:#fdf3ea}.grade .tc>.hb:hover{border-color:var(--blue)}
+.grade .tc>.hb.fora{background:repeating-linear-gradient(135deg,rgba(100,116,139,.07) 0 6px,transparent 6px 12px);cursor:not-allowed}
+.grade .tc>.gi{top:calc((var(--H) + var(--G)) / 2 * var(--s));height:calc((var(--H) + var(--G)) / 2 * var(--n) - var(--G));padding:.15em .3em;line-height:1.15;cursor:pointer;z-index:1}
+.grade .gi.n1 b{-webkit-line-clamp:1!important}.grade .gi.n1 small{display:none}.grade .gi.n2 b{-webkit-line-clamp:2!important}
+.grade .tc>.mk{position:absolute;left:-.1em;right:-.1em;z-index:2;margin:0;box-sizing:border-box;display:flex;align-items:center;line-height:1;top:calc((var(--H) + var(--G)) / 2 * var(--s));height:max(1.4em,calc((var(--H) + var(--G)) / 2 * var(--d) - 2px))}
+.grade .tc>.dropbox{position:absolute;left:0;right:0;z-index:3;pointer-events:none;border:2px dashed var(--blue);background:rgba(37,99,235,.12);border-radius:6px;top:calc((var(--H) + var(--G)) / 2 * var(--s));height:calc((var(--H) + var(--G)) / 2 * var(--n) - var(--G));display:flex;align-items:flex-start;justify-content:center;font-weight:800;color:var(--blue2);font-size:.9em}
+.ghostw .gi{display:block;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:6px;font-size:.68em;padding:.15em .3em;background:color-mix(in srgb,var(--c) 14%,#fff);border-left:5px solid var(--c)}.ghostw .gi .rsz{display:none}
 .grade .gx .mk{position:absolute;left:0;right:0;margin:0;box-sizing:border-box;display:flex;align-items:center;line-height:1;padding:0 .35em;
   top:calc((100% + var(--gap)) * var(--j) / var(--n) + ((100% + var(--gap)) / var(--n) - var(--gap)) * var(--o));
   height:calc(((100% + var(--gap)) / var(--n) - var(--gap)) * var(--d))}
-.grade td.gcard .gx .mk,.grade td.gcomp .gx .mk{left:-.1em;right:-.1em}
+.grade .gcard .gx .mk,.grade .gcomp .gx .mk{left:-.1em;right:-.1em}
 .grade td{height:auto;border-radius:6px;background:var(--bg);font-size:.68em;line-height:1.15;padding:.15em .3em;overflow:hidden;cursor:pointer;vertical-align:top;border:1.5px solid transparent}
 .grade td.vazio:hover{border-color:var(--blue)}
-.grade td.gcomp{background:#dfe4ee;color:var(--muted);border-left:4px solid #c3cad8}
-.grade td.gcard{background:color-mix(in srgb,var(--c) 14%,#fff);border:1.5px solid color-mix(in srgb,var(--c) 45%,#fff);border-left:5px solid var(--c);color:var(--ink)}
-.grade td.gcard b,.grade td.gcomp b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:1.05em;line-height:1.2}
-.grade td.gcard small,.grade td.gcomp small{display:block;color:var(--muted);font-size:.9em;margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.grade td.gconc{opacity:.55}
+.grade .gcomp{background:#dfe4ee;color:var(--muted);border-left:4px solid #c3cad8}
+.grade .gcard{background:color-mix(in srgb,var(--c) 14%,#fff);border:1.5px solid color-mix(in srgb,var(--c) 45%,#fff);border-left:5px solid var(--c);color:var(--ink)}
+.grade .gcard b,.grade .gcomp b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:1.05em;line-height:1.2}
+.grade .gcard small,.grade .gcomp small{display:block;color:var(--muted);font-size:.9em;margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grade .gconc{opacity:.55}
 .grade td.hj{background:#fdf3ea}
 .grade th.hoje{color:var(--orange)}
 .grade tr.sep td{height:.3em;background:none;cursor:default;padding:0;border:0}
-.grade td[data-drag]{cursor:grab;touch-action:none}.grade td.arrastando{opacity:.35}
+.grade [data-drag]{cursor:grab;touch-action:none}.grade .arrastando{opacity:.35}
 .ghostw{position:fixed;z-index:999;pointer-events:none;font-size:var(--gfs,1em)}.ghostw td{display:block;box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:6px;font-size:.68em;padding:.15em .3em;background:color-mix(in srgb,var(--c) 14%,#fff);border-left:5px solid var(--c)}
-.grade td.drop{outline:2px dashed var(--blue);outline-offset:-2px;background:#e8f0ff}.grade td.dropno{outline:2px dashed var(--no);outline-offset:-2px}
+.grade .drop{outline:2px dashed var(--blue);outline-offset:-2px;background:#e8f0ff}.grade .dropno{outline:2px dashed var(--no);outline-offset:-2px}
 body.tirando .gw{outline:3px dashed var(--no);outline-offset:4px;border-radius:8px}body.tirando::after{content:"Solte fora da grade pra tirar a ação";position:fixed;left:50%;bottom:1.2em;transform:translateX(-50%);background:var(--no);color:#fff;padding:.5em 1em;border-radius:10px;font-weight:700;z-index:1000}
 table.det td:first-child{color:var(--muted);font-weight:600;white-space:nowrap;width:8em;vertical-align:top}
-.grade .mk{cursor:pointer}.grade td.grito{cursor:pointer}
-.grade td.sel{outline:3px solid var(--orange)}
+.grade .mk{cursor:pointer}.grade .grito{cursor:pointer}
+.grade .gi.sel{outline:3px solid var(--orange)}
 .encaixar{display:flex;flex-wrap:wrap;gap:.4em;margin:.3em 0 .5em}
 .encaixar button{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:.35em .7em;text-align:left;font-size:.85em;max-width:22em}
 .encaixar button.on{border-color:var(--orange);background:var(--orangeL)}
@@ -567,7 +579,12 @@ const nome=id=>id==="fora"?"alguém de fora":((pessoa(id)||{}).n||id||"");
 const rotB=b=>'<span class="bn">↳ '+esc(b.n)+'<em>bolsista</em></span>';
 const rot=p=>p.bol?'<span style="font-weight:500;color:var(--muted)">↳ '+esc(p.n)+' <small>(bolsista)</small></span>':esc(p.n);
 const partesDia=p=>{const x=pessoa(p);return x&&x.bol?Math.max(1,Math.min(8,Math.round(x.hsem/5))):(x&&x.hdia?Math.max(1,Math.min(8,x.hdia)):8)};
-const TURNOS=["Manhã","Tarde","Noite"];const NPT=12;const turnoDe=pt=>Math.floor(pt/4);const fimTurno=pt=>(turnoDe(pt)+1)*4;const turnoNome=pt=>TURNOS[turnoDe(pt)].toLowerCase();
+/* grade em partes de 30 min: 8 por turno (índice 0-7 manhã, 8-15 tarde, 16-23 noite). Chave nova "AAAA-MM-DD@SS";
+   a antiga "AAAA-MM-DD#H" (parte de 1h) continua valendo e é lida como as duas meias horas dela */
+const TURNOS=["Manhã","Tarde","Noite"];const SPT=8;const NPT=24;const turnoDe=pt=>Math.floor(pt/SPT);const fimTurno=pt=>(turnoDe(pt)+1)*SPT;const turnoNome=pt=>TURNOS[turnoDe(pt)].toLowerCase();const turnoNomeH=h=>TURNOS[Math.floor(h/4)].toLowerCase();
+const kk=(d,s)=>d+"@"+String(s).padStart(2,"0");const pk=k=>{const i=k.indexOf("@");return i>0?[k.slice(0,i),+k.slice(i+1)]:[k.split("#")[0],2*(+k.split("#")[1]||0)]};
+const BLM=new WeakMap();function blN(a){if(!Array.isArray(a)||!a.length)return [];if(BLM.has(a))return BLM.get(a);const o=new Set();a.forEach(b=>{b=String(b);if(b.includes("@"))o.add(b);else{const [d,p]=b.split("#");o.add(kk(d,2*(+p)));o.add(kk(d,2*(+p)+1))}});const r=[...o].sort();BLM.set(a,r);return r}
+const bl=x=>blN(x&&x.blocos);const hx=n=>n===1?"30min":fh(n/2)+"h";
 /* horas de trabalho da pessoa: começa na parte hini (0 = 1ª hora da manhã) e segue pelas horas do dia, atravessando turnos */
 const iniDe=p=>{const x=pessoa(p);return Math.max(0,Math.min(NPT-1,+(x&&x.hini)||0))};
 /* sem horário fixo: todos os turnos ficam disponíveis pra todo mundo */const trabalha=(p,pt)=>true;
@@ -826,8 +843,8 @@ const diasSp=()=>{const sp=sprint();return sp?diasUteis(sp.ini,sp.fim):[]};
 const hrs=a=>a.reduce((t,[,c])=>t+(+c.esf||0),0);
 const corDe=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))%360;return "hsl("+h+",50%,40%)"};
 function compsSprint(){const sid=S.cfg.sprint;return Object.entries(S.comp).filter(([,x])=>x&&!x.apagado&&x.sprint===sid)}
-function ocup(p){const m={};const x=pessoa(p);ritos().forEach((r,i)=>{if(!ritoParticipa(r,x))return;const pts=ritoPartes(r);ritoDias(r).forEach(d=>pts.forEach(pt=>{m[d+"#"+pt]={k:"rito",id:"rito-"+i+"-"+d,ri:i,t:r.n,h:r.hora,min:r.min}}))});compsSprint().forEach(([id,x])=>{if(x.pessoa===p||x.pessoa==="equipe")(x.blocos||[]).forEach(b=>{if(!m[b])m[b]={k:"comp",id,t:x.t}})});
-  cardsSprint().forEach(([id,c])=>{if(ehDe(c,p))(c.blocos||[]).forEach(b=>{if(!m[b])m[b]={k:"card",id,t:c.t}})});return m}
+function ocup(p){const m={};const x=pessoa(p);ritos().forEach((r,i)=>{if(!ritoParticipa(r,x))return;const pts=ritoPartes(r);ritoDias(r).forEach(d=>pts.forEach(pt=>{m[kk(d,pt)]={k:"rito",id:"rito-"+i+"-"+d,ri:i,t:r.n,h:r.hora,min:r.min}}))});compsSprint().forEach(([id,x])=>{if(x.pessoa===p||x.pessoa==="equipe")bl(x).forEach(b=>{if(!m[b])m[b]={k:"comp",id,t:x.t}})});
+  cardsSprint().forEach(([id,c])=>{if(ehDe(c,p))bl(c).forEach(b=>{if(!m[b])m[b]={k:"card",id,t:c.t}})});return m}
 function lerRitos(){const R=ritos().map(r=>({...r}));document.querySelectorAll("[data-rt]").forEach(el=>{const [i,k]=el.dataset.rt.split(":");if(!R[i])return;R[i][k]=k==="datas"?lerDatas(el.value):k==="min"||k==="dow"?Math.max(0,+el.value||0):el.value.trim()});return R}
 const fh=n=>String(n).replace(".",",");
 /* ritos da equipe: cadastrados uma vez na aba Sprint, descontam da capacidade de quem participa */
@@ -837,7 +854,7 @@ const DOWTX={1:"segunda",2:"terça",3:"quarta",4:"quinta",5:"sexta"};
 const ritoOk=r=>{if(r.dow)return r;const t=String(r.dia||"").toLowerCase();const d=+(Object.entries(DOWTX).find(([,v])=>t.includes(v))||[1])[0];return {...r,q:r.q==="dia"?"dia":"sprint",dow:d,oc:"u"}};
 const expd=()=>({m:(S.cfg.exp&&S.cfg.exp.m)||"08:00",t:(S.cfg.exp&&S.cfg.exp.t)||"13:00",n:(S.cfg.exp&&S.cfg.exp.n)||"18:00"});
 const hmin=x=>{const [h,m]=String(x||"").split(":").map(Number);return (h||0)*60+(m||0)};
-const slotMin=pt=>{const E=expd();return hmin([E.m,E.t,E.n][turnoDe(pt)])+(pt%4)*60};
+const slotMin=pt=>{const E=expd();return hmin([E.m,E.t,E.n][turnoDe(pt)])+(pt%SPT)*30};
 const slotHora=pt=>{const m=slotMin(pt);return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
 const ritos=()=>(Array.isArray(S.cfg.ritos)?S.cfg.ritos:RITOS0).map(ritoOk);
 /* em que dias da sprint o rito acontece */
@@ -851,28 +868,28 @@ function ritoDias(r){const ds=diasSp();if(r.q==="dia")return ds;if(r.q==="datas"
   if(r.q==="mes")return L.filter(d=>r.oc==="u"?addDias(d,7).slice(5,7)!==d.slice(5,7):Math.ceil(+d.slice(8,10)/7)===+(r.oc||1));if(!L.length)return [];const n=r.oc==="u"?L.length:+(r.oc||1);return [L[Math.min(n,L.length)-1]]}
 /* que partes do dia (0-3 manhã, 4-7 tarde) o rito ocupa, pelo horário e pelo início de cada turno */
 function ritoPartes(r,marca){const hm=x=>{const [h,m]=String(x||"").split(":").map(Number);return (h||0)*60+(m||0)};if(!r.hora)return [];const E=expd();const ini=hm(r.hora),fim=ini+Math.max(1,+r.min||0);const L=[];
-  for(let pt=0;pt<NPT;pt++){const a=slotMin(pt);const cob=Math.min(fim,a+60)-Math.max(ini,a);if(cob>0&&(marca?cob<30:cob>=30))L.push(pt)}return L}
+  for(let pt=0;pt<NPT;pt++){const a=slotMin(pt);const cob=Math.min(fim,a+30)-Math.max(ini,a);if(cob>0&&(marca?cob<30:cob>=30))L.push(pt)}return L}
 /* ritos curtos (menos de meia hora numa parte) não bloqueiam: viram lembrete dentro da parte */
 function ritoMarcas(p){const m={};const x=pessoa(p);const hm=v=>{const [h,mm]=String(v||"").split(":").map(Number);return (h||0)*60+(mm||0)};const E=expd();
   ritos().forEach((r,ri)=>{if(!ritoParticipa(r,x))return;const pts=ritoPartes(r,true);const ini=hm(r.hora),fim=ini+(+r.min||0);
-    ritoDias(r).forEach(d=>pts.forEach(pt=>{const a=slotMin(pt);const o=Math.max(0,ini-a),f=Math.min(60,fim-a);(m[d+"#"+pt]=m[d+"#"+pt]||[]).push({i:ri,t:r.n+" "+r.hora,o:o/60,d:Math.max(5,f-o)/60})}))});return m}
+    ritoDias(r).forEach(d=>pts.forEach(pt=>{const a=slotMin(pt);const o=Math.max(0,ini-a),f=Math.min(30,fim-a);const k=kk(d,pt);(m[k]=m[k]||[]).push({i:ri,t:r.n+" "+r.hora,o:o/30,d:Math.max(5,f-o)/30})}))});return m}
 const ritoParticipa=(r,x)=>x&&!x.bol&&temRaia(x)&&(r.quem!=="daily"||x.daily);
 /* tira das ações as horas que caíram em cima de um rito (voltam como "falta encaixar") */
 function liberaRitos(){let n=0;cardsSprint().forEach(([id,c])=>{const parts=[c.dono,...(c.com||[])].filter(Boolean);const bloq=new Set();
-  parts.forEach(p=>{const x=pessoa(p);ritos().forEach(r=>{if(!ritoParticipa(r,x))return;const pts=ritoPartes(r);ritoDias(r).forEach(d=>pts.forEach(pt=>bloq.add(d+"#"+pt)))})});
-  const nb=(c.blocos||[]).filter(b=>!bloq.has(b));if(nb.length!==(c.blocos||[]).length){n+=(c.blocos||[]).length-nb.length;salvaBlocos(id,nb)}});return n}
+  parts.forEach(p=>{const x=pessoa(p);ritos().forEach(r=>{if(!ritoParticipa(r,x))return;const pts=ritoPartes(r);ritoDias(r).forEach(d=>pts.forEach(pt=>bloq.add(kk(d,pt))))})});
+  const b0=bl(c);const nb=b0.filter(b=>!bloq.has(b));if(nb.length!==b0.length){n+=(b0.length-nb.length)/2;salvaBlocos(id,nb)}});return n}
 /* datas da sprint mudaram: o que caiu fora volta pra "Para encaixar"; ocorrência recorrente fora some (é gerada de novo na sprint dela) */
 const nomeAuto=(ini,fim)=>"Sprint "+dm(ini)+" a "+dm(fim);
 function foraSprint(ini,fim){let lib=0,rec=0;cardsSprint().forEach(([id,c])=>{if(c.estado==="conc")return;
   if(c.rec&&c.ini&&(c.ini<ini||c.ini>fim)){DB.set("cards",id,{apagado:true,foraDatas:true,atualizado:Date.now()});rec++;return}
-  const bl=c.blocos||[];const nb=bl.filter(b=>{const d=b.split("#")[0];return d>=ini&&d<=fim});if(nb.length!==bl.length){lib++;salvaBlocos(id,nb)}});return {lib,rec}}
+  const b0=bl(c);const nb=b0.filter(b=>{const d=pk(b)[0];return d>=ini&&d<=fim});if(nb.length!==b0.length){lib++;salvaBlocos(id,nb)}});return {lib,rec}}
 function ritosH(p){const x=pessoa(p);const m=ritos().reduce((t,r)=>ritoParticipa(r,x)?t+(+r.min||0)*ritoDias(r).length:t,0);return Math.round(m/30)/2}
-function capS(p){const total=diasSp().length*partesDia(p);const m=ocup(p);let comp=0,aloc=0;Object.values(m).forEach(v=>v.k==="rito"?0:v.k==="comp"?comp++:aloc++);
+function capS(p){const total=diasSp().length*partesDia(p);const m=ocup(p);let comp=0,aloc=0;Object.values(m).forEach(v=>v.k==="rito"?0:v.k==="comp"?comp+=.5:aloc+=.5);
   const rit=ritosH(p);const reserva=Math.round(total*0.2);const meta=Math.max(0,total-reserva-comp-rit);
   const my=cardsSprint().filter(([,c])=>ehDe(c,p));
   const plan=hrs(my.filter(([,c])=>c.plan!==false&&!catDe(c)));const np=hrs(my.filter(([,c])=>c.plan===false&&!catDe(c)));const mel=hrs(my.filter(([,c])=>ehMel(c)));const int=hrs(my.filter(([,c])=>catDe(c)&&!ehMel(c)));
   const pl=plan+mel+int;const livre=Math.max(0,total-comp-rit-aloc);const folga=Math.max(0,Math.floor(total-comp-rit-reserva-pl-np));
-  const semLugar=my.filter(([,c])=>c.estado!=="conc"&&(+c.esf||1)>(c.blocos||[]).length);
+  const semLugar=my.filter(([,c])=>c.estado!=="conc"&&(+c.esf||1)*2>bl(c).length);
   return {total,comp,rit,reserva,meta,plan,np,mel,int,pl,aloc,livre,folga,semLugar,my}}
 function trilhoUso(p){const C=capS(p);const my=C.my;const h=f=>hrs(my.filter(([,c])=>f(c)));
   const seg=[["s-rit",C.rit,"ritos da equipe"],["s-comp",C.comp,"compromissos fixos"],["s-ok",h(c=>c.plan!==false&&!catDe(c)&&c.estado==="conc"),"planejado e concluído"],["s-and",h(c=>c.plan!==false&&!catDe(c)&&c.estado!=="conc"),"planejado em aberto"],
@@ -898,95 +915,103 @@ let SEL=null;
 /* cor fixa por frente: cada projeto uma cor, interno roxo, sem frente cinza-azulado */
 const PALETA=["#1d4ed8","#b45309","#0f766e","#be185d","#4d7c0f","#0369a1","#9f1239","#a16207","#155e75","#7c2d12"];
 function corFrente(c){if(catDe(c))return "#6d28d9";if(!c.pj)return "#475569";const ids=Object.keys(S.projetos).sort();const i=ids.indexOf(c.pj);return PALETA[(i<0?0:i)%PALETA.length]}
-function gradeHtml(p){const dias=diasSp();const m=ocup(p);const mk=ritoMarcas(p);const mkh=(k,j)=>(mk[k]||[]).map(z=>'<span class="mk" data-rito="'+z.i+'" style="--j:'+(j||0)+';--o:'+z.o+';--d:'+z.d+'" title="'+esc(z.t)+'">'+esc(z.t)+'</span>').join("");const cx=(n,html)=>'<div class="gx n'+Math.min(n,3)+'" style="--n:'+n+'">'+html+'</div>';const usados=new Map();
-  const run=(d,pt,id)=>{let n=1;const fimT=fimTurno(pt);while(pt+n<fimT&&m[d+"#"+(pt+n)]&&m[d+"#"+(pt+n)].id===id)n++;return n};
+function gradeHtml(p){const dias=diasSp();const m=ocup(p);const mk=ritoMarcas(p);const usados=new Map();
+  const run=(d,pt,id)=>{let n=1;const fimT=fimTurno(pt);while(pt+n<fimT&&m[kk(d,pt+n)]&&m[kk(d,pt+n)].id===id)n++;return n};
+  const item=(cls,s,n,attrs,inner,css)=>'<div class="gi '+cls+' n'+Math.min(n,3)+'" style="--s:'+s+';--n:'+n+(css||"")+'" '+attrs+'>'+inner+'</div>';
   let h='<div class="gw"><table class="grade"><thead><tr><th class="t"></th>'+dias.map(d=>'<th class="'+(d===HOJE?"hoje":"")+'">'+SEM[dow(d)]+'<br>'+dm(d)+'</th>').join("")+'</tr></thead><tbody>';
-  for(let pt=0;pt<NPT;pt++){const t=turnoDe(pt);
-    if(pt%4===0){if(t>0)h+='<tr class="sep"><td colspan="'+(dias.length+1)+'"></td></tr>';
-      if(turnoFechado(p,t)){const ids=new Set();dias.forEach(d=>{for(let j=pt;j<pt+4;j++){const v=m[d+"#"+j];if(v&&v.k!=="rito")ids.add(v.id)}});
-        h+='<tr class="tfech"><th class="t">'+TURNOS[t]+'</th><td colspan="'+dias.length+'"><button class="tbar" data-tur="'+esc(p)+'|'+t+'">▸ '+TURNOS[t]+' minimizada'+(ids.size?' · '+ids.size+' item(ns) aqui':'')+' · clique pra abrir</button></td></tr>';pt+=3;continue}}
-    h+='<tr><th class="t">'+(pt%4===0?TURNOS[t]+'<small class="thora">'+slotHora(pt)+'</small>'+'<button class="tmin" data-tur="'+esc(p)+'|'+t+'" title="Minimizar">–</button>':'')+'</th>'+dias.map(d=>{const k=d+"#"+pt,v=m[k];const hj=d===HOJE?" hj":"";
-      if(!v&&!trabalha(p,pt))return '<td class="fora'+hj+'" data-k="'+k+'" data-n="1" title="Fora do horário de trabalho">'+cx(1,mkh(k))+'</td>';
-      if(!v)return '<td class="vazio'+hj+(mk[k]?" commk":"")+'" data-k="'+k+'" data-n="1" data-g="'+k+'" data-gp="'+esc(p)+'">'+cx(1,mkh(k))+'</td>';
-      const ant=pt%4?m[d+"#"+(pt-1)]:null;if(ant&&ant.id===v.id)return "";
-      const n=run(d,pt,v.id);
-      if(v.k==="rito")return '<td class="gcomp grito" rowspan="'+n+'" data-k="'+k+'" data-n="'+n+'" data-rito="'+v.ri+'" title="'+esc(v.t+" · "+v.h+" · "+v.min+" min")+'">'+cx(n,'<b>'+esc(v.t)+'</b><small>'+esc(v.h)+' · '+v.min+' min</small>')+'</td>';
-      if(v.k==="comp")return '<td class="gcomp" rowspan="'+n+'" data-k="'+k+'" data-n="'+n+'" data-gc="'+v.id+'" title="'+esc(v.t)+'">'+cx(n,'<b>'+esc(v.t)+'</b><small>'+n+'h</small>')+'</td>';
-      const c=S.cards[v.id]||{};const cor=corFrente(c);usados.set(projNome(c).split(" › ")[0]||"Sem frente",cor);
-      return '<td class="gcard'+(SEL===v.id?" sel":"")+(RECEM&&RECEM.id===v.id&&Date.now()-RECEM.t<5000?" recem":"")+(c.estado==="conc"?" gconc":"")+'" rowspan="'+n+'" style="--c:'+cor+'" data-k="'+k+'" data-n="'+n+'" data-gk="'+k+'" data-gid="'+v.id+'"'+(podeMexer(c)?' data-drag="1"':'')+' title="'+esc(c.t+" · "+(projNome(c)||"sem frente")+" · "+EST[c.estado])+'">'+
-        cx(n,'<b>'+(c.estado==="conc"?"✓ ":"")+esc(c.t)+'</b><small>'+n+'h'+(projNome(c)?' · '+esc(projNome(c)):'')+'</small>'+Array.from({length:n},(_,j)=>mkh(d+"#"+(pt+j),j)).join("")+(podeMexer(c)&&c.estado!=="conc"?'<i class="rsz" title="Arraste pra aumentar ou diminuir"></i>':''))+'</td>'}).join("")+'</tr>'}
+  for(let t=0;t<3;t++){const t0=t*SPT;
+    if(t>0)h+='<tr class="sep"><td colspan="'+(dias.length+1)+'"></td></tr>';
+    if(turnoFechado(p,t)){const ids=new Set();dias.forEach(d=>{for(let j=t0;j<t0+SPT;j++){const v=m[kk(d,j)];if(v&&v.k!=="rito")ids.add(v.id)}});
+      h+='<tr class="tfech"><th class="t">'+TURNOS[t]+'</th><td colspan="'+dias.length+'"><button class="tbar" data-tur="'+esc(p)+'|'+t+'">▸ '+TURNOS[t]+' minimizada'+(ids.size?' · '+ids.size+' item(ns) aqui':'')+' · clique pra abrir</button></td></tr>';continue}
+    h+='<tr class="turno"><th class="t"><div class="tlab">'+TURNOS[t]+'<small class="thora">'+slotHora(t0)+'</small><button class="tmin" data-tur="'+esc(p)+'|'+t+'" title="Minimizar">–</button></div>'+
+      [1,2,3].map(i=>'<small class="thora th2" style="--i:'+i+'">'+slotHora(t0+2*i)+'</small>').join("")+'</th>'+
+      dias.map(d=>{const hj=d===HOJE?" hj":"";let x="";
+        for(let i=0;i<4;i++){const k=kk(d,t0+2*i);x+='<div class="hb'+hj+(trabalha(p,t0+2*i)?"":" fora")+'" style="--i:'+i+'" data-k="'+k+'" data-n="2" data-g="'+k+'" data-gp="'+esc(p)+'"></div>'}
+        for(let s=0;s<SPT;s++){const pt=t0+s,k=kk(d,pt),v=m[k];if(!v)continue;const ant=s?m[kk(d,pt-1)]:null;if(ant&&ant.id===v.id)continue;const n=run(d,pt,v.id);
+          if(v.k==="rito"){x+=item("gcomp grito",s,n,'data-k="'+k+'" data-n="'+n+'" data-rito="'+v.ri+'" title="'+esc(v.t+" · "+v.h+" · "+v.min+" min")+'"','<b>'+esc(v.t)+'</b><small>'+esc(v.h)+' · '+v.min+' min</small>');continue}
+          if(v.k==="comp"){x+=item("gcomp",s,n,'data-k="'+k+'" data-n="'+n+'" data-gc="'+v.id+'" title="'+esc(v.t)+'"','<b>'+esc(v.t)+'</b><small>'+hx(n)+'</small>');continue}
+          const c=S.cards[v.id]||{};const cor=corFrente(c);usados.set(projNome(c).split(" › ")[0]||"Sem frente",cor);
+          x+=item("gcard"+(SEL===v.id?" sel":"")+(RECEM&&RECEM.id===v.id&&Date.now()-RECEM.t<5000?" recem":"")+(c.estado==="conc"?" gconc":""),s,n,
+            'data-k="'+k+'" data-n="'+n+'" data-gk="'+k+'" data-gid="'+v.id+'"'+(podeMexer(c)?' data-drag="1"':'')+' title="'+esc(c.t+" · "+slotHora(pt)+" · "+hx(n)+" · "+(projNome(c)||"sem frente")+" · "+EST[c.estado])+'"',
+            '<b>'+(c.estado==="conc"?"✓ ":"")+esc(c.t)+'</b><small>'+slotHora(pt)+' · '+hx(n)+(projNome(c)?' · '+esc(projNome(c)):'')+'</small>'+(podeMexer(c)&&c.estado!=="conc"?'<i class="rsz" title="Arraste pra aumentar ou diminuir"></i>':''),';--c:'+cor)}
+        for(let s=0;s<SPT;s++)(mk[kk(d,t0+s)]||[]).forEach(z=>{x+='<span class="mk" data-rito="'+z.i+'" style="--s:'+(s+z.o)+';--d:'+z.d+'" title="'+esc(z.t)+'">'+esc(z.t)+'</span>'});
+        return '<td class="tcol"><div class="tc" data-k="'+kk(d,t0)+'" data-n="'+SPT+'">'+x+'</div></td>'}).join("")+'</tr>'}
   h+='</tbody></table></div>';
   if(usados.size||Object.values(m).some(v=>v.k==="comp"))h+='<div class="leg">'+[...usados].map(([nm,cor])=>'<span><i style="background:'+cor+'"></i>'+esc(nm)+'</span>').join("")+(Object.values(m).some(v=>v.k==="comp")?'<span><i style="background:#c3cad8"></i>compromisso fixo</span>':'')+'<span>✓ concluída</span></div>';
   return h}
-function salvaBlocos(id,nb){nb=[...new Set(nb)].sort();const c=S.cards[id];DB.set("cards",id,{blocos:nb,ini:nb.length?nb[0].split("#")[0]:(c.ini||null),atualizado:Date.now()})}
+function salvaBlocos(id,nb){nb=blN([...nb]);const c=S.cards[id];DB.set("cards",id,{blocos:nb,ini:nb.length?pk(nb[0])[0]:(c.ini||null),atualizado:Date.now()})}
 let TRECHO=null;const PARTE=0;
 function encaixa(id,k){const c=S.cards[id];if(!c)return;if(!podeMexer(c)){toast("Só quem é da raia mexe nessa ação.");return}
-  const [d,pt0]=k.split("#");const parts=[c.dono,...(c.com||[])].filter(Boolean);const m={};parts.forEach(x=>Object.assign(m,ocup(x)));Object.keys(m).forEach(b=>{if(m[b].id===id)delete m[b]});
-  const total=(+c.esf||1)-(c.blocos||[]).length;let rest=PARTE?Math.min(PARTE,total):total;if(total<=0){toast("Essa ação já está toda na grade.");SEL=null;render();return}const sobra=total-rest;
-  const nb=[...(c.blocos||[])];let pt=+pt0;if(!todosTrabalham(parts,pt)){toast("Fora do horário de trabalho de "+parts.filter(x=>!trabalha(x,pt)).map(nome).join(", ")+".");return}const fimT=fimTurno(pt);while(rest>0&&pt<fimT&&!m[d+"#"+pt]&&todosTrabalham(parts,pt)){nb.push(d+"#"+pt);pt++;rest--}
-  salvaBlocos(id,nb);RECEM={id,t:Date.now()};const falta=rest+sobra;if(falta<=0)SEL=null;else toast("Faltam "+falta+"h: "+(rest>0?"não coube tudo aí. ":"")+"toque ou arraste pra outro lugar da grade.")}
+  const [d,pt0]=pk(k);const parts=[c.dono,...(c.com||[])].filter(Boolean);const m={};parts.forEach(x=>Object.assign(m,ocup(x)));Object.keys(m).forEach(b=>{if(m[b].id===id)delete m[b]});
+  const total=(+c.esf||1)*2-bl(c).length;let rest=PARTE?Math.min(PARTE*2,total):total;if(total<=0){toast("Essa ação já está toda na grade.");SEL=null;render();return}const sobra=total-rest;
+  const nb=[...bl(c)];let pt=pt0;if(!todosTrabalham(parts,pt)){toast("Fora do horário de trabalho de "+parts.filter(x=>!trabalha(x,pt)).map(nome).join(", ")+".");return}const fimT=fimTurno(pt);while(rest>0&&pt<fimT&&!m[kk(d,pt)]&&todosTrabalham(parts,pt)){nb.push(kk(d,pt));pt++;rest--}
+  if(nb.length===bl(c).length){toast("Não cabe aí: esse horário já está ocupado.");return}
+  salvaBlocos(id,nb);RECEM={id,t:Date.now()};const falta=rest+sobra;if(falta<=0)SEL=null;else toast("Faltam "+hx(falta)+": "+(rest>0?"não coube tudo aí. ":"")+"toque ou arraste pra outro lugar da grade.")}
 /* move o trecho (n partes a partir de "de") pra começar em "para"; o que não couber volta pra "falta encaixar" */
-function moveTrecho(id,de,n,para){const c=S.cards[id];if(!c||!podeMexer(c))return;const [d0,p0]=de.split("#");const run=new Set(Array.from({length:n},(_,j)=>d0+"#"+(+p0+j)));
-  const base=(c.blocos||[]).filter(b=>!run.has(b));if(!para){salvaBlocos(id,base);toast("Tirada da grade: volta pra \"Para encaixar\"");return}
+function moveTrecho(id,de,n,para){const c=S.cards[id];if(!c||!podeMexer(c))return;const [d0,p0]=pk(de);const run=new Set(Array.from({length:n},(_,j)=>kk(d0,p0+j)));
+  const base=bl(c).filter(b=>!run.has(b));if(!para){salvaBlocos(id,base);toast("Tirada da grade: volta pra \"Para encaixar\"");return}
   const parts=[c.dono,...(c.com||[])].filter(Boolean);const m={};parts.forEach(x=>Object.assign(m,ocup(x)));Object.keys(m).forEach(b=>{if(m[b].id===id)delete m[b]});base.forEach(b=>m[b]={id:"outro"});
-  const [d,pt0]=para.split("#");let pt=+pt0;const fimT=fimTurno(pt);const nb=[...base];let rest=n;
-  while(rest>0&&pt<fimT&&!m[d+"#"+pt]&&todosTrabalham(parts,pt)){nb.push(d+"#"+pt);pt++;rest--}
+  const [d,pt0]=pk(para);let pt=pt0;const fimT=fimTurno(pt);const nb=[...base];let rest=n;
+  while(rest>0&&pt<fimT&&!m[kk(d,pt)]&&todosTrabalham(parts,pt)){nb.push(kk(d,pt));pt++;rest--}
   if(rest===n){toast("Não cabe aí: esse horário já está ocupado.");return}
-  salvaBlocos(id,nb);RECEM={id,t:Date.now()};if(rest>0)toast("Couberam "+(n-rest)+"h aí; faltam "+rest+"h pra encaixar.")}
+  salvaBlocos(id,nb);RECEM={id,t:Date.now()};if(rest>0)toast("Couberam "+hx(n-rest)+" aí; faltam "+hx(rest)+" pra encaixar.")}
 /* arrastar uma ação na grade: soltar numa parte move; soltar fora da grade tira */
 let ARRASTOU=false;
 (function(){let D=null;
-  const alvo=(x,y)=>{const el=document.elementFromPoint(x,y);const td=el&&el.closest(".grade td[data-k]");if(!td)return {fora:!(el&&el.closest(".grade"))};
-    const r=td.getBoundingClientRect();const n=+td.dataset.n||1;const j=Math.max(0,Math.min(n-1,Math.floor((y-r.top)/r.height*n)));const [d,pt]=td.dataset.k.split("#");return {k:d+"#"+(+pt+j),td}};
-  document.addEventListener("pointerdown",e=>{if(e.target.closest(".rsz"))return;const td=e.target.closest(".grade td[data-drag]");if(!td||e.button>0)return;e.preventDefault();
+  const alvo=(x,y)=>{const el=document.elementFromPoint(x,y);const td=el&&el.closest(".grade [data-k]");if(!td)return {fora:!(el&&el.closest(".grade"))};
+    const r=td.getBoundingClientRect();const n=+td.dataset.n||1;const j=Math.max(0,Math.min(n-1,Math.floor((y-r.top)/r.height*n)));const [d,pt]=pk(td.dataset.k);return {k:kk(d,pt+j),td}};
+  document.addEventListener("pointerdown",e=>{if(e.target.closest(".rsz"))return;const td=e.target.closest(".grade [data-drag]");if(!td||e.button>0)return;e.preventDefault();
     const r=td.getBoundingClientRect();const n=+td.dataset.n||1;const j=Math.floor((e.clientY-r.top)/r.height*n);
-    D={id:td.dataset.gid,de:td.dataset.gk,n,j:Math.max(0,Math.min(n-1,j)),x:e.clientX,y:e.clientY,td,on:false}});
+    const tc=td.closest(".tc");D={id:td.dataset.gid,de:td.dataset.gk,n,j:Math.max(0,Math.min(n-1,j)),x:e.clientX,y:e.clientY,td,on:false,pt:tc?tc.getBoundingClientRect().height/SPT:r.height/n}});
   document.addEventListener("pointermove",e=>{if(!D)return;if(!D.on){if(Math.hypot(e.clientX-D.x,e.clientY-D.y)<6)return;D.on=true;
       const g=D.td.cloneNode(true);g.className+=" ghost";const r=D.td.getBoundingClientRect();g.style.width=r.width+"px";g.style.height=r.height+"px";D.g=document.createElement("div");D.g.className="ghostw";D.g.appendChild(g);document.body.appendChild(D.g);D.td.classList.add("arrastando");D.dy=e.clientY-r.top;D.dx=e.clientX-r.left}
     e.preventDefault();D.g.style.left=(e.clientX-D.dx)+"px";D.g.style.top=(e.clientY-D.dy)+"px";
-    document.querySelectorAll(".grade td.drop,.grade td.dropno").forEach(t=>t.classList.remove("drop","dropno"));
-    D.g.style.display="none";const a=alvo(e.clientX,e.clientY-D.dy+(D.td.getBoundingClientRect().height/D.n)/2);D.g.style.display="";D.fora=a.fora;D.para=a.k||null;
-    document.body.classList.toggle("tirando",!!a.fora);if(a.td)a.td.classList.add(a.td.dataset.g||a.td.dataset.gid===D.id?"drop":"dropno")});
-  const fim=e=>{if(!D)return;const d=D;D=null;document.querySelectorAll(".grade td.drop,.grade td.dropno,.grade td.arrastando").forEach(t=>t.classList.remove("drop","dropno","arrastando"));document.body.classList.remove("tirando");
+    D.g.style.display="none";const a=alvo(e.clientX,e.clientY-D.dy+D.pt/2);D.g.style.display="";D.fora=a.fora;D.para=a.k||null;
+    document.body.classList.toggle("tirando",!!a.fora);
+    /* moldura de onde a ação vai cair (passos de 30 min) */
+    if(D.para!==D.pv){D.pv=D.para;document.querySelectorAll(".grade .dropbox").forEach(x=>x.remove());
+      if(D.para){const [pd,ps]=pk(D.para);const tc=document.querySelector('.grade .tc[data-k="'+kk(pd,turnoDe(ps)*SPT)+'"]');
+        if(tc){const s0=ps%SPT,n=Math.min(D.n,SPT-s0);const b=document.createElement("div");b.className="dropbox";b.style.cssText="--s:"+s0+";--n:"+n;b.textContent=slotHora(ps);tc.appendChild(b)}}}});
+  const fim=e=>{if(!D)return;const d=D;D=null;document.querySelectorAll(".grade .dropbox").forEach(x=>x.remove());document.querySelectorAll(".grade .drop,.grade .dropno,.grade .arrastando").forEach(t=>t.classList.remove("drop","dropno","arrastando"));document.body.classList.remove("tirando");
     if(!d.on)return;ARRASTOU=true;setTimeout(()=>ARRASTOU=false,50);d.g.remove();
     if(d.fora){moveTrecho(d.id,d.de,d.n,null);return}if(!d.para)return;
-    const [pd,pp]=d.para.split("#");moveTrecho(d.id,d.de,d.n,pd+"#"+(+pp))};
+    moveTrecho(d.id,d.de,d.n,d.para)};
   document.addEventListener("pointerup",fim);document.addEventListener("pointercancel",fim)})();
 /* quanto um bloco pode crescer: até o fim do turno, sem invadir, usando o que falta encaixar */
 function limTrecho(id,d,p0,n0){const c=S.cards[id];const parts=[c.dono,...(c.com||[])].filter(Boolean);const m={};parts.forEach(x=>Object.assign(m,ocup(x)));Object.keys(m).forEach(b=>{if(m[b].id===id)delete m[b]});
-  const fimT=fimTurno(p0);let livre=0;for(let p=p0;p<fimT&&!m[d+"#"+p]&&todosTrabalham(parts,p);p++)livre++;const falta=Math.max(0,(+c.esf||1)-(c.blocos||[]).length);return {maxN:Math.max(n0,Math.min(livre,n0+falta)),falta,livre}}
-function aplicaTrecho(id,d,p0,n0,n){const c=S.cards[id];const velho=new Set(Array.from({length:n0},(_,j)=>d+"#"+(p0+j)));const nb=(c.blocos||[]).filter(b=>!velho.has(b));for(let j=0;j<n;j++)nb.push(d+"#"+(p0+j));salvaBlocos(id,nb);RECEM={id,t:Date.now()};render()}
+  const fimT=fimTurno(p0);let livre=0;for(let p=p0;p<fimT&&!m[kk(d,p)]&&todosTrabalham(parts,p);p++)livre++;const falta=Math.max(0,(+c.esf||1)*2-bl(c).length);return {maxN:Math.max(n0,Math.min(livre,n0+falta)),falta,livre}}
+function aplicaTrecho(id,d,p0,n0,n){const c=S.cards[id];const velho=new Set(Array.from({length:n0},(_,j)=>kk(d,p0+j)));const nb=bl(c).filter(b=>!velho.has(b));for(let j=0;j<n;j++)nb.push(kk(d,p0+j));salvaBlocos(id,nb);RECEM={id,t:Date.now()};render()}
 let RECEM=null;
 /* alça do bloco: puxar pra baixo aumenta (até o fim do turno, sem invadir, usando o que falta encaixar); pra cima diminui (volta pra "falta encaixar") */
 (function(){let R=null;
-  document.addEventListener("pointerdown",e=>{const h=e.target.closest(".rsz");if(!h||e.button>0)return;const td=h.closest(".grade td[data-gid]");if(!td)return;e.preventDefault();e.stopPropagation();
-    const id=td.dataset.gid,c=S.cards[id];if(!c||!podeMexer(c))return;const n0=+td.dataset.n||1;const [d,p0s]=td.dataset.gk.split("#");const p0=+p0s;
+  document.addEventListener("pointerdown",e=>{const h=e.target.closest(".rsz");if(!h||e.button>0)return;const td=h.closest(".grade [data-gid]");if(!td)return;e.preventDefault();e.stopPropagation();
+    const id=td.dataset.gid,c=S.cards[id];if(!c||!podeMexer(c))return;const n0=+td.dataset.n||1;const [d,p0]=pk(td.dataset.gk);
     const parts=[c.dono,...(c.com||[])].filter(Boolean);const m={};parts.forEach(x=>Object.assign(m,ocup(x)));Object.keys(m).forEach(b=>{if(m[b].id===id)delete m[b]});
-    const fimT=fimTurno(p0);let livre=0;for(let p=p0;p<fimT&&!m[d+"#"+p]&&todosTrabalham(parts,p);p++)livre++;
-    const falta=Math.max(0,(+c.esf||1)-(c.blocos||[]).length);const maxN=Math.max(n0,Math.min(livre,n0+falta));
-    const r=td.getBoundingClientRect();R={id,c,d,p0,n0,n:n0,maxN,falta,livre,rowH:r.height/n0,r,ov:document.createElement("div")};R.ov.className="rszov";document.body.appendChild(R.ov);desenha();document.body.classList.add("rszando")},true);
-  const desenha=()=>{const o=R.ov;o.style.left=R.r.left+"px";o.style.top=R.r.top+"px";o.style.width=R.r.width+"px";o.style.height=(R.rowH*R.n)+"px";o.textContent=R.n+"h"};
+    const fimT=fimTurno(p0);let livre=0;for(let p=p0;p<fimT&&!m[kk(d,p)]&&todosTrabalham(parts,p);p++)livre++;
+    const falta=Math.max(0,(+c.esf||1)*2-bl(c).length);const maxN=Math.max(n0,Math.min(livre,n0+falta));
+    const r=td.getBoundingClientRect();R={id,c,d,p0,n0,n:n0,maxN,falta,livre,rowH:(td.closest(".tc")?td.closest(".tc").getBoundingClientRect().height/SPT:r.height/n0),r,ov:document.createElement("div")};R.ov.className="rszov";document.body.appendChild(R.ov);desenha();document.body.classList.add("rszando")},true);
+  const desenha=()=>{const o=R.ov;o.style.left=R.r.left+"px";o.style.top=R.r.top+"px";o.style.width=R.r.width+"px";o.style.height=(R.rowH*R.n)+"px";o.textContent=hx(R.n)};
   document.addEventListener("pointermove",e=>{if(!R)return;e.preventDefault();const n=Math.max(1,Math.min(R.maxN,Math.round((e.clientY-R.r.top)/R.rowH+.25)));if(n!==R.n){R.n=n;desenha()}
-    R.r=document.querySelector('.grade td[data-gid="'+R.id+'"][data-gk="'+R.d+"#"+R.p0+'"]')?.getBoundingClientRect()||R.r});
+    R.r=document.querySelector('.grade [data-gid="'+R.id+'"][data-gk="'+kk(R.d,R.p0)+'"]')?.getBoundingClientRect()||R.r});
   const fim=e=>{if(!R)return;const x=R;R=null;x.ov.remove();document.body.classList.remove("rszando");ARRASTOU=true;setTimeout(()=>ARRASTOU=false,50);
     if(x.n===x.n0){const alvo=Math.round((e.clientY-x.r.top)/x.rowH+.25);if(alvo>x.n0)toast(x.falta?"Não cabe mais aqui: o turno acaba ou já tem outra coisa depois.":"Não há mais horas pra encaixar. Pra aumentar, mude o esforço em Editar.");return}
-    const velho=new Set(Array.from({length:x.n0},(_,j)=>x.d+"#"+(x.p0+j)));const nb=(x.c.blocos||[]).filter(b=>!velho.has(b));for(let j=0;j<x.n;j++)nb.push(x.d+"#"+(x.p0+j));
-    salvaBlocos(x.id,nb);RECEM={id:x.id,t:Date.now()};render();toast(x.n<x.n0?(x.n0-x.n)+"h voltaram pra encaixar: arraste pra outro dia.":"Agora com "+x.n+"h aqui.")};
+    const velho=new Set(Array.from({length:x.n0},(_,j)=>kk(x.d,x.p0+j)));const nb=bl(x.c).filter(b=>!velho.has(b));for(let j=0;j<x.n;j++)nb.push(kk(x.d,x.p0+j));
+    salvaBlocos(x.id,nb);RECEM={id:x.id,t:Date.now()};render();toast(x.n<x.n0?hx(x.n0-x.n)+" voltou pra encaixar: arraste pra outro lugar.":"Agora com "+hx(x.n)+" aqui.")};
   document.addEventListener("pointerup",fim);document.addEventListener("pointercancel",fim)})();
 /* arrastar do Sprint Backlog direto pra grade (um clique continua selecionando) */
 (function(){let D=null;
-  const celula=(x,y)=>{const el=document.elementFromPoint(x,y);const td=el&&el.closest(".grade td[data-k]");if(!td)return null;const r=td.getBoundingClientRect();const n=+td.dataset.n||1;const j=Math.max(0,Math.min(n-1,Math.floor((y-r.top)/r.height*n)));const [d,pt]=td.dataset.k.split("#");return {k:d+"#"+(+pt+j),td}};
+  const celula=(x,y)=>{const el=document.elementFromPoint(x,y);const td=el&&el.closest(".grade [data-k]");if(!td)return null;const r=td.getBoundingClientRect();const n=+td.dataset.n||1;const j=Math.max(0,Math.min(n-1,Math.floor((y-r.top)/r.height*n)));const [d,pt]=pk(td.dataset.k);return {k:kk(d,pt+j),td}};
   document.addEventListener("pointerdown",e=>{const b=e.target.closest(".sbm[data-sel]");if(!b||e.button>0)return;D={id:b.dataset.sel,x:e.clientX,y:e.clientY,b,on:false}});
   document.addEventListener("pointermove",e=>{if(!D)return;if(!D.on){if(Math.hypot(e.clientX-D.x,e.clientY-D.y)<6)return;D.on=true;const r=D.b.getBoundingClientRect();
       D.g=D.b.cloneNode(true);D.g.className="sbm sbghost";D.g.style.width=Math.min(r.width,260)+"px";document.body.appendChild(D.g);D.b.classList.add("arrastando");document.body.classList.add("sbdrag")}
     e.preventDefault();D.g.style.left=(e.clientX+8)+"px";D.g.style.top=(e.clientY+8)+"px";
-    document.querySelectorAll(".grade td.drop,.grade td.dropno").forEach(t=>t.classList.remove("drop","dropno"));D.g.style.display="none";const a=celula(e.clientX,e.clientY);D.g.style.display="";D.k=a?a.k:null;
+    document.querySelectorAll(".grade .drop,.grade .dropno,.grade .dropbox").forEach(t=>t.classList.remove("drop","dropno"));D.g.style.display="none";const a=celula(e.clientX,e.clientY);D.g.style.display="";D.k=a?a.k:null;
     if(a)a.td.classList.add(a.td.dataset.g?"drop":"dropno")});
-  const fim=e=>{if(!D)return;const d=D;D=null;document.querySelectorAll(".grade td.drop,.grade td.dropno").forEach(t=>t.classList.remove("drop","dropno"));document.body.classList.remove("sbdrag");
+  const fim=e=>{if(!D)return;const d=D;D=null;document.querySelectorAll(".grade .drop,.grade .dropno,.grade .dropbox").forEach(t=>t.classList.remove("drop","dropno"));document.body.classList.remove("sbdrag");
     if(!d.on)return;ARRASTOU=true;setTimeout(()=>ARRASTOU=false,50);d.g.remove();d.b.classList.remove("arrastando");if(!d.k)return;encaixa(d.id,d.k);render()};
   document.addEventListener("pointerup",fim);document.addEventListener("pointercancel",fim)})();
-function desencaixa(id,k){const c=S.cards[id];if(!c||!podeMexer(c))return;const [d,pt0]=k.split("#");const t0=turnoDe(+pt0)*4;
-  const nb=(c.blocos||[]).filter(b=>{const [bd,bp]=b.split("#");return !(bd===d&&+bp>=t0&&+bp<t0+4)});salvaBlocos(id,nb);SEL=id}
+function desencaixa(id,k){const c=S.cards[id];if(!c||!podeMexer(c))return;const [d,pt0]=pk(k);const t0=turnoDe(pt0)*SPT;
+  const nb=bl(c).filter(b=>{const [bd,bp]=pk(b);return !(bd===d&&bp>=t0&&bp<t0+SPT)});salvaBlocos(id,nb);SEL=id}
 /* backlog na raia: só em aberto, um bloco por projeto, ordenado pelo que é mais urgente.
    Entra na lista: em andamento/travado; início até o fim desta sprint; prazo até o fim da PRÓXIMA sprint; próximas 5 principais da etapa em curso (+ subações). */
 function backRaia(p,pode){const sp=sprint();const fimSp=sp?sp.fim:addDias(HOJE,13),iniSp=sp?sp.ini:HOJE;
@@ -1026,13 +1051,13 @@ function sprintBk(p,pode){const L=cardsSprint().filter(([,c])=>ehDe(c,p)&&!c.rec
   const grupos=Object.entries(por).map(([k,xs])=>({k,xs,pri:Math.min(5,...ab(xs).map(([,c])=>priDe(c))),prz:ab(xs).map(([,c])=>c.fim).filter(Boolean).sort()[0]||"9999",vt:k===INT||k==="__sem"}))
     .sort((a,b)=>(a.vt-b.vt)||(a.pri-b.pri)||a.prz.localeCompare(b.prz)||nomeK(a.k).localeCompare(nomeK(b.k),"pt"));
   const PRC={1:"urg",2:"imp",3:"med"};
-  const linha=([id,c])=>{const k=pjDoCard(c)||"__sem";const esf=+c.esf||0,na=(c.blocos||[]).length,falta=Math.max(0,(esf||1)-na);const conc=c.estado==="conc";const pr=priDe(c);
-    const grade=conc?"":na&&!falta?"encaixada":na?"na grade "+na+"/"+(esf||1)+"h":esf?"falta "+esf+"h":"esforço a definir";
+  const linha=([id,c])=>{const k=pjDoCard(c)||"__sem";const esf=+c.esf||0,na=bl(c).length/2,falta=Math.max(0,(esf||1)-na);const conc=c.estado==="conc";const pr=priDe(c);
+    const grade=conc?"":na&&!falta?"encaixada":na?"na grade "+fh(na)+"/"+(esf||1)+"h":esf?"falta "+esf+"h":"esforço a definir";
     const sel=!conc&&falta>0&&pode&&podeMexer(c);const tag=sel?'button data-sel="'+id+'"':'span';
     return '<div class="sbi'+(conc?' conc':'')+(SEL===id?' on':'')+'"><'+tag+' class="sbm">'+(pr<4?'<span class="prt '+PRC[pr]+'">'+PRIS[pr-1][1]+'</span>':'')+
       '<span class="sbt">'+(k!=="__sem"&&posBk(k,id)?'<span class="bkn">'+posBk(k,id)+'</span> ':'')+esc(c.t)+'</span><small>'+[c.dono!==p?"de "+nome(c.dono):"",STATX[statusDe(c)],c.fim?(c.fim<HOJE&&!conc?"⚠ prazo vencido "+dm(c.fim):"prazo "+dm(c.fim)):"",grade].filter(Boolean).map(esc).join(" · ")+'</small></'+(sel?'button':'span')+'>'+
       (podeMexer(c)?'<button class="btn sm" data-a="menu" data-id="'+id+'" title="Opções da ação">⋯</button>':'')+'</div>'};
-  const nFalta=L.filter(([,c])=>c.estado!=="conc"&&(+c.esf||1)>(c.blocos||[]).length).length;
+  const nFalta=L.filter(([,c])=>c.estado!=="conc"&&(+c.esf||1)*2>bl(c).length).length;
   const parteSel='<label class="sbparte">Encaixar por vez <select id="sbParte">'+opts([["0","tudo que couber"],["1","1h"],["2","2h"],["4","4h · 1 turno"]],String(PARTE))+'</select></label>';
   return '<div class="sub2 sbh">Sprint Backlog <small class="ct">'+L.length+' ação(ões)'+(nFalta?' · '+nFalta+' pra encaixar na grade':' · tudo encaixado')+(rec.length?' · '+rec.length+' recorrente(s)':'')+'</small></div>'+
     (L.length?'<div class="sbk">'+grupos.map(g=>{const xs=g.xs.slice().sort(ord);const a=xs.filter(([,c])=>c.estado!=="conc"),cc=xs.filter(([,c])=>c.estado==="conc");
@@ -1093,15 +1118,15 @@ function pAju(){const linhas=(arr,vazio)=>arr.length?'<div class="lista">'+arr.j
     if(C.semLugar.length)sem.push('<div class="it"><span><b>'+esc(p.n)+'</b><small>'+C.semLugar.map(([,c])=>esc(c.t)).join(" · ")+'</small></span><span class="stt risco">'+C.semLugar.length+'</span></div>');
     if(C.folga)folga.push('<div class="it"><span><b>'+esc(p.n)+'</b><small>'+C.folga+'h livres além da reserva</small></span><span class="stt risco">'+C.folga+'h</span></div>')});
   const ajuda=cardsSprint().filter(([,c])=>(c.com&&c.com.length)||(c.pj&&S.projetos[c.pj]&&S.projetos[c.pj].dono&&S.projetos[c.pj].dono!==c.dono)).map(([,c])=>'<div class="it"><span>'+esc(c.t)+'<small>'+esc(nome(c.dono))+(c.com&&c.com.length?' com '+esc(c.com.map(nome).join(", ")):'')+' · projeto de '+esc(nome((S.projetos[c.pj]||{}).dono)||"—")+'</small></span></div>');
-  const ult=c=>(c.blocos||[]).slice().sort().pop()||"",pri=c=>(c.blocos||[]).slice().sort()[0]||"";
+  const ult=c=>bl(c).slice(-1)[0]||"",pri=c=>bl(c)[0]||"";
   const vinc=cardsSprint().filter(([,c])=>(c.dep&&S.cards[c.dep])||(c.acomp&&S.cards[c.acomp])).map(([,c])=>{const o=S.cards[c.dep||c.acomp];const antes=c.dep&&pri(c)&&ult(o)&&pri(c)<=ult(o);
     return '<div class="it"><span>'+esc(nome(c.dono))+': '+esc(c.t)+'<small>'+(c.dep?'depende de ':'acompanha ')+esc(nome(o.dono))+': '+esc(o.t)+'</small></span>'+(antes?'<span class="stt trav">encaixada antes</span>':'')+'</div>'});
   return '<div class="grid2"><div class="pbox"><h2>Acima do limite</h2>'+linhas(acima,"Ninguém passou do limite.")+'</div><div class="pbox"><h2>Ajuda entre pessoas</h2>'+linhas(ajuda,"Nenhuma ação cruzada entre pessoas.")+'</div>'+
     '<div class="pbox"><h2>Quem depende de quem</h2>'+linhas(vinc,"Nenhuma ação ligada a outra.")+'</div>'+
     '<div class="pbox"><h2>Sem lugar na grade</h2>'+linhas(sem,"Tudo encaixado.")+'</div><div class="pbox"><h2>Folga a preencher</h2><p class="hint" style="margin:0 0 .5em">Melhoria contínua ou capacitação.</p>'+linhas(folga,"Sem folga além da reserva.")+'</div></div>'}
 function pLei(sp){const quem=sp.pleitor&&pessoa(sp.pleitor)?sp.pleitor:(S.pessoas[0]||{}).id;
-  const my=cardsSprint().filter(([,c])=>ehDe(c,quem)).sort((a,b)=>String((a[1].blocos||[])[0]||"z").localeCompare(String((b[1].blocos||[])[0]||"z")));
-  const qd=c=>{const b=(c.blocos||[])[0];if(!b)return "sem lugar na grade";const [d,pt]=b.split("#");return fDia(d)+" · "+turnoNome(+pt)};
+  const my=cardsSprint().filter(([,c])=>ehDe(c,quem)).sort((a,b)=>String(bl(a[1])[0]||"z").localeCompare(String(bl(b[1])[0]||"z")));
+  const qd=c=>{const b=bl(c)[0];if(!b)return "sem lugar na grade";const [d,pt]=pk(b);return fDia(d)+" · "+turnoNome(pt)};
   const n=sp.compromisso?Object.keys(sp.compromisso).length:0;
   return '<div class="chips">'+todos().map(p=>'<button class="'+(p.id===quem?"on":"")+'" data-pl="'+esc(p.id)+'">'+esc(p.n)+(p.bol?" (bolsista)":"")+'</button>').join("")+'</div>'+
     '<div class="pbox"><h2>'+esc(nome(quem))+' · '+hrs(my)+'h em '+my.length+' ações</h2>'+(my.length?'<div class="lista">'+my.map(([,c])=>'<div class="it"><span><b>'+esc(c.t)+'</b>'+(c.res?'<small>→ '+esc(c.res)+'</small>':'')+'<small>'+[qd(c),projNome(c),FASES[c.fase],(c.com||[]).length?"com "+[c.dono,...c.com].filter(x=>x!==quem).map(nome).join(", "):"",c.esf?c.esf+"h":"sem esforço"].filter(Boolean).map(esc).join(" · ")+'</small></span>'+(c.plan===false?'<span class="stt risco">fora da planning</span>':'')+'</div>').join("")+'</div>':'<div class="empty">Nada planejado.</div>')+'</div>'+
@@ -1219,7 +1244,7 @@ function ganttHtml(rows,marcosP,pv,tit){
 function respAt(pid,a){if(a.resp)return a.resp;const cont={};Object.values(S.cards).forEach(c=>{if(c&&!c.apagado&&c.pj===pid&&c.at===a.id)cont[c.dono]=(cont[c.dono]||0)+1});const o=Object.entries(cont).sort((x,y)=>y[1]-x[1])[0];return o?o[0]:null}
 function gFicha(pid,aid){const P=S.projetos[pid];const a=atDe(P,aid);if(!a)return;const et=etapasAt(P,a);const at=a.etapa||0;const conc=atConcluido(P,a);const st=statusAt(pid,a);
   const cs=Object.entries(S.cards).filter(([,c])=>c&&!c.apagado&&c.pj===pid&&c.at===aid);const abertas=cs.filter(([,c])=>c.estado!=="conc"&&c.sprint);
-  const primeiro=c=>((c.blocos||[]).slice().sort()[0]||"").split("#")[0]||c.ini||"";
+  const primeiro=c=>(bl(c)[0]?pk(bl(c)[0])[0]:"")||c.ini||"";
   const pm=proxMarco(a);const marcos=(a.marcos||[]).slice().sort((x,y)=>x.data.localeCompare(y.data));const ultimo=marcos[marcos.length-1];
   const prev=conc?(ultimo?"concluído "+fDia(ultimo.data):"concluído"):prevAt(a)?fDia(prevAt(a)):(pm?fDia(pm.data):(abertas.length?fDia(abertas.map(([,c])=>c.fim||primeiro(c)).filter(Boolean).sort().pop()||""):"—"));
   const resp=respAt(pid,a);const metas=(P.marcos||[]).slice().sort((x,y)=>x.data.localeCompare(y.data)).map(m=>esc(m.t)+": "+dm(m.data)).join(" · ");
@@ -1249,7 +1274,7 @@ function gFicha(pid,aid){const P=S.projetos[pid];const a=atDe(P,aid);if(!a)retur
 const metaDe=P=>(P.marcos||[]).slice().sort((x,y)=>x.data.localeCompare(y.data)).find(m=>/meta/i.test(m.t));
 function gFichaPj(pid){const P=S.projetos[pid];if(!P)return;const et=P.etapas||[];const at=P.etapa||0;const st=statusProj(pid);const cr=P.cron||[];
   const cs=Object.entries(S.cards).filter(([,c])=>c&&!c.apagado&&c.pj===pid);const spc=cs.filter(([,c])=>c.sprint===S.cfg.sprint);const abertas=spc.filter(([,c])=>c.estado!=="conc");
-  const primeiro=c=>((c.blocos||[]).slice().sort()[0]||"").split("#")[0]||c.ini||"";
+  const primeiro=c=>(bl(c)[0]?pk(bl(c)[0])[0]:"")||c.ini||"";
   const ats=P.atendidos||[];const atsAbertos=ats.filter(a=>!atConcluido(P,a));const meta=metaDe(P);
   const fimEt=cr.map(x=>x&&x.fim).filter(Boolean).sort().pop()||null;const fimAts=atsAbertos.map(prevAt).filter(Boolean).sort().pop()||null;
   const pv=fimEt||fimAts;const pm=proxMarco(P);
@@ -1371,7 +1396,7 @@ function gBkMover(cid,alvo,pos,pj){const c=S.cards[cid],a=S.cards[alvo];if(!c||!
 function gBacklog(id,abreEt){numerarPj(id);const P=pjObj(id);if(!P)return;const vt=!!P.virtual;const pode=vt||ADMIN||P.dono===MEU;const ets=P.etapas||[];
   const todas=doPj(id);const catK=n=>Object.keys(CATS).find(k=>CATS[k]===n)||"";
   const recs=vt?Object.entries(S.rec).filter(([,r])=>r&&!r.apagado&&!r.pj):[];
-  const recLi=([rid,r])=>'<div class="li bki rec"><span class="bkn">↻</span><span class="bkc"><b class="bkt">'+esc(r.t)+'</b><small>'+[FREQ[r.freq],r.freq==="mes"?"":(r.dias||[]).map(d=>SEM[d]).join(", "),turnoNome(+r.tu)+" · "+r.dur+"h",(r.part||[]).map(nome).join(", "),r.ativo===false?"encerrada":"até "+dm(r.ate)].filter(Boolean).map(esc).join(" · ")+'</small></span><span class="bt"><span class="eapst rec">recorrente</span><button class="btn sm" data-a="recedit" data-id="'+rid+'" data-bk="'+id+'">Editar</button></span></div>';
+  const recLi=([rid,r])=>'<div class="li bki rec"><span class="bkn">↻</span><span class="bkc"><b class="bkt">'+esc(r.t)+'</b><small>'+[FREQ[r.freq],r.freq==="mes"?"":(r.dias||[]).map(d=>SEM[d]).join(", "),turnoNomeH(+r.tu)+" · "+r.dur+"h",(r.part||[]).map(nome).join(", "),r.ativo===false?"encerrada":"até "+dm(r.ate)].filter(Boolean).map(esc).join(" · ")+'</small></span><span class="bt"><span class="eapst rec">recorrente</span><button class="btn sm" data-a="recedit" data-id="'+rid+'" data-bk="'+id+'">Editar</button></span></div>';
   const st=c=>{const x=statusDe(c);return x==="afazer"?["back",""]:[x,x==="prog"?"programado "+dm(c.ini):STATX[x]]};
   const pOrd=(a,b)=>ordDe(a[1])-ordDe(b[1]);
   const grupos=ets.map((n,i)=>[n,todas.filter(([,c])=>etpDe(P,c)===n).sort(pOrd),i]);
@@ -1411,7 +1436,7 @@ function caiEm(r,d){if(d<r.ini||d>r.ate)return false;
 function geraRec(sid,sp){sp=sp||S.sprints[sid];if(!sp)return 0;let n=0;const now=Date.now();
   Object.entries(S.rec).forEach(([rid,r])=>{if(!r||r.ativo===false)return;
     diasUteis(sp.ini,sp.fim).filter(d=>caiEm(r,d)).forEach(d=>{const cid="rec-"+rid+"-"+d;if(S.cards[cid]&&!(S.cards[cid].apagado&&S.cards[cid].foraDatas))return;const part=r.part||[];if(!part.length)return;
-      const bl=[];for(let k=0;k<r.dur;k++){const pt=+r.tu+(+r.pi||0)+k;if(pt<fimTurno(+r.tu))bl.push(d+"#"+pt)}
+      const bl=[];for(let k=0;k<r.dur;k++){const pt=+r.tu+(+r.pi||0)+k;if(pt<(Math.floor(+r.tu/4)+1)*4)bl.push(d+"#"+pt)}
       const c={t:r.t,pj:r.pj||null,at:r.at||null,cat:r.cat||null,dono:part[0],com:part.slice(1),esf:+r.dur,estado:"prev",sprint:sid,plan:true,rec:rid,ini:d,blocos:bl,fase:r.fase||"exec",pri:4,pv:2,criado:now,criadoPor:"recorrente",atualizado:now,apagado:false,foraDatas:false};
       DB.set("cards",cid,c);n++})});return n}
 const pjArq=()=>Object.entries(S.projetos).filter(([,x])=>x&&x.ativo===false&&!x.apagado).sort((a,b)=>String(a[1].nome).localeCompare(String(b[1].nome),"pt"));
@@ -1468,7 +1493,7 @@ async function impGrava(){const D=IMP;if(!D||!ADMIN)return;const G=impGrupos(D);
   catch(e){console.error(e);if(msg)msg.textContent="Não gravou: "+(e.code||e.message);if(bt)bt.disabled=false}}
 function gRecList(pj){const L=Object.entries(S.rec).filter(([,r])=>r&&!r.apagado&&(pj?r.pj===pj:!r.pj));const P=pj&&S.projetos[pj];
   abrir('<h2>Recorrentes · '+(P?esc(P.nome):"internas")+'</h2>'+
-   (L.length?'<div class="lst">'+L.map(([rid,r])=>'<div class="li"><span>'+esc(r.t)+'<small>'+[FREQ[r.freq],r.freq==="mes"?"":(r.dias||[]).map(d=>SEM[d]).join(", "),turnoNome(+r.tu)+" · "+r.dur+"h",(r.part||[]).map(nome).join(", "),r.ativo===false?"encerrada":"até "+dm(r.ate)].filter(Boolean).map(esc).join(" · ")+'</small></span><button class="btn sm" data-a="recedit" data-id="'+rid+'">Editar</button></div>').join("")+'</div>':'<p class="ct">Nenhuma ainda.</p>')+
+   (L.length?'<div class="lst">'+L.map(([rid,r])=>'<div class="li"><span>'+esc(r.t)+'<small>'+[FREQ[r.freq],r.freq==="mes"?"":(r.dias||[]).map(d=>SEM[d]).join(", "),turnoNomeH(+r.tu)+" · "+r.dur+"h",(r.part||[]).map(nome).join(", "),r.ativo===false?"encerrada":"até "+dm(r.ate)].filter(Boolean).map(esc).join(" · ")+'</small></span><button class="btn sm" data-a="recedit" data-id="'+rid+'">Editar</button></div>').join("")+'</div>':'<p class="ct">Nenhuma ainda.</p>')+
    '<div class="bts"><button class="btn esq pri" data-a="recnovo" data-id="'+(pj||"")+'">+ atividade recorrente</button><button class="btn" data-a="fechar">Fechar</button></div>')}
 function gRec(rid,pj,pre){pre=pre||{};const r=rid?S.rec[rid]:{t:pre.t||"",freq:"sem",dias:[2],tu:4,pi:0,dur:1,ini:HOJE,ate:"",part:MEU?[MEU]:[],pj:pj||null,fase:"exec"};const fr=rid?frenteDe(r):(pre.fr||(pj?"p:"+pj:""));
   abrir('<h2>'+(rid?"Editar recorrente":"Nova atividade recorrente")+'</h2>'+(!rid&&fr.startsWith("c:")?'<label class="f">Tipo<select id="rcTp"><option value="unica">Única</option><option value="rec" selected>Recorrente (repete toda semana ou todo mês)</option></select></label>':'')+
@@ -1535,8 +1560,8 @@ function gComp(p){const dias=diasSp();
    '<div class="f" style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase"><span>Dias<span class="req">*</span></span></div><div class="chk">'+dias.map(d=>'<label><input type="checkbox" data-cpd value="'+d+'">'+fDia(d)+'</label>').join("")+'</div>'+
    '<div class="row"><label class="f">Turno<select id="cpTu">'+opts([["0","Manhã"],["4","Tarde"],["8","Noite"],["dia","Dia inteiro"]],"0")+'</select></label><label class="f">Quanto tempo<select id="cpN">'+opts([[1,"¼ turno · 1h"],[2,"½ turno · 2h"],[3,"¾ turno · 3h"],[4,"1 turno · 4h"]],4)+'</select></label></div>'+
    '<p class="ct" id="cpErr" style="color:var(--no)"></p><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="compok" data-p="'+esc(p)+'">Salvar</button></div>')}
-function gradeTexto(c){const g={};(c.blocos||[]).forEach(b=>{const [d,pt]=b.split("#");const k=d+"|"+turnoNome(+pt);g[k]=(g[k]||0)+1});
-  return Object.entries(g).sort().map(([k,n])=>{const [d,t]=k.split("|");return SEM[dow(d)]+" "+dm(d)+" · "+t+" ("+n+"h)"}).join("; ")}
+function gradeTexto(c){const g={};const ini={};bl(c).forEach(b=>{const [d,pt]=pk(b);const k=d+"|"+turnoNome(pt);g[k]=(g[k]||0)+1;if(!(k in ini))ini[k]=pt});
+  return Object.entries(g).sort().map(([k,n])=>{const [d,t]=k.split("|");return SEM[dow(d)]+" "+dm(d)+" · "+t+" a partir de "+slotHora(ini[k])+" ("+hx(n)+")"}).join("; ")}
 /* marco de projeto ou de atendimento: criar, corrigir, apagar (usado na planning) */
 function gMarco(pj,at,i){const P=pj&&S.projetos[pj];const A=P&&at?(P.atendidos||[]).find(x=>x.id===at):null;const lst=A?(A.marcos||[]):P?(P.marcos||[]):[];const m=i!==""&&i!=null?lst[+i]:null;
   const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt"));
@@ -1554,7 +1579,7 @@ function gRitoVer(i){const r=ritos()[i];if(!r)return;const ds=ritoDias(r);const 
     ["Nesta sprint",!ds.length?"não cai nesta sprint":ds.length>4?ds.length+" dias":ds.map(d=>SEM[dow(d)]+" "+dm(d)).join(", ")],["Na grade",pts.length?"bloqueia "+pts.length+" parte(s) de 1h":"lembrete dentro da parte (não bloqueia)"],["Quem participa",quem.join(", ")]].map(([k,v])=>'<tr><td>'+k+'</td><td>'+esc(v)+'</td></tr>').join("")+'</table>'+
    '<div class="bts">'+(ADMIN?'<button class="btn esq" data-a="irsprint">Mudar na aba Sprint</button>':'')+'<button class="btn" data-a="fechar">Fechar</button></div>')}
 function gCompVer(id){const x=S.comp[id];const pode=ADMIN||x.pessoa===MEU;
-  abrir('<h2>'+esc(x.t)+'</h2><p class="ct">'+(x.pessoa==="equipe"?"Compromisso da equipe":"Compromisso fixo de "+esc(nome(x.pessoa)))+'</p><table class="capt det"><tr><td>Quando</td><td>'+esc(gradeTexto(x))+'</td></tr><tr><td>Total</td><td>'+(x.blocos||[]).length+'h na sprint</td></tr>'+(x.por?'<tr><td>Registrado por</td><td>'+esc(x.por==="demo"||x.por==="simulação"?"simulação":nome(x.por)||x.por)+'</td></tr>':'')+'</table><div class="bts">'+(pode?'<button class="btn esq" data-a="compdel" data-id="'+id+'">Apagar</button>':'')+'<button class="btn" data-a="fechar">Fechar</button></div>')}
+  abrir('<h2>'+esc(x.t)+'</h2><p class="ct">'+(x.pessoa==="equipe"?"Compromisso da equipe":"Compromisso fixo de "+esc(nome(x.pessoa)))+'</p><table class="capt det"><tr><td>Quando</td><td>'+esc(gradeTexto(x))+'</td></tr><tr><td>Total</td><td>'+hx(bl(x).length)+' na sprint</td></tr>'+(x.por?'<tr><td>Registrado por</td><td>'+esc(x.por==="demo"||x.por==="simulação"?"simulação":nome(x.por)||x.por)+'</td></tr>':'')+'</table><div class="bts">'+(pode?'<button class="btn esq" data-a="compdel" data-id="'+id+'">Apagar</button>':'')+'<button class="btn" data-a="fechar">Fechar</button></div>')}
 function gSit(id){const c=S.cards[id];abrir('<h2>Situação atual</h2><p class="ct">'+esc(c.t)+'</p><label class="f">Situação atual<input id="siT" value="'+esc(c.sit||"")+'" placeholder="Modelagem 70% feita; falta a parte elétrica"></label><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="sitok" data-id="'+id+'">Salvar</button></div>')}
 function gMotivo(id,acao,titulo){const c=S.cards[id];abrir('<h2>'+titulo+'</h2><p class="ct">'+esc(c.t)+'</p><label class="f"><span>Por quê?<span class="req">*</span></span><input id="moT" placeholder="Cliente adiou a reunião de validação"></label><p class="ct" id="moErr" style="color:var(--no)"></p><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="'+acao+'" data-id="'+id+'">Confirmar</button></div>')}
 function gRAcao(){abrir('<h2>Ação de melhoria</h2><label class="f"><span>O que vamos fazer<span class="req">*</span></span><input id="raT" placeholder="Centralizar a entrada de demandas novas com o PO"></label><div class="row"><label class="f"><span>Dono<span class="req">*</span></span><select id="raD">'+pessoasOpt(MEU||"")+'</select></label><label class="f"><span>Até quando<span class="req">*</span></span><input id="raP" type="date"></label></div><p class="ct" id="raErr" style="color:var(--no)"></p><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="racaook">Salvar</button></div>')}
@@ -1574,7 +1599,7 @@ function drawSprint(){const sp=sprint();let h="";
    h+='<div class="box"><h2>Ritos da equipe</h2><p class="hint" style="margin:0 0 .7em">Valem pra toda sprint: ocupam a grade de cada participante em Minha raia → Minha sprint (ninguém consegue encaixar ação por cima) e descontam da capacidade. A daily vale só pra quem participa da daily.</p>'+
     '<table class="capt rit"><thead><tr><th>Rito</th><th>Frequência</th><th>Dia (ou datas)</th><th>Qual</th><th>Horário</th><th>Duração (min)</th><th>Quem</th><th>Nesta sprint</th>'+(ADMIN?'<th></th>':'')+'</tr></thead><tbody>'+
     R.map((r,i)=>{const nd=ritoDias(r).length;const tot=(+r.min||0)*nd;const tx=tot>=60?Math.floor(tot/60)+"h"+(tot%60?String(tot%60).padStart(2,"0"):""):tot+"min";const pts=ritoPartes(r);
-      const mks=ritoPartes(r,true);const onde=!r.hora?"sem horário: não aparece na grade":pts.length?turnoNome(pts[0])+", bloqueia "+(pts.length>1?pts.length+" partes":"1 parte")+" da grade":"lembrete dentro da "+(mks[0]%4+1)+"ª parte da "+(mks[0]<4?"manhã":"tarde")+" (não bloqueia)";
+      const mks=ritoPartes(r,true);const onde=!r.hora?"sem horário: não aparece na grade":pts.length?turnoNome(pts[0])+", bloqueia "+hx(pts.length)+" da grade a partir de "+slotHora(pts[0]):"lembrete dentro da meia hora das "+slotHora(mks[0])+" (não bloqueia)";
       return ADMIN?'<tr><td><input data-rt="'+i+':n" value="'+esc(r.n)+'"></td><td><select data-rt="'+i+':q">'+opts(Object.entries(fq),r.q)+'</select></td>'+
         '<td><select data-rt="'+i+':dow"'+(r.q==="dia"?' disabled':'')+(r.q==="datas"?' hidden':'')+'>'+opts(Object.entries(DOWTX).map(([k,v])=>[k,v]),String(r.dow))+'</select>'+
          '<input data-rt="'+i+':datas" value="'+esc(txtDatas(r.datas))+'" placeholder="03/12, 14/01"'+(r.q==="datas"?'':' hidden')+' title="Datas separadas por vírgula (dd/mm). Ano só se não for o próximo dessa data."></td>'+
@@ -1583,7 +1608,7 @@ function drawSprint(){const sp=sprint();let h="";
         '<td><select data-rt="'+i+':quem">'+opts([["daily","Quem participa da daily"],["todos","Todos os membros"]],r.quem)+'</select></td><td>'+tx+'<small class="ct" style="display:block">'+esc(proxs(r)?(nd>3?nd+" dias":proxs(r)):"")+' · '+onde+'</small></td><td><button class="btn sm" data-a="ritodel" data-i="'+i+'" title="Tirar">✕</button></td></tr>'
         :'<tr><td><b>'+esc(r.n)+'</b></td><td>'+fq[r.q]+'</td><td colspan="2">'+quando(r)+'</td><td>'+esc(r.hora||"—")+'</td><td>'+(+r.min||0)+'</td><td>'+(r.quem==="daily"?"Quem participa da daily":"Todos os membros")+'</td><td>'+tx+'<small class="ct" style="display:block">'+esc(nd>3?nd+" dias":proxs(r))+'</small></td></tr>'}).join("")+'</tbody></table>'+
     '<div class="row" style="align-items:end;margin-top:.6em;gap:1em"><label class="f" style="flex:0 0 11em">A manhã começa às<input type="time" data-exp="m" value="'+E.m+'"'+(ADMIN?'':' disabled')+'></label><label class="f" style="flex:0 0 11em">A tarde começa às<input type="time" data-exp="t" value="'+E.t+'"'+(ADMIN?'':' disabled')+'></label><label class="f" style="flex:0 0 11em">A noite começa às<input type="time" data-exp="n" value="'+E.n+'"'+(ADMIN?'':' disabled')+'></label>'+
-    '<p class="hint" style="flex:2;margin:0">A grade tem 4 partes de 1h em cada turno, sem relógio. Esses horários só servem pra saber em que parte cada rito cai (ex.: daily às 11:30 cai na 4ª parte da manhã).</p></div>'+
+    '<p class="hint" style="flex:2;margin:0">A grade tem 8 partes de 30 min em cada turno. Esses horários marcam onde começa cada turno e em que meia hora cada rito cai (ex.: daily às 11:30 cai na última meia hora da manhã).</p></div>'+
     (ADMIN?'<div class="dacts"><button class="btn" data-a="ritonovo">+ rito</button><button class="btn pri" data-a="ritosok">Salvar ritos</button></div>':'')+'</div>'}
   if(DEMO)h+='<div class="box"><h2>Dados da simulação</h2><p class="hint" style="margin:0 0 .7em">Baixa um arquivo com tudo o que está cadastrado neste navegador (equipe, projetos, ações, sprint), pra trabalhar com os mesmos dados fora daqui. Só existe na simulação.</p><button class="btn" data-a="baixadados">Baixar dados da simulação</button><div id="bdOut"></div></div>';
   if(sp){const rows=todos().map(p=>{const C=capS(p.id);const pl=C.pl;const over=pl>C.meta;
@@ -1603,7 +1628,7 @@ function drawSprint(){const sp=sprint();let h="";
     '<div class="dacts"><button class="btn" data-a="bolnovo">+ bolsista</button></div></div>';
   if(sp)h+='<div class="box"><h2>Atividades recorrentes</h2><p class="hint" style="margin:0 0 .7em">As recorrentes cadastradas nos projetos (e as internas) viram ações nesta sprint nos dias em que caem. Isso já acontece ao salvar uma recorrente e ao começar uma sprint nova; o botão abaixo refaz a conferência.</p>'+(()=>{const L=Object.entries(S.rec).filter(([,r])=>r&&r.ativo!==false);if(!L.length)return '<p class="empty">Nenhuma recorrente cadastrada. Cadastre em Projetos → Recorrentes.</p>';
     return '<table class="capt det"><thead><tr><th>Recorrente</th><th>Frente</th><th>Quem</th><th>Nesta sprint</th></tr></thead><tbody>'+L.map(([rid,r])=>{const oc=cardsSprint().filter(([,c])=>c.rec===rid).map(([,c])=>c.ini).sort();
-      return '<tr><td><b>'+esc(r.t)+'</b><small class="ct" style="display:block">'+esc(FREQ[r.freq]||"")+' · '+turnoNome(+r.tu)+' · '+r.dur+'h · até '+dm(r.ate)+'</small></td><td>'+esc(r.pj&&S.projetos[r.pj]?S.projetos[r.pj].nome:(r.cat?"Interno":"—"))+'</td><td>'+esc((r.part||[]).map(nome).join(", "))+'</td><td>'+(oc.length?oc.map(d=>SEM[dow(d)]+" "+dm(d)).join(", "):'<span class="ct">nenhuma</span>')+'</td></tr>'}).join("")+'</tbody></table>'})()+
+      return '<tr><td><b>'+esc(r.t)+'</b><small class="ct" style="display:block">'+esc(FREQ[r.freq]||"")+' · '+turnoNomeH(+r.tu)+' · '+r.dur+'h · até '+dm(r.ate)+'</small></td><td>'+esc(r.pj&&S.projetos[r.pj]?S.projetos[r.pj].nome:(r.cat?"Interno":"—"))+'</td><td>'+esc((r.part||[]).map(nome).join(", "))+'</td><td>'+(oc.length?oc.map(d=>SEM[dow(d)]+" "+dm(d)).join(", "):'<span class="ct">nenhuma</span>')+'</td></tr>'}).join("")+'</tbody></table>'})()+
   '<div class="dacts"><button class="btn" data-a="gerarec">Conferir de novo</button></div></div>';
   if(DEMO)h+='<div class="box"><h2>Recomeçar o teste</h2><p class="hint" style="margin:0 0 .7em">Apaga tudo o que foi feito neste teste (só neste navegador) e começa uma sprint nova a partir de hoje. O banco de verdade não é tocado.</p><button class="btn" data-a="zerarteste">Apagar o teste e recomeçar</button></div>';
   h+='<div class="box"><h2>Trazer do quadro antigo</h2><p class="hint" style="margin:0 0 .7em">Copia as ações desta sprint do quadro antigo, com o estado de cada uma. O quadro antigo não muda. O que já foi trazido é pulado.</p>'+
@@ -1650,10 +1675,10 @@ function gMenu(id){const c=S.cards[id];const e=c.estado;const b=(a,l,k)=>'<butto
   L.push(b("pessoas","Passar pra outra pessoa ou fazer junto"),b("editar","Editar ação, resultado, projeto, fase, prazo…"));
   L.push(b("apagar","Tirar da sprint","no"));
   const det=detCard(c);
-  const P=c.pj&&S.projetos[c.pj];  if(TRECHO&&TRECHO.id===id&&podeMexer(c)&&c.estado!=="conc"){const [d,p0]=TRECHO.k.split("#");const lm=limTrecho(id,d,+p0,TRECHO.n);
-    const bts=[];if(lm.maxN>TRECHO.n)bts.push('<button class="btn" data-a="trmais" data-id="'+id+'">＋1h neste bloco</button>');if(TRECHO.n>1)bts.push('<button class="btn" data-a="trmenos" data-id="'+id+'">−1h neste bloco</button>');
-    if(bts.length)L.splice(L.length-1,0,'<div class="trbt"><span class="ct">Bloco de '+fDia(d)+': '+TRECHO.n+'h</span>'+bts.join("")+'</div>')}
-  if(c.blocos&&c.blocos.length&&podeMexer(c))L.splice(L.length-1,0,b("tiragrade","Tirar da grade (volta pra \"Para encaixar\")"));
+  const P=c.pj&&S.projetos[c.pj];  if(TRECHO&&TRECHO.id===id&&podeMexer(c)&&c.estado!=="conc"){const [d,p0]=pk(TRECHO.k);const lm=limTrecho(id,d,p0,TRECHO.n);
+    const bts=[];if(lm.maxN>TRECHO.n)bts.push('<button class="btn" data-a="trmais" data-id="'+id+'">＋30min neste bloco</button>');if(TRECHO.n>1)bts.push('<button class="btn" data-a="trmenos" data-id="'+id+'">−30min neste bloco</button>');
+    if(bts.length)L.splice(L.length-1,0,'<div class="trbt"><span class="ct">Bloco de '+fDia(d)+', '+slotHora(p0)+': '+hx(TRECHO.n)+'</span>'+bts.join("")+'</div>')}
+  if(bl(c).length&&podeMexer(c))L.splice(L.length-1,0,b("tiragrade","Tirar da grade (volta pra \"Para encaixar\")"));
 
   abrir('<h2>'+esc(c.t)+'</h2><p class="ct">'+esc(nome(c.dono))+' · '+EST[e]+'</p>'+(c.res?'<p class="ct">→ '+esc(c.res)+'</p>':'')+
    (det.length?'<table class="capt det">'+det.map(([k,v])=>'<tr><td>'+k+'</td><td>'+esc(v)+'</td></tr>').join("")+'</table>':'')+'<div class="menu">'+L.join("")+'</div><div class="bts"><button class="btn" data-a="fechar">Fechar</button></div>')}
@@ -1743,7 +1768,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   const tgl=e.target.closest("[data-tog]");if(tgl){const k=tgl.dataset.tog;ABERTOS.has(k)?ABERTOS.delete(k):ABERTOS.add(k);render();return}
   const ev=e.target.closest("[data-euver]");if(ev){EUVER=ev.dataset.euver;SEL=null;render();return}
   const se=e.target.closest("[data-sel]");if(se){SEL=SEL===se.dataset.sel?null:se.dataset.sel;render();return}
-  const rt=e.target.closest(".mk,td.grito");if(rt&&!(SEL&&rt.closest("[data-g]"))){gRitoVer(+rt.dataset.rito);return}
+  const rt=e.target.closest(".mk,.grito");if(rt&&!(SEL&&rt.closest("[data-g]"))){gRitoVer(+rt.dataset.rito);return}
   const gv=e.target.closest("[data-g]");if(gv){const p=gv.dataset.gp;if(!podeRaia(p))return;if(!SEL){toast("Escolha primeiro uma ação em \"Para encaixar\".");return}encaixa(SEL,gv.dataset.g);return}
   const gk=e.target.closest("[data-gid]");if(gk){TRECHO={id:gk.dataset.gid,k:gk.dataset.gk,n:+gk.dataset.n||1};gMenu(gk.dataset.gid);return}
   const gc=e.target.closest("[data-gc]");if(gc){gCompVer(gc.dataset.gc);return}
@@ -1764,7 +1789,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "ajudaok":{const aj=$("ajP").value,k=$("ajK").value.trim();DB.set("cards",id,{trava:{...(c.trava||{}),ajuda:aj||null},atualizado:Date.now()});if(k&&aj&&aj!=="fora")novoCard(aj,k,{pai:id,proj:c.proj||null});fechar();return}
   case "remarcar":if(precisa())gRemarcar(id);return;
   case "remok":{const mo=$("remM").value.trim();if(!mo){$("remErr").textContent="Escreva o motivo antes de remarcar.";$("remM").focus();return}
-    const d=b.dataset.dia||null;const p={ini:d,remarc:(c.remarc||0)+1,atualizado:Date.now(),blocos:(c.blocos||[]).filter(x=>d&&x>=d)};if(c.estado==="and")p.estado="prev";if(d&&c.fim&&c.fim<d)p.fim=d;
+    const d=b.dataset.dia||null;const p={ini:d,remarc:(c.remarc||0)+1,atualizado:Date.now(),blocos:bl(c).filter(x=>d&&x>=d)};if(c.estado==="and")p.estado="prev";if(d&&c.fim&&c.fim<d)p.fim=d;
     DB.set("cards",id,p);logMov(id,c,c.estado,"prev",(d?"remarcada pra "+fDia(d):"voltou pra sprint sem data")+": "+mo);fechar();toast(d?"Remarcada pra "+fDia(d):"Voltou pro resto da sprint");return}
   case "pessoas":if(precisa())gPessoas(id);return;
   case "pessoasok":{const d=$("psD").value;const com=[...document.querySelectorAll("[data-com]:checked")].map(x=>x.value).filter(x=>x!==d);DB.set("cards",id,{dono:d,com,atualizado:Date.now()});
@@ -1812,14 +1837,14 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     const d=$("mcD").value,t=$("mcT").value.trim();if(!d||!t){$("mcErr").textContent="Preencha a data e o que vence.";return}
     salvaMarcos(pj,at,L=>{if(i!=="")L[+i]={...L[+i],data:d,t};else L.push({data:d,t});return L});fechar();toast(i!==""?"Marco corrigido":"Marco acrescentado");return}
   case "marcodel":salvaMarcos(b.dataset.pj,b.dataset.at,L=>{L.splice(+b.dataset.i,1);return L});fechar();toast("Marco apagado");return;
-  case "dividir":{if(!precisa()||!TRECHO||TRECHO.id!==id)return;const T=TRECHO;const [d,p0]=T.k.split("#");
-    abrir('<h2>Dividir trecho</h2><p class="ct">'+esc(c.t)+' · '+fDia(d)+' · '+T.n+'h seguidas</p><p>Quantas horas ficam aqui? O resto volta pra "falta encaixar" e você arrasta pra outro dia.</p><div class="dacts" style="justify-content:flex-start">'+
-      Array.from({length:T.n-1},(_,i)=>i+1).map(h=>'<button class="btn" data-a="dividirok" data-id="'+id+'" data-h="'+h+'">'+h+'h aqui · '+(T.n-h)+'h depois</button>').join("")+'</div><div class="bts"><button class="btn" data-a="fechar">Cancelar</button></div>');return}
-  case "dividirok":{if(!precisa()||!TRECHO||TRECHO.id!==id)return;const T=TRECHO;const [d,p0]=T.k.split("#");const h=+b.dataset.h;const tira=new Set(Array.from({length:T.n-h},(_,j)=>d+"#"+(+p0+h+j)));
-    salvaBlocos(id,(c.blocos||[]).filter(x=>!tira.has(x)));TRECHO=null;SEL=id;fechar();render();toast("Ficaram "+h+"h aí. Agora arraste ou toque na grade pra encaixar as outras "+(T.n-h)+"h.");return}
-  case "trmais":case "trmenos":{if(!precisa()||!TRECHO||TRECHO.id!==id)return;const T=TRECHO;const [d,p0]=T.k.split("#");const lm=limTrecho(id,d,+p0,T.n);const n=a==="trmais"?T.n+1:T.n-1;
+  case "dividir":{if(!precisa()||!TRECHO||TRECHO.id!==id)return;const T=TRECHO;const [d]=pk(T.k);
+    abrir('<h2>Dividir trecho</h2><p class="ct">'+esc(c.t)+' · '+fDia(d)+' · '+hx(T.n)+' seguidas</p><p>Quanto fica aqui? O resto volta pra "falta encaixar" e você arrasta pra outro lugar.</p><div class="dacts" style="justify-content:flex-start">'+
+      Array.from({length:T.n-1},(_,i)=>i+1).map(h=>'<button class="btn" data-a="dividirok" data-id="'+id+'" data-h="'+h+'">'+hx(h)+' aqui · '+hx(T.n-h)+' depois</button>').join("")+'</div><div class="bts"><button class="btn" data-a="fechar">Cancelar</button></div>');return}
+  case "dividirok":{if(!precisa()||!TRECHO||TRECHO.id!==id)return;const T=TRECHO;const [d,p0]=pk(T.k);const h=+b.dataset.h;const tira=new Set(Array.from({length:T.n-h},(_,j)=>kk(d,p0+h+j)));
+    salvaBlocos(id,bl(c).filter(x=>!tira.has(x)));TRECHO=null;SEL=id;fechar();render();toast("Ficou "+hx(h)+" aí. Agora arraste ou toque na grade pra encaixar o resto ("+hx(T.n-h)+").");return}
+  case "trmais":case "trmenos":{if(!precisa()||!TRECHO||TRECHO.id!==id)return;const T=TRECHO;const [d,p0]=pk(T.k);const lm=limTrecho(id,d,p0,T.n);const n=a==="trmais"?T.n+1:T.n-1;
     if(n<1||n>lm.maxN){toast(lm.falta?"Não cabe mais neste bloco.":"Não há mais horas pra encaixar. Aumente o esforço em Editar.");return}
-    aplicaTrecho(id,d,+p0,T.n,n);TRECHO={...T,n};gMenu(id);toast(a==="trmais"?"Bloco com "+n+"h":"Bloco com "+n+"h · 1h voltou pra encaixar");return}
+    aplicaTrecho(id,d,p0,T.n,n);TRECHO={...T,n};gMenu(id);toast(a==="trmais"?"Bloco com "+hx(n):"Bloco com "+hx(n)+" · 30min voltou pra encaixar");return}
   case "tiragrade":{if(!precisa())return;salvaBlocos(id,[]);fechar();toast("Tirada da grade: volta pra \"Para encaixar\"");return}
   case "irsprint":fechar();TAB="sprint";try{history.replaceState(null,"","#sprint")}catch(er){}render();return;
   case "ritonovo":{const R=lerRitos();R.push({n:"",q:"sprint",dow:5,oc:"u",hora:"",min:60,quem:"todos"});DB.set("cfg","geral",{ritos:R});return}
@@ -2001,7 +2026,7 @@ function iniciaSimulacao(){let ini=HOJE;while(!util(ini))ini=addDias(ini,1);let 
 /* pacote de simulação: entra uma vez; encaixa nos projetos (pelo nome), membros (pelo id ou nome) e bolsistas (pela responsável) que já existem */
 function aplicaSeed(SD){if(!DEMO||!SD)return;const sid=S.cfg.sprint;if(!sid)return;const feito=DEMOST.seeds||{};
   if(feito[SD.v]){if(SD.vpj&&!feito[SD.vpj])corrigeAtendidos(SD);if(SD.vbk&&!feito[SD.vbk])aplicaBacklogs(SD);if(SD.vet&&!feito[SD.vet])corrigeEtapas(SD);if(SD.vfp&&!feito[SD.vfp])completaProjetos(SD);if(!feito["sim-ritos-b"]){Object.entries(SD.restaura||{}).forEach(([id,L])=>{const c=S.cards[id];if(!c||c.apagado)return;const parts=[c.dono,...(c.com||[])].filter(Boolean);const m={};parts.forEach(x=>Object.assign(m,ocup(x)));
-    const add=L.filter(b=>!(c.blocos||[]).includes(b)&&!m[b]);const falta=(+c.esf||1)-(c.blocos||[]).length;if(add.length&&falta>0)salvaBlocos(id,[...(c.blocos||[]),...add.slice(0,falta)])});DEMOST.seeds={...(DEMOST.seeds||{}),"sim-ritos-b":Date.now(),"sim-ritos-a":Date.now()};saveDemo()}
+    const add=blN(L).filter(b=>!bl(c).includes(b)&&!m[b]);const falta=(+c.esf||1)*2-bl(c).length;if(add.length&&falta>0)salvaBlocos(id,[...bl(c),...add.slice(0,falta)])});DEMOST.seeds={...(DEMOST.seeds||{}),"sim-ritos-b":Date.now(),"sim-ritos-a":Date.now()};saveDemo()}
   if(!feito["sim-datas-a"]){const sp=sprint();if(sp&&sp.ini){if(/^Sprint \d\d\/\d\d a \d\d\/\d\d$/.test(sp.nome||"")&&sp.nome!==nomeAuto(sp.ini,sp.fim))DB.set("sprints",sid,{nome:nomeAuto(sp.ini,sp.fim)});foraSprint(sp.ini,sp.fim);geraRec(sid,sp)}DEMOST.seeds={...(DEMOST.seeds||{}),"sim-datas-a":Date.now()};saveDemo()}
   if(!feito["sim-ritos-a"]){liberaRitos();DEMOST.seeds={...(DEMOST.seeds||{}),"sim-ritos-a":Date.now()};saveDemo()}return}
   const norm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");

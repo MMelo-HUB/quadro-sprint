@@ -397,6 +397,7 @@ table.disp tr.ok td:first-child b::after{content:" ✓";color:#1e7a45}table.disp
 .grade .tc>.hb.fora{background:repeating-linear-gradient(135deg,rgba(100,116,139,.07) 0 6px,transparent 6px 12px);cursor:not-allowed}
 .grade .tc>.gi{top:calc((var(--H) + var(--G)) / 2 * var(--s));height:calc((var(--H) + var(--G)) / 2 * var(--n) - var(--G));padding:.15em .3em;line-height:1.15;cursor:pointer;z-index:1}
 .grade .gi.n1 b{-webkit-line-clamp:1!important}.grade .gi.n1 small{display:none}.grade .gi.n2 b{-webkit-line-clamp:2!important}
+.grade .tc>.mk{font-size:1em;padding:0 .25em}.grade .tc>.mk>span{font-size:.68em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grade .tc>.mk{position:absolute;left:-.1em;right:-.1em;z-index:2;margin:0;box-sizing:border-box;display:flex;align-items:center;line-height:1;top:calc((var(--H) + var(--G)) / 2 * var(--s));height:max(1.4em,calc((var(--H) + var(--G)) / 2 * var(--d) - 2px))}
 .grade .tc>.dropbox{position:absolute;left:0;right:0;z-index:3;pointer-events:none;border:2px dashed var(--blue);background:rgba(37,99,235,.12);border-radius:6px;top:calc((var(--H) + var(--G)) / 2 * var(--s));height:calc((var(--H) + var(--G)) / 2 * var(--n) - var(--G));display:flex;align-items:flex-start;justify-content:center;font-weight:800;color:var(--blue2);font-size:.9em}
 .ghostw .gi{display:block;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:6px;font-size:.68em;padding:.15em .3em;background:color-mix(in srgb,var(--c) 14%,#fff);border-left:5px solid var(--c)}.ghostw .gi .rsz{display:none}
@@ -934,7 +935,7 @@ function gradeHtml(p){const dias=diasSp();const m=ocup(p);const mk=ritoMarcas(p)
           x+=item("gcard"+(SEL===v.id?" sel":"")+(RECEM&&RECEM.id===v.id&&Date.now()-RECEM.t<5000?" recem":"")+(c.estado==="conc"?" gconc":""),s,n,
             'data-k="'+k+'" data-n="'+n+'" data-gk="'+k+'" data-gid="'+v.id+'"'+(podeMexer(c)?' data-drag="1"':'')+' title="'+esc(c.t+" · "+slotHora(pt)+" · "+hx(n)+" · "+(projNome(c)||"sem frente")+" · "+EST[c.estado])+'"',
             '<b>'+(c.estado==="conc"?"✓ ":"")+esc(c.t)+'</b><small>'+slotHora(pt)+' · '+hx(n)+(projNome(c)?' · '+esc(projNome(c)):'')+'</small>'+(podeMexer(c)&&c.estado!=="conc"?'<i class="rsz" title="Arraste pra aumentar ou diminuir"></i>':''),';--c:'+cor)}
-        for(let s=0;s<SPT;s++)(mk[kk(d,t0+s)]||[]).forEach(z=>{x+='<span class="mk" data-rito="'+z.i+'" style="--s:'+(s+z.o)+';--d:'+z.d+'" title="'+esc(z.t)+'">'+esc(z.t)+'</span>'});
+        for(let s=0;s<SPT;s++)(mk[kk(d,t0+s)]||[]).forEach(z=>{x+='<span class="mk" data-rito="'+z.i+'" style="--s:'+(s+z.o)+';--d:'+z.d+'" title="'+esc(z.t)+'"><span>'+esc(z.t)+'</span></span>'});
         return '<td class="tcol"><div class="tc" data-k="'+kk(d,t0)+'" data-n="'+SPT+'">'+x+'</div></td>'}).join("")+'</tr>'}
   h+='</tbody></table></div>';
   if(usados.size||Object.values(m).some(v=>v.k==="comp"))h+='<div class="leg">'+[...usados].map(([nm,cor])=>'<span><i style="background:'+cor+'"></i>'+esc(nm)+'</span>').join("")+(Object.values(m).some(v=>v.k==="comp")?'<span><i style="background:#c3cad8"></i>compromisso fixo</span>':'')+'<span>✓ concluída</span></div>';

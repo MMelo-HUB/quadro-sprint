@@ -395,11 +395,12 @@ table.disp tr.ok td:first-child b::after{content:" ✓";color:#1e7a45}table.disp
 .grade .tc>.hb,.grade .tc>.gi{position:absolute;left:0;right:0;box-sizing:border-box;border-radius:6px;border:1.5px solid transparent;overflow:hidden}
 .grade .tc>.hb{top:calc((var(--H) + var(--G)) * var(--i));height:var(--H);background:var(--bg);cursor:pointer}.grade .tc>.hb.hj{background:#fdf3ea}.grade .tc>.hb:hover{border-color:var(--blue)}
 .grade .tc>.hb.fora{background:repeating-linear-gradient(135deg,rgba(100,116,139,.07) 0 6px,transparent 6px 12px);cursor:not-allowed}
-.grade .tc>.gi{top:calc((var(--H) + var(--G)) / 2 * var(--s));height:calc((var(--H) + var(--G)) / 2 * var(--n) - var(--G));padding:.15em .3em;line-height:1.15;cursor:pointer;z-index:1}
+.grade .tc>.gi,.grade .tc>.dropbox{top:calc((var(--H) + var(--G)) * var(--bi) + var(--H) / 2 * var(--hh));height:calc((var(--H) + var(--G)) * (var(--be) - var(--bi)) + var(--H) / 2 * (var(--he) - var(--hh)) - var(--G) * var(--ge))}
+.grade .tc>.gi{padding:.15em .3em;line-height:1.15;cursor:pointer;z-index:1}
 .grade .gi.n1 b{-webkit-line-clamp:1!important}.grade .gi.n1 small{display:none}.grade .gi.n2 b{-webkit-line-clamp:2!important}
 .grade .tc>.mk{font-size:1em;padding:0 .25em}.grade .tc>.mk>span{font-size:.68em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grade .tc>.mk{position:absolute;left:-.1em;right:-.1em;z-index:2;margin:0;box-sizing:border-box;display:flex;align-items:center;line-height:1;top:calc((var(--H) + var(--G)) / 2 * var(--s));height:max(1.4em,calc((var(--H) + var(--G)) / 2 * var(--d) - 2px))}
-.grade .tc>.dropbox{position:absolute;left:0;right:0;z-index:3;pointer-events:none;border:2px dashed var(--blue);background:rgba(37,99,235,.12);border-radius:6px;top:calc((var(--H) + var(--G)) / 2 * var(--s));height:calc((var(--H) + var(--G)) / 2 * var(--n) - var(--G));display:flex;align-items:flex-start;justify-content:center;font-weight:800;color:var(--blue2);font-size:.9em}
+.grade .tc>.dropbox{position:absolute;left:0;right:0;z-index:3;pointer-events:none;border:2px dashed var(--blue);background:rgba(37,99,235,.12);border-radius:6px;display:flex;align-items:flex-start;justify-content:center;font-weight:800;color:var(--blue2);font-size:1em;box-sizing:border-box}.grade .tc>.dropbox>span{font-size:.9em;line-height:1.1}
 .ghostw .gi{display:block;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:6px;font-size:.68em;padding:.15em .3em;background:color-mix(in srgb,var(--c) 14%,#fff);border-left:5px solid var(--c)}.ghostw .gi .rsz{display:none}
 .grade .gx .mk{position:absolute;left:0;right:0;margin:0;box-sizing:border-box;display:flex;align-items:center;line-height:1;padding:0 .35em;
   top:calc((100% + var(--gap)) * var(--j) / var(--n) + ((100% + var(--gap)) / var(--n) - var(--gap)) * var(--o));
@@ -416,7 +417,7 @@ table.disp tr.ok td:first-child b::after{content:" ✓";color:#1e7a45}table.disp
 .grade th.hoje{color:var(--orange)}
 .grade tr.sep td{height:.3em;background:none;cursor:default;padding:0;border:0}
 .grade [data-drag]{cursor:grab;touch-action:none}.grade .arrastando{opacity:.35}
-.ghostw{position:fixed;z-index:999;pointer-events:none;font-size:var(--gfs,1em)}.ghostw td{display:block;box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:6px;font-size:.68em;padding:.15em .3em;background:color-mix(in srgb,var(--c) 14%,#fff);border-left:5px solid var(--c)}
+.ghostw{position:fixed;z-index:999;pointer-events:none;font-size:var(--gfs,1em);opacity:.7}.ghostw td{display:block;box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:6px;font-size:.68em;padding:.15em .3em;background:color-mix(in srgb,var(--c) 14%,#fff);border-left:5px solid var(--c)}
 .grade .drop{outline:2px dashed var(--blue);outline-offset:-2px;background:#e8f0ff}.grade .dropno{outline:2px dashed var(--no);outline-offset:-2px}
 body.tirando .gw{outline:3px dashed var(--no);outline-offset:4px;border-radius:8px}body.tirando::after{content:"Solte fora da grade pra tirar a ação";position:fixed;left:50%;bottom:1.2em;transform:translateX(-50%);background:var(--no);color:#fff;padding:.5em 1em;border-radius:10px;font-weight:700;z-index:1000}
 table.det td:first-child{color:var(--muted);font-weight:600;white-space:nowrap;width:8em;vertical-align:top}
@@ -916,9 +917,11 @@ let SEL=null;
 /* cor fixa por frente: cada projeto uma cor, interno roxo, sem frente cinza-azulado */
 const PALETA=["#1d4ed8","#b45309","#0f766e","#be185d","#4d7c0f","#0369a1","#9f1239","#a16207","#155e75","#7c2d12"];
 function corFrente(c){if(catDe(c))return "#6d28d9";if(!c.pj)return "#475569";const ids=Object.keys(S.projetos).sort();const i=ids.indexOf(c.pj);return PALETA[(i<0?0:i)%PALETA.length]}
+/* posição exata de um trecho de meias horas dentro da coluna do turno: começa e termina sempre no início, no meio ou no fim de um bloco de 1h */
+const geoMeia=(s,n)=>{const e=s+n;return "--bi:"+(s>>1)+";--hh:"+(s&1)+";--be:"+(e>>1)+";--he:"+(e&1)+";--ge:"+(e&1?0:1)};
 function gradeHtml(p){const dias=diasSp();const m=ocup(p);const mk=ritoMarcas(p);const usados=new Map();
   const run=(d,pt,id)=>{let n=1;const fimT=fimTurno(pt);while(pt+n<fimT&&m[kk(d,pt+n)]&&m[kk(d,pt+n)].id===id)n++;return n};
-  const item=(cls,s,n,attrs,inner,css)=>'<div class="gi '+cls+' n'+Math.min(n,3)+'" style="--s:'+s+';--n:'+n+(css||"")+'" '+attrs+'>'+inner+'</div>';
+  const item=(cls,s,n,attrs,inner,css)=>'<div class="gi '+cls+' n'+Math.min(n,3)+'" style="--s:'+s+';--n:'+n+';'+geoMeia(s,n)+(css||"")+'" '+attrs+'>'+inner+'</div>';
   let h='<div class="gw"><table class="grade"><thead><tr><th class="t"></th>'+dias.map(d=>'<th class="'+(d===HOJE?"hoje":"")+'">'+SEM[dow(d)]+'<br>'+dm(d)+'</th>').join("")+'</tr></thead><tbody>';
   for(let t=0;t<3;t++){const t0=t*SPT;
     if(t>0)h+='<tr class="sep"><td colspan="'+(dias.length+1)+'"></td></tr>';
@@ -972,7 +975,7 @@ let ARRASTOU=false;
     /* moldura de onde a ação vai cair (passos de 30 min) */
     if(D.para!==D.pv){D.pv=D.para;document.querySelectorAll(".grade .dropbox").forEach(x=>x.remove());
       if(D.para){const [pd,ps]=pk(D.para);const tc=document.querySelector('.grade .tc[data-k="'+kk(pd,turnoDe(ps)*SPT)+'"]');
-        if(tc){const s0=ps%SPT,n=Math.min(D.n,SPT-s0);const b=document.createElement("div");b.className="dropbox";b.style.cssText="--s:"+s0+";--n:"+n;b.textContent=slotHora(ps);tc.appendChild(b)}}}});
+        if(tc){const s0=ps%SPT,n=Math.min(D.n,SPT-s0);const b=document.createElement("div");b.className="dropbox";b.style.cssText="--s:"+s0+";--n:"+n+";"+geoMeia(s0,n);const sp=document.createElement("span");sp.textContent=slotHora(ps);b.appendChild(sp);tc.appendChild(b)}}}});
   const fim=e=>{if(!D)return;const d=D;D=null;document.querySelectorAll(".grade .dropbox").forEach(x=>x.remove());document.querySelectorAll(".grade .drop,.grade .dropno,.grade .arrastando").forEach(t=>t.classList.remove("drop","dropno","arrastando"));document.body.classList.remove("tirando");
     if(!d.on)return;ARRASTOU=true;setTimeout(()=>ARRASTOU=false,50);d.g.remove();
     if(d.fora){moveTrecho(d.id,d.de,d.n,null);return}if(!d.para)return;

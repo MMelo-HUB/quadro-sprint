@@ -554,16 +554,19 @@ body.leitura .novo,body.leitura .puxar,body.leitura .dacts>.btn,body.leitura .pj
   <small>Na reunião, pelo celular: escaneie o QR mostrado na TV.</small>
 </div></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <script>
 "use strict";
 /* ================= datas ================= */
 const TZ="America/Maceio",HORA_DAILY="11:30",DUR_DAILY=15*60;
 const isoDia=d=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(d);
 const Q=new URLSearchParams(location.search);
+/* segurança: os modos de teste só valem no computador; no endereço publicado são ignorados */
+const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+if(!LOCAL)["demo","espelho","dia","membro","leitura"].forEach(k=>Q.delete(k));
 const ESPELHO=Q.has("espelho");
 const DEMO=Q.has("demo")||ESPELHO;
 const DKEY=ESPELHO?"q2-espelho":"q2-demo";
@@ -593,6 +596,15 @@ try{TAB=(location.hash.slice(1)||localStorage.getItem("q2-tab")||"daily")}catch(
 try{MEU=localStorage.getItem("q2-eu")}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+/* segurança: o quadro só gera ids com letras, números e - _ . : @ #. Documento com id estranho é ignorado e
+   campo de referência (dono, pj, datas, blocos...) com < > " ' ` vira vazio: assim nada injeta HTML na página */
+const ID_OK=/^[A-Za-z0-9_.:@#-]{1,120}$/,PERIGO=/[<>"'`]/;
+const REFK=new Set("dono com pj pai dep acomp rec pessoa resp part sprint at cat blocos ini fim estado fase data dia card de para prazo tipo papel pjs id destino k sigla cod freq dias ate ri origem raia conta ajuda proj".split(" "));
+function limpaV(v,ref){if(typeof v==="string")return ref&&PERIGO.test(v)?null:v;
+  if(Array.isArray(v))return (ref?v.filter(x=>!(typeof x==="string"&&PERIGO.test(x))):v).map(x=>limpaV(x,false));
+  if(v&&typeof v==="object"&&typeof v.toMillis!=="function"&&Object.getPrototypeOf(v)===Object.prototype){const o={};for(const k of Object.keys(v)){if(PERIGO.test(k))continue;o[k]=limpaV(v[k],REFK.has(k))}return o}
+  return v}
+const limpaDoc=(id,d)=>ID_OK.test(id)?limpaV(d,false):null;
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* pessoas: membros (participam da daily) e bolsistas (20h/semana, com um membro responsável que atualiza por eles) */
 const bolsistas=()=>Object.entries(S.pessoasX).filter(([,x])=>x&&x.ativo!==false&&x.tipo==="bolsista").map(([id,x])=>({id,n:x.n,bol:true,resp:x.resp,pjs:x.pjs||(x.pj?[x.pj]:[]),hsem:+x.hsem||20,hini:+x.hini||0})).sort((a,b)=>a.n.localeCompare(b.n,"pt"));
@@ -2226,7 +2238,7 @@ async function start(){
   $("gProv").onkeydown=e=>{if(e.key==="Enter")$("gN1").focus()};$("gN1").onkeydown=e=>{if(e.key==="Enter")$("gN2").focus()};
   if(AUTH.isSignInWithEmailLink(location.href)){let em=localStorage.getItem("q2-email")||"";if(!em)em=(prompt("Para confirmar, digite o seu e-mail institucional:")||"").trim().toLowerCase();
     try{await AUTH.signInWithEmailLink(em,location.href);localStorage.removeItem("q2-email")}catch(e){gate("Este link não vale mais. Peça um novo.")}try{history.replaceState(null,"",location.pathname+"#daily")}catch(e){}}
-  $("outBtn").onclick=async()=>{try{localStorage.removeItem("q2-eu")}catch(e){}await AUTH.signOut();location.reload()};
+  $("outBtn").onclick=async()=>{try{localStorage.removeItem("q2-eu");localStorage.removeItem("q2-qr")}catch(e){}await AUTH.signOut();location.reload()};
   let iniciado=false;
   AUTH.onAuthStateChanged(async u=>{
     if(!u){if(code){try{await AUTH.signInAnonymously()}catch(e){gate("Não foi possível entrar. Escaneie o QR de novo.")}}else gate();return}
@@ -2261,12 +2273,12 @@ function assinar(){PRONTO=true;let ok=false;const tarde=setTimeout(()=>{if(!ok)s
   const pronto=()=>{if(!ok){ok=true;clearTimeout(tarde);setSync("Ao vivo","ok")}};
   const err=e=>{clearTimeout(tarde);console.error(e);if(e&&e.code==="permission-denied")gate("Seu acesso terminou. Entre de novo ou escaneie o QR.");else setSync("Conexão caiu: recarregue","warn")};
   /* projeto próprio do v2: não existe board/equipe (era do quadro antigo); a equipe vem só de q2_pessoas */S.pessoasBase=S.pessoasBase||[];
-  fs.collection(COL.cards).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=d.data());S.cards=o;render();if(!sn.metadata.fromCache){pronto();codificar()}},err);
-  fs.collection(COL.mov).where("ts",">=",REF-86400000*20).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=d.data());S.mov=o;render()},err);
-  fs.collection(COL.sprints).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=d.data());S.sprints=o;render()},err);
-  fs.doc(COL.cfg+"/geral").onSnapshot(sn=>{S.cfg=sn.exists?sn.data():{};render()},err);
-  fs.doc(COL.daily+"/"+HOJE).onSnapshot(sn=>{S.daily=sn.exists?sn.data():null;render()},err);
-  for(const k of ["projetos","comp","retro","pessoas","rec"])fs.collection(COL[k]).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=d.data());S[k==="pessoas"?"pessoasX":k]=o;if(k==="pessoas")refreshPessoas();render()},err);
+  fs.collection(COL.cards).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S.cards=o;render();if(!sn.metadata.fromCache){pronto();codificar()}},err);
+  fs.collection(COL.mov).where("ts",">=",REF-86400000*20).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S.mov=o;render()},err);
+  fs.collection(COL.sprints).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S.sprints=o;render()},err);
+  fs.doc(COL.cfg+"/geral").onSnapshot(sn=>{S.cfg=sn.exists?limpaV(sn.data(),false):{};render()},err);
+  fs.doc(COL.daily+"/"+HOJE).onSnapshot(sn=>{S.daily=sn.exists?limpaV(sn.data(),false):null;render()},err);
+  for(const k of ["projetos","comp","retro","pessoas","rec"])fs.collection(COL[k]).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S[k==="pessoas"?"pessoasX":k]=o;if(k==="pessoas")refreshPessoas();render()},err);
   render()}
 /* QR: grande por cima do quadro, depois pequeno no canto (minimizável numa aba) */
 let QRM="canto";try{QRM=localStorage.getItem("q2-qrm")||"canto"}catch(e){}

@@ -1000,7 +1000,7 @@ const frenteDe=c=>catDe(c)?"c:"+catDe(c):c.at?"a:"+c.pj+":"+c.at:c.pj?"p:"+c.pj:
 const vincOpts=(v,menos)=>'<option value="">—</option>'+cardsSprint().filter(([id])=>id!==menos).sort((a,b)=>nome(a[1].dono).localeCompare(nome(b[1].dono),"pt")).map(([id,c])=>'<option value="'+id+'"'+(v===id?" selected":"")+'>'+esc(nome(c.dono)+": "+c.t.slice(0,70))+'</option>').join("");
 const todosChk=(attr,marcados,menos)=>'<div class="chk">'+todos().filter(p=>p.id!==menos).map(p=>'<label><input type="checkbox" '+attr+' value="'+esc(p.id)+'"'+((marcados||[]).includes(p.id)?" checked":"")+'>'+esc(p.n)+(p.bol?" (bolsista)":"")+'</label>').join("")+'</div>';
 const diasSp=()=>{const sp=sprint();return sp?diasUteis(sp.ini,sp.fim):[]};
-const hrs=a=>a.reduce((t,[,c])=>t+(+c.esf||0),0);
+/* horas de uma ação: o maior entre o esforço e o que já está encaixado na grade (cada bloco = 30 min) */const hrsDe=c=>Math.max(+c.esf||0,bl(c).length/2);const hrs=a=>a.reduce((t,[,c])=>t+hrsDe(c),0);
 const corDe=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))%360;return "hsl("+h+",50%,40%)"};
 function compsSprint(){const sid=S.cfg.sprint;return Object.entries(S.comp).filter(([,x])=>x&&!x.apagado&&x.sprint===sid)}
 function ocup(p){const m={};const x=pessoa(p);ritos().forEach((r,i)=>{if(!ritoParticipa(r,x))return;const pts=ritoPartes(r);ritoDias(r).forEach(d=>pts.forEach(pt=>{m[kk(d,pt)]={k:"rito",id:"rito-"+i+"-"+d,ri:i,t:r.n,h:r.hora,min:r.min}}))});compsSprint().forEach(([id,x])=>{if(x.pessoa===p||x.pessoa==="equipe")bl(x).forEach(b=>{if(!m[b])m[b]={k:"comp",id,t:x.t}})});

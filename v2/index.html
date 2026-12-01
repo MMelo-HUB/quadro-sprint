@@ -1511,7 +1511,7 @@ function gAt(pid,aid){const P=S.projetos[pid];const a=atDe(P,aid);const et=etapa
    '<label class="f">Situação atual<input id="atS" value="'+esc(a.sit||"")+'" placeholder="Reunião de aprovação feita; cliente pediu ajustes da 1ª versão"></label>'+
    '<label class="f">Serviço contratado<select id="atPl" onchange="var p=planoDe(this.value);if(p)document.getElementById(\'atE\').value=p[4].join(\'\\n\')"><option value="">Personalizado (etapas escritas abaixo)</option>'+planosAtDe(P).map(p=>'<option value="'+p[0]+'"'+(a.plano===p[0]?" selected":"")+'>'+esc(p[3])+(PLANOH[p[0]]?" · "+PLANOH[p[0]].total+"h":"")+'</option>').join("")+'</select></label>'+
    '<label class="f">Etapas deste atendido<textarea id="atE" rows="4" placeholder="'+esc((P.modeloAt||[]).join("\n"))+'">'+esc((a.etapas||[]).join("\n"))+'</textarea></label>'+
-   (et.length?'<label class="f">Etapa atual<select id="atA">'+opts([...et.map((e,i)=>[i,e]),[et.length,"Concluído (todas as etapas)"]],a.etapa||0)+'</select></label>'+
+   (et.length?'<label class="f">Etapa atual<select id="atA">'+opts([...et.map((e,i)=>[i,e]),[et.length,"Concluído (todas as etapas)"],["desc","Descartado (não vai acontecer)"]],a.desc?"desc":(a.etapa||0))+'</select></label>'+
      '<div class="f" style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase">Cronograma das etapas</div><table class="capt">'+et.map((e,i)=>{const c=(a.cron||[])[i]||{};return '<tr><td>'+(i+1)+'. '+esc(e)+'</td><td><input type="date" data-cri="'+i+'" value="'+esc(c.ini||"")+'" style="width:auto"></td><td><input type="date" data-crf="'+i+'" value="'+esc(c.fim||"")+'" style="width:auto"></td></tr>'}).join("")+'</table>':'')+
    '<label class="f">Marcos e entregas<textarea id="atM" rows="3" placeholder="27/11 Modelagem PT 2 entregue">'+esc((a.marcos||[]).map(m=>dm(m.data)+" "+m.t).join("\n"))+'</textarea></label>'+
    '<div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="atok" data-id="'+pid+'" data-at="'+aid+'">Salvar</button></div>',"media")}
@@ -2287,7 +2287,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "atedit":gAt(id,b.dataset.at);return;
   case "atok":{const P=S.projetos[id];const ats=(P.atendidos||[]).map(a=>{if(a.id!==b.dataset.at)return a;const et=$("atE").value.split("\n").map(x=>x.trim()).filter(Boolean);
       const pl=$("atPl")?$("atPl").value||null:(a.plano||null);if(pl&&!et.length)et.push(...planoDe(pl)[4]);
-      return {...a,plano:pl,etapas:et,etapa:$("atA")?+$("atA").value:0,marcos:lerMarcos($("atM").value),resp:$("atR").value||null,sit:$("atS").value.trim()||null,
+      return {...a,plano:pl,etapas:et,...(()=>{const v=$("atA")?$("atA").value:"0";return v==="desc"?{desc:true,etapa:a.etapa||0}:{desc:null,etapa:+v}})(),marcos:lerMarcos($("atM").value),resp:$("atR").value||null,sit:$("atS").value.trim()||null,
         cron:[...document.querySelectorAll("[data-cri]")].map(x=>{const i=x.dataset.cri;let ini=x.value||null,fim=(document.querySelector('[data-crf="'+i+'"]')||{}).value||null;if(ini&&fim&&fim<ini)fim=ini;return {ini,fim}})}});DB.set("projetos",id,{atendidos:ats});fechar();gFicha(id,b.dataset.at);return}
   case "ficha":gFicha(id,b.dataset.at);return;
   case "svnovo":if(ADMIN)gServ(null);return;

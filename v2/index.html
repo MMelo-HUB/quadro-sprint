@@ -260,7 +260,18 @@ details.eap summary b{flex:1}details.eap summary b em{font-style:normal;font-siz
 details.eap summary::before{content:"▸";color:var(--muted)}details.eap[open] summary::before{content:"▾"}details.eap .lst{margin-top:.5em}
 .eapn{font-size:.8em;color:var(--muted);font-weight:600}.eapb{width:70px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.eapb i{display:block;height:100%;background:#2e9e5b}
 .eapst{font-size:.72em;font-weight:700;padding:.15em .5em;border-radius:8px;white-space:nowrap;background:var(--line);color:var(--muted)}.eapst.sp{background:#dbe9ff;color:#1f4fa3}.eapst.conc{background:#dcf2e4;color:#1e7a45}.eapst.prog{background:#eef2ff;color:#3b4fa3}.eapst.and{background:#fff4d6;color:#8a5a00}.eapst.trav{background:#fde2e2;color:#a12a2a}
-.toast{position:fixed;left:50%;bottom:1.2em;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.5em 1.1em;border-radius:99px;z-index:60;font-size:.9em}
+.toast{position:fixed;left:50%;bottom:1.2em;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.5em 1.1em;border-radius:99px;z-index:60;font-size:.9em;display:flex;align-items:center;gap:.9em;max-width:calc(100vw - 2em)}
+.toast[hidden]{display:none}
+.toast .desf{background:none;border:0;color:#9cc0ff;font:inherit;font-weight:700;cursor:pointer;padding:.35em .2em;text-decoration:underline;min-height:36px}
+/* foco do teclado sempre visível */
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.novo input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.nums .fg b{color:var(--blue)}
+.lembra{padding:.8em 1.1em}.lembra .lobj{margin:.1em 0 .5em;font-weight:700;font-size:1.15em;color:var(--blue2)}.lembra .lpr{margin:.2em 0 0;padding-left:1.4em;columns:2;column-gap:2em}.lembra .lpr li{margin:.15em 0;break-inside:avoid}.lembra .lpr small{color:var(--muted)}
+@media(max-width:700px){.lembra .lpr{columns:1}}
+.fila button:disabled,.perg button:disabled{cursor:default;opacity:1}
+.bkbusca{display:flex;align-items:center;gap:.7em;margin:.2em 0 .8em}.bkbusca input{flex:1;padding:.55em .8em;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.95em;background:#fff}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* portão e QR pequeno */
 .gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
 .gbox{max-width:420px;width:100%;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;text-align:center}
@@ -505,7 +516,7 @@ body.leitura .novo,body.leitura .puxar,body.leitura .dacts>.btn,body.leitura .pj
 </header>
 <main id="app"></main>
 <div id="veu" class="veu" hidden></div>
-<div id="toast" class="toast" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <div id="qrOv" class="qrov" hidden><div class="qrgr"><h2>Entre pelo celular</h2><div id="qrcBig"></div><p>Escaneie, escolha seu nome e mexa nos seus cards. A TV mostra na hora.</p><button class="btn pri big" id="qrFecha">Pronto, deixar no canto</button></div></div>
 <div id="qrMini" class="qrmini" hidden><button class="x" id="qrX" title="Minimizar" aria-label="Minimizar o QR">–</button><span id="qrcMini"></span>Acompanhe pelo celular</div>
 <button class="qrtab" id="qrTab" hidden title="Mostrar o QR">QR</button>
@@ -516,18 +527,18 @@ body.leitura .novo,body.leitura .puxar,body.leitura .dacts>.btn,body.leitura .pj
 </div>
 <div class="gate" id="gate" hidden><div class="gbox">
   <h1>Quadro da sprint</h1>
-  <p id="gMsg">Entre com o seu e-mail corporativo.</p>
+  <p id="gMsg">Entre com o seu e-mail institucional.</p>
   <div id="gEntrar" style="display:flex;flex-direction:column;gap:10px">
-    <input id="gEmail" type="email" inputmode="email" autocomplete="username" placeholder="seu.nome@al.senai.br">
+    <input id="gEmail" aria-label="E-mail institucional" type="email" inputmode="email" autocomplete="username" placeholder="seu.nome@al.senai.br">
     <div id="gPasso2" hidden style="display:flex;flex-direction:column;gap:10px">
       <div id="gComSenha" hidden style="display:flex;flex-direction:column;gap:10px">
-        <input id="gSenha" type="password" autocomplete="current-password" placeholder="Sua senha">
+        <input id="gSenha" aria-label="Sua senha" type="password" autocomplete="current-password" placeholder="Sua senha">
       </div>
       <div id="gCriar" hidden style="display:flex;flex-direction:column;gap:10px">
         <b style="font-size:14px">Crie a sua senha</b>
-        <input id="gProv" type="text" autocomplete="off" placeholder="Senha provisória (recebida do organizador)">
-        <input id="gN1" type="password" autocomplete="new-password" placeholder="Nova senha (mínimo 8 caracteres)">
-        <input id="gN2" type="password" autocomplete="new-password" placeholder="Repita a nova senha">
+        <input id="gProv" aria-label="Senha provisória" type="password" autocomplete="off" placeholder="Senha provisória (recebida do organizador)">
+        <input id="gN1" aria-label="Nova senha" type="password" autocomplete="new-password" placeholder="Nova senha (mínimo 8 caracteres)">
+        <input id="gN2" aria-label="Repita a nova senha" type="password" autocomplete="new-password" placeholder="Repita a nova senha">
       </div>
     </div>
     <button class="btn pri" id="gIr">Entrar</button>
@@ -535,11 +546,11 @@ body.leitura .novo,body.leitura .puxar,body.leitura .dacts>.btn,body.leitura .pj
     <button class="btn sm" id="gVolta" hidden style="align-self:center;border:0;background:none;color:var(--muted)">Usar outro e-mail</button>
   </div>
   <div id="gTroca" hidden style="display:flex;flex-direction:column;gap:10px">
-    <input id="gT1" type="password" autocomplete="new-password" placeholder="Nova senha (mínimo 8 caracteres)">
-    <input id="gT2" type="password" autocomplete="new-password" placeholder="Repita a nova senha">
+    <input id="gT1" aria-label="Nova senha" type="password" autocomplete="new-password" placeholder="Nova senha (mínimo 8 caracteres)">
+    <input id="gT2" aria-label="Repita a nova senha" type="password" autocomplete="new-password" placeholder="Repita a nova senha">
     <button class="btn pri" id="gTrocar">Criar minha senha</button>
   </div>
-  <p id="gErr" class="err"></p>
+  <p id="gErr" class="err" role="alert"></p>
   <small>Na reunião, pelo celular: escaneie o QR mostrado na TV.</small>
 </div></div>
 
@@ -569,6 +580,8 @@ const dm=iso=>iso?iso.slice(8,10)+"/"+iso.slice(5,7):"";
 /* nas frases, "terça" por extenso: "pra ter 01/12" se lia como o verbo ter */
 const SEMF=["dom","seg","terça","qua","qui","sex","sáb"];
 const fDia=iso=>iso?SEMF[dow(iso)]+" "+dm(iso):"";
+/* "dd/mm" sem ano: o ano que deixa a data mais perto de hoje (até 4 meses pra trás, o resto pra frente). Antes era fixo em 2026/2027 */
+function anoPerto(mes,dia){const y=+HOJE.slice(0,4);const iso=a=>a+"-"+String(mes).padStart(2,"0")+"-"+String(dia||1).padStart(2,"0");return iso(y)<addDias(HOJE,-120)?y+1:(iso(y-1)>=addDias(HOJE,-120)?y-1:y)}
 const REF=new Date(uAnterior(HOJE)+"T"+HORA_DAILY+":00-03:00").getTime();
 const INI_HOJE=new Date(HOJE+"T00:00:00-03:00").getTime();
 
@@ -610,7 +623,10 @@ let TURF={};try{TURF=JSON.parse(localStorage.getItem("q2-tur")||"{}")}catch(e){}
 const turnoFechado=(p,t)=>{const k=p+"|"+t;return k in TURF?TURF[k]:false};
 const podeRaia=p=>{if(LEITURA)return false;if(ADMIN||MEU===p)return true;const x=pessoa(p);return !!(x&&x.bol&&x.resp===MEU)};
 const sprint=()=>S.sprints[S.cfg.sprint]||null;
-function toast(t,ms){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,ms||2600)}
+/* toast: aviso curto, anunciado pro leitor de tela; com "desfaz", ganha o botão Desfazer e fica 6s */
+function toast(t,ms,desfaz){const el=$("toast");el.textContent=t;toast.fn=null;
+  if(desfaz){const b=document.createElement("button");b.type="button";b.textContent="Desfazer";b.className="desf";toast.fn=desfaz;b.onclick=()=>{const f=toast.fn;toast.fn=null;el.hidden=true;if(f)f()};el.appendChild(b)}
+  el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true;toast.fn=null},ms||(desfaz?6000:2600))}
 function setSync(t,k){const el=$("sync");el.textContent=t;el.dataset.k=k||""}
 
 /* ================= banco ================= */
@@ -635,7 +651,12 @@ const DB={
     return fs.collection(COL[c]).doc(id).set(data,{merge:true}).catch(falha)},
   add(c,data){return DB.set(c,nid(),data)}
 };
-function falha(e){console.error(e);if(e&&e.code==="permission-denied")toast("Sem permissão pra essa mudança.");else toast("Não salvou: "+(e&&(e.code||e.message)))}
+function falha(e){console.error(e);const k=e&&e.code;
+  if(k==="permission-denied")toast("Você não tem permissão pra essa mudança. Fale com um organizador.",5000);
+  else if(k==="unavailable"||!navigator.onLine)toast("Sem conexão. A mudança vai assim que a internet voltar.",5000);
+  else toast("Não salvou. Recarregue a página (F5) e tente de novo.",5000)}
+addEventListener("offline",()=>{setSync("Sem internet: as mudanças esperam a conexão voltar","warn")});
+addEventListener("online",()=>{setSync("Ao vivo","ok");toast("Conexão de volta.")});
 function saveDemo(){try{localStorage.setItem(DKEY,JSON.stringify(DEMOST))}catch(e){}}
 function aplicarDemo(){S.cards={...(DEMOST.cards||{})};S.mov={...(DEMOST.mov||{})};S.sprints={...(DEMOST.sprints||{})};S.cfg=(DEMOST.cfg||{}).geral||{};S.daily=(DEMOST.daily||{})[HOJE]||null;S.projetos={...(DEMOST.projetos||{})};S.comp={...(DEMOST.comp||{})};S.retro={...(DEMOST.retro||{})};S.pessoasX={...(DEMOST.pessoas||{})};S.rec={...(DEMOST.rec||{})};refreshPessoas();render()}
 addEventListener("storage",e=>{if(DEMO&&e.key===DKEY){try{DEMOST=JSON.parse(e.newValue||"{}")}catch(er){}aplicarDemo()}});
@@ -664,7 +685,10 @@ function mover(id,para,extra,motivo){const c=S.cards[id];if(!c)return;if(!podeMe
   if(para==="conc")p.concEm=now;else if(de==="conc")p.concEm=null;
   if(para!=="trav"&&de==="trav")p.trava=null;
   if(para==="prev"&&(!c.ini||c.ini>HOJE)&&!(extra&&"ini" in extra))p.ini=HOJE;
-  DB.set("cards",id,p);if(de!==para)logMov(id,c,de,para,motivo)}
+  /* devolve como era antes (pro "Desfazer") */
+  const ant={};Object.keys(p).forEach(k=>{ant[k]=c[k]===undefined?null:c[k]});
+  DB.set("cards",id,p);if(de!==para)logMov(id,c,de,para,motivo);return ant}
+function desfazer(id,ant){const c=S.cards[id];if(!c)return;const de=c.estado;DB.set("cards",id,{...ant,atualizado:Date.now()});if(ant.estado&&ant.estado!==de)logMov(id,c,de,ant.estado,"desfeito");toast("Desfeito.")}
 function novoCard(p,t,extra){const sp=S.cfg.sprint;if(!sp){toast("Cadastre a sprint primeiro.");return}const id=p+"-"+nid();const now=Date.now();
   const c={t,dono:p,estado:"prev",ini:HOJE,sprint:sp,plan:false,pri:4,pv:2,criado:now,criadoPor:QUEM,atualizado:now,...(extra||{})};
   DB.set("cards",id,c);logMov(id,c,"novo","prev",extra&&extra.pai?"pra destravar outra":"fora da planning");return id}
@@ -701,7 +725,7 @@ function cardHtml(id,c,col,lane,mud){
     (ks.length?'<ul>'+ks.map(([,k])=>'<li class="'+(k.estado==="conc"?"ok":"")+'">'+esc(k.t)+' · '+esc(nome(k.dono))+'</li>').join("")+'</ul>'+(ks.every(([,k])=>k.estado==="conc")?'<b style="color:var(--ok)">Plano concluído: dá pra destravar</b>':''):'')+'</div>'}
   if(c.pai&&S.cards[c.pai])tg.push('<span class="tag">destrava: '+esc(S.cards[c.pai].t.slice(0,40))+'</span>');
   const pode=podeMexer(c);
-  const go={prev:["and","Iniciar"],and:["conc","Concluir"],trav:["dest","Destravou"]}[col];
+  const go={prev:["and","Iniciar"],and:["conc","Concluir"],trav:["dest","Destravar"]}[col];
   const acts=pode?'<div class="ca">'+(go?'<button class="go" data-a="'+go[0]+'" data-id="'+id+'">'+go[1]+'</button>':'<span style="flex:1"></span>')+'<button class="mais" data-a="menu" data-id="'+id+'" aria-label="Mais opções">⋯</button></div>':"";
   return '<div class="card'+(FLASH.has(id)?" flash":"")+'" data-c="'+col+'" data-id="'+id+'"'+(pode?' draggable="true"':'')+'><div class="t">'+esc(c.t)+'</div>'+
     (c.res?'<div class="res">→ '+esc(c.res)+'</div>':'')+
@@ -715,7 +739,7 @@ function kanban(p,acesas){const multi=Array.isArray(p);const R=multi?raiaN(p):ra
   return '<div class="kb">'+COLS.map(([k,l])=>{const arr=R.k[k];const cls=acesas?(acesas.includes(k)?"on":"dim"):"";
     let foot="";
     if(k==="prev"&&pode)foot='<div class="foot">'+(R.resto.length?'<button class="puxar" data-a="puxar" data-p="'+esc(pv)+'">+ puxar da sprint ('+R.resto.length+')</button>':'')+quem+
-      '<div class="novo"><input data-novo="'+esc(pv)+'" placeholder="Nova tarefa fora da planning" aria-label="Nova tarefa"><button data-a="novo" data-p="'+esc(pv)+'" aria-label="Adicionar">+</button></div></div>';
+      '<div class="novo"><input data-novo="'+esc(pv)+'" placeholder="Nova ação fora da planning" aria-label="Nova ação fora da planning"><button data-a="novo" data-p="'+esc(pv)+'" aria-label="Adicionar">+</button></div></div>';
     if(k==="conc")foot='<div class="foot">'+(R.antes?'<div class="more">+ '+R.antes+' concluída'+(R.antes>1?"s":"")+' antes, nesta sprint</div>':'')+
       (pode?quem+'<div class="novo"><input data-feito="'+esc(pv)+'" placeholder="Fiz algo que não estava no quadro" aria-label="Registrar algo feito fora do quadro"><button data-a="feito" data-p="'+esc(pv)+'" aria-label="Registrar">+</button></div>':'')+'</div>';
     return '<section class="col '+cls+'" data-c="'+k+'" data-lane="'+esc(pv)+'"><h3>'+l+' <i>'+arr.length+'</i></h3>'+
@@ -762,8 +786,10 @@ function drawAbre(s,sp){const dias=diasUteis(sp.ini,sp.fim);const idx=dias.index
     (ADMIN?'<div class="acts"><button class="btn big" data-a="sortear">↻ Sortear ordem</button><button class="btn or big" data-a="comecar">Começar a daily →</button>'+
       ((s.sorteado||GIRA)?'<span class="ordem'+(GIRA?" girando":"")+'">Ordem: <b>'+ordem.map(nome).map(esc).join(" · ")+'</b></span>':'')+'</div>':'<p class="sub">A daily ainda não começou.</p>')+'</div>'}
 function drawVez(s){const id=s.pres[s.vez];if(!id)return '<div class="empty">Ninguém presente.</div>';
-  const fila=s.ordem.map(x=>{const i=s.pres.indexOf(x);if(i<0)return '<button class="aus" data-volta="'+esc(x)+'" title="Ausente: clique se chegou">'+esc(nome(x))+'</button>';
-    return '<button class="'+(i<s.vez?"ja":i===s.vez?"vez":"")+'" data-pula="'+i+'" title="Ir pra '+esc(nome(x))+'">'+esc(nome(x))+'</button>'});
+  /* quem não conduz vê a fila, mas os botões não fingem que fazem algo */
+  const dis=ADMIN?'':' disabled';
+  const fila=s.ordem.map(x=>{const i=s.pres.indexOf(x);if(i<0)return '<button class="aus" data-volta="'+esc(x)+'"'+(ADMIN?' title="Ausente: clique se chegou"':' title="Ausente"')+dis+'>'+esc(nome(x))+'</button>';
+    return '<button class="'+(i<s.vez?"ja":i===s.vez?"vez":"")+'" data-pula="'+i+'"'+(ADMIN?' title="Ir pra '+esc(nome(x))+'"':'')+(i===s.vez?' aria-current="true"':'')+dis+'>'+esc(nome(x))+'</button>'});
   const ordF=[...fila.filter(f=>!f.includes('class="aus"')),...fila.filter(f=>f.includes('class="aus"'))];
   return '<div class="faixa"><div class="quem"><small>Vez de</small><div class="nl"><div class="nm">'+esc(nome(id))+'</div>'+(ADMIN?'<button class="ausb" data-a="ausente">Ausente</button>':'')+'</div><div class="fila">'+ordF.join("")+'</div></div>'+
     (ADMIN?'<div class="ctl"><button class="pri" data-a="prox">'+(s.q<2?"Próxima pergunta →":s.vez<s.pres.length-1?"Próxima pessoa →":"Fechar a daily →")+'</button><div class="row"><button data-a="ant" style="flex:1">← Voltar</button></div></div>':'')+'</div>'+
@@ -1083,7 +1109,7 @@ function sprintBk(p,pode){const L=cardsSprint().filter(([,c])=>ehDe(c,p)&&!c.rec
       return '<div class="sbg"><div class="sbgh"><b>'+esc(nomeK(g.k))+'</b><span class="ct">'+a.length+' em aberto'+(cc.length?' · '+cc.length+' concluída(s)':'')+'</span></div>'+a.map(linha).join("")+cc.map(linha).join("")+'</div>'}).join("")+'</div>':'<p class="empty">Nenhuma ação nesta sprint ainda. Traga do backlog abaixo ou crie em "+ nova ação".</p>')}
 function drawMinhaSprint(p){const sp=sprint();const C=capS(p);const pode=podeRaia(p);
   let h='<div class="pbox"><h2>Minha sprint</h2><div class="nums"><div><b>'+C.total+'h</b><span>na sprint</span></div><div><b>'+fh(C.rit)+'h</b><span>ritos da equipe</span></div><div><b>'+C.comp+'h</b><span>compromissos fixos</span></div><div><b>'+fh(C.meta)+'h</b><span>pra ações</span></div>'+
-    '<div class="'+(C.pl>C.meta?"no":"ok")+'"><b>'+(C.pl)+'h</b><span>planejadas</span></div><div><b>'+C.reserva+'h</b><span>reserva pra imprevistos</span></div><div class="'+(C.folga?"no":"ok")+'"><b>'+C.folga+'h</b><span>folga sem registro</span></div></div>';
+    '<div class="'+(C.pl>C.meta?"no":"ok")+'"><b>'+(C.pl)+'h</b><span>planejadas</span></div><div><b>'+C.reserva+'h</b><span>reserva pra imprevistos</span></div><div class="'+(C.folga?"fg":"ok")+'"><b>'+C.folga+'h</b><span>'+(C.folga?"livres: registre como melhoria ou capacitação":"folga sem registro")+'</span></div></div>';
   if(C.folga&&pode)h+='<p class="hint" style="margin:0 0 .6em">Sobrou tempo além da reserva. Registre uma ação de melhoria contínua ou capacitação. <button class="btn sm" data-a="novaacao" data-p="'+esc(p)+'" data-tipo="mel">+ melhoria ou capacitação</button></p>';
   h+=sprintBk(p,pode)+
     '<p class="hint" style="margin:0 0 .4em">'+(SEL?'Agora toque na parte do dia onde ela começa.':'Escolha uma ação acima e toque na grade.')+' Na grade: clique numa ação pra ver os detalhes, arraste pra mudar de lugar ou pra fora da grade pra tirar.</p>'+gradeHtml(p)+
@@ -1093,7 +1119,7 @@ function drawMinhaSprint(p){const sp=sprint();const C=capS(p);const pode=podeRai
 
 /* ================= planning ================= */
 const PASSOS=[["Objetivo","e prioridades"],["Capacidade","de cada um"],["Escolha","15 a 20 minutos"],["Ajuste","em equipe"],["Leitura","e compromisso"]];
-function drawPlan(){const sp=sprint();if(!sp)return '<div class="abre"><h1>Planning</h1><p class="sub">Cadastre a sprint na aba Sprint.</p></div>';
+function drawPlan(){const sp=sprint();if(!sp)return '<div class="abre"><h1>Planning</h1><p class="sub">'+(ADMIN?'Cadastre a sprint na aba Sprint.':'Ainda não há sprint cadastrada. Fale com um organizador.')+'</p></div>';
   const st=sp.pstep||0;
   let h='<div class="ptop"><div><h1>Planning</h1><div class="sub">'+esc(sp.nome||"")+' · '+fDia(sp.ini)+' a '+fDia(sp.fim)+' · '+diasSp().length+' dias úteis'+(sp.fechado?' · <b>compromisso fechado</b>':'')+'</div></div>'+
     (ADMIN?'<div class="dacts" style="margin:0"><button class="btn" data-a="pant">← Voltar</button>'+(st<4?'<button class="btn or big" data-a="pprox">Próximo passo →</button>':'')+'</div>':'')+'</div>';
@@ -1109,7 +1135,7 @@ function pObj(sp){const dias=diasSp();const pr=priosDe(sp);const vence=venceNaSp
   const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt"));
   const jaPrio=v=>pr.some(p=>p.t===v.t&&(p.pj||null)===(v.pj||null));
   // (a) objetivo
-  let h='<div class="pbox objbox"><div class="kick2">Objetivo da sprint</div>'+(ADMIN?'<textarea class="objt" rows="2" data-spf="obj" placeholder="O que a equipe quer ter entregue no fim destas duas semanas?">'+esc(sp.obj||"")+'</textarea>':'<p class="objt">'+esc(sp.obj||"Ainda não definido")+'</p>')+'</div>';
+  let h='<div class="pbox objbox"><div class="kick2">Objetivo da sprint</div>'+(ADMIN?'<textarea class="objt" rows="2" data-spf="obj" placeholder="O que a equipe quer ter entregue no fim desta sprint?">'+esc(sp.obj||"")+'</textarea>':'<p class="objt">'+esc(sp.obj||"Ainda não definido")+'</p>')+'</div>';
   // (b) vence na sprint + prioridades
   h+='<div class="grid2"><div class="pbox"><h2>O que vence nesta sprint</h2><p class="hint" style="margin:0 0 .6em">Vem dos <b>marcos</b> cadastrados em Projetos (do projeto ou de cada atendimento), entre '+dm(sp.ini)+' e '+dm(sp.fim)+' e na semana seguinte. Corrigir ou acrescentar aqui muda o marco lá no projeto.</p>'+
     (vence.length?'<div class="lista">'+vence.map(v=>{const fora=v.d>sp.fim;return '<div class="it'+(fora?' fora':'')+'"><span class="vdia"><b>'+dm(v.d)+'</b><small>'+SEM[dow(v.d)]+'</small></span><span style="flex:1">'+esc(v.t)+'<small>'+esc(v.orig)+(fora?' · logo depois da sprint':'')+'</small></span>'+
@@ -1119,14 +1145,16 @@ function pObj(sp){const dias=diasSp();const pr=priosDe(sp);const vence=venceNaSp
    '<div class="pbox"><h2>Prioridades da sprint</h2><p class="hint" style="margin:0 0 .6em">Em ordem. Na escolha das ações, quem estiver nesses projetos começa por elas.</p>'+
     (pr.length?'<ol class="prios">'+pr.map((p,i)=>'<li><span class="pn">'+(i+1)+'</span><span style="flex:1">'+esc(p.t)+(p.pj&&S.projetos[p.pj]?'<small>'+esc(S.projetos[p.pj].nome)+(p.d?' · até '+dm(p.d):'')+'</small>':'')+'</span>'+
       (ADMIN?'<span class="bt"><button class="btn sm" data-a="priomv" data-i="'+i+'" data-v="-1"'+(i?'':' disabled')+' title="Subir">↑</button><button class="btn sm" data-a="priomv" data-i="'+i+'" data-v="1"'+(i<pr.length-1?'':' disabled')+' title="Descer">↓</button><button class="btn sm" data-a="priodel" data-i="'+i+'" title="Tirar">✕</button></span>':'')+'</li>').join("")+'</ol>':'<div class="empty">Nenhuma prioridade ainda. Use "+ prioridade" ao lado ou escreva uma abaixo.</div>')+
-    (ADMIN?'<div class="prioadd"><select id="prPj"><option value="">Projeto (opcional)</option>'+pjs.map(([id,x])=>'<option value="'+id+'">'+esc(x.nome)+'</option>').join("")+'</select><input id="prT" placeholder="Ex.: Fechar a modelagem da MG Ecológicos"><button class="btn pri" data-a="prioadd">Adicionar</button></div>':'')+'</div></div>';
+    (ADMIN?'<div class="prioadd"><select id="prPj"><option value="">Projeto (opcional)</option>'+pjs.map(([id,x])=>'<option value="'+id+'">'+esc(x.nome)+'</option>').join("")+'</select><input id="prT" placeholder="Ex.: Fechar a modelagem de um atendido"><button class="btn pri" data-a="prioadd">Adicionar</button></div>':'')+'</div></div>';
   return h}
 function pCap(){return '<div class="pbox"><h2>Capacidade de cada um</h2><div class="barras">'+todos().map(p=>{const C=capS(p.id);const t=C.total||1;
     return '<div class="br'+(p.bol?" bol":"")+'"><span class="nm">'+(p.bol?rotB(p):rot(p))+'</span><div class="trilho"><i class="s-rit" style="width:'+(C.rit/t*100)+'%"></i><i class="s-comp" style="width:'+(C.comp/t*100)+'%"></i><i class="s-pl" style="width:'+(C.meta/t*100)+'%;opacity:.25"></i><i class="s-res" style="width:'+(C.reserva/t*100)+'%"></i></div><span class="v"><b>'+fh(C.meta)+'h</b> pra ações'+(C.rit?' · '+String(C.rit).replace(".",",")+'h ritos':'')+(C.comp?' · '+C.comp+'h compromissos':'')+'</span></div>'}).join("")+'</div>'+
   '<div class="leg"><span><i class="s-rit"></i>ritos da equipe</span><span><i class="s-comp"></i>compromissos de cada um (Minha raia)</span><span><i class="s-pl" style="opacity:.25"></i>tempo pra ações</span><span><i class="s-res"></i>reserva de 20% pra imprevistos</span></div>'+
   '<p class="hint">Cálculo: dias úteis × 8h. 20% ficam de reserva; descontados os ritos da equipe (aba Sprint) e os compromissos que cada um registrou em Minha raia, o que sobra é o tempo pra ações.</p></div>'}
 function pEsc(sp){const t=sp.ptimer||{};const dur=t.dur||20*60;const r=dur-((t.acc||0)+(t.t0?(Date.now()-t.t0)/1000:0));
-  return '<div class="pbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap"><h2 style="margin:0">Cada um monta a própria sprint</h2>'+
+  /* lembrete do passo 1 enquanto cada um escolhe: objetivo e prioridades à vista */
+  const pr=priosDe(sp);const lem=(sp.obj||pr.length)?'<div class="pbox lembra"><div class="kick2">Objetivo</div><p class="lobj">'+esc(sp.obj||"Ainda não definido")+'</p>'+(pr.length?'<div class="kick2">Prioridades, em ordem</div><ol class="lpr">'+pr.map(p=>'<li>'+esc(p.t)+(p.pj&&S.projetos[p.pj]?' <small>'+esc(S.projetos[p.pj].nome)+'</small>':'')+'</li>').join("")+'</ol>':'')+'</div>':'';
+  return lem+'<div class="pbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap"><h2 style="margin:0">Cada um monta a própria sprint</h2>'+
     '<div style="display:flex;align-items:center;gap:.6em"><span class="pclk'+(r<0?" over":"")+'" id="pClk">'+mmss(r)+'</span>'+(ADMIN?'<button class="btn" data-a="ptimer">'+(t.t0?"Pausar":(t.acc?"Continuar":"Iniciar"))+'</button><button class="btn sm" data-a="ptzero">↺</button>':'')+'</div></div>'+
     '<p class="hint" style="margin:.3em 0 .8em">No celular ou notebook: <b>Minha raia → Minha sprint</b>. Puxe do backlog dos seus projetos ou crie a ação, e encaixe na grade.</p><div class="barras">'+todos().map(p=>{const C=capS(p.id);const pl=C.pl;const t=Math.max(C.meta,pl)||1;const over=pl>C.meta;
       return '<div class="br'+(p.bol?" bol":"")+'"><span class="nm">'+(p.bol?rotB(p):rot(p))+'</span><div class="trilho"><i class="s-ok" style="width:'+(Math.min(C.aloc,pl)/t*100)+'%"></i><i class="s-and" style="width:'+(Math.max(0,pl-C.aloc)/t*100)+'%"></i>'+(over?'<span class="meta" style="left:'+(C.meta/t*100)+'%"></span>':'')+'</div><span class="v'+(over?" over":"")+'">'+pl+'h de '+fh(C.meta)+'h'+(C.semLugar.length?' · '+C.semLugar.length+' sem lugar':'')+'</span></div>'}).join("")+'</div>'+
@@ -1159,7 +1187,7 @@ function sprintAnterior(){const sp=sprint();if(!sp)return null;const L=Object.en
 let REVSID=null;
 function sprintsOrdem(){return Object.entries(S.sprints).filter(([,x])=>x&&x.ini).sort((a,b)=>b[1].ini.localeCompare(a[1].ini))}
 function drawRev(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?REVSID:atual;const sp=S.sprints[sid];
-  if(!sp)return '<div class="abre"><h1>Revisão</h1><p class="sub">'+(ADMIN?'Cadastre a sprint na aba Sprint.':'Ainda não há sprint cadastrada.')+'</p></div>';
+  if(!sp)return '<div class="abre"><h1>Revisão</h1><p class="sub">'+(ADMIN?'Cadastre a sprint na aba Sprint.':'Ainda não há sprint cadastrada. Fale com um organizador.')+'</p></div>';
   const passada=sid!==atual;
   /* entram as ações que ainda estão na sprint e as que foram tiradas dela (voltaram pro backlog) */
   const doSp=Object.entries(S.cards).filter(([,c])=>c&&(c.sprint===sid||(c.tirada&&c.tirada.sprint===sid)));const all=doSp.filter(([,c])=>!c.apagado&&c.sprint===sid);
@@ -1192,7 +1220,7 @@ function drawRev(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?
 function drawRetro(sid,passada){sid=sid||S.cfg.sprint;const its=k=>Object.entries(S.retro).filter(([,x])=>x&&!x.apagado&&x.sprint===sid&&x.k===k).sort((a,b)=>a[1].ts-b[1].ts);
   const sp=S.sprints[sid];const ant=sp?(Object.entries(S.sprints).filter(([id,x])=>x&&id!==sid&&x.fim&&x.fim<sp.ini).sort((a,b)=>b[1].fim.localeCompare(a[1].fim))[0]||[])[0]:null;
   const acAnt=ant?Object.entries(S.retro).filter(([,x])=>x&&!x.apagado&&x.sprint===ant&&x.k==="acao"):[];
-  const li=([id,x])=>'<li>'+esc(x.t)+(x.dono?' <small>· '+esc(nome(x.dono))+(x.prazo?' até '+fDia(x.prazo):'')+'</small>':'')+(x.por&&x.k!=="acao"?' <small>· '+esc(x.por)+'</small>':'')+(ADMIN&&!passada?' <button class="btn sm" data-a="rdel" data-id="'+id+'" aria-label="Apagar">×</button>':'')+'</li>';
+  const li=([id,x])=>'<li>'+esc(x.t)+(x.dono?' <small>· '+esc(nome(x.dono))+(x.prazo?' até '+fDia(x.prazo):'')+'</small>':'')+(x.por&&x.k==="bom"?' <small>· '+esc(x.por)+'</small>':'')+(ADMIN&&!passada?' <button class="btn sm" data-a="rdel" data-id="'+id+'" aria-label="Apagar">×</button>':'')+'</li>';
   const nov=(k,ph)=>passada?'':'<div class="novo"><input data-rnovo="'+k+'" placeholder="'+ph+'" aria-label="'+ph+'"><button data-a="rnovo" data-k="'+k+'" aria-label="Adicionar">Adicionar</button></div>';
   const ac=its("acao");const vazio=L=>L.length?'':'<li class="mut" style="list-style:none;margin-left:-1.1em">Nada registrado.</li>';
   return '<div class="ptop" style="margin-top:1.2em"><div><h1>Retrospectiva</h1></div></div>'+
@@ -1391,12 +1419,12 @@ function gProj(id){const P=id?S.projetos[id]:{tipo:"projeto",dono:MEU||"",etapas
     sec("Etapas","Na ordem em que acontecem. Datas são opcionais."+(ed?" Marque em \"Atual\" a etapa em que o projeto está.":""),lista("ets",ets,"Nenhuma etapa ainda.","+ etapa"))+
     (ed?sec("Marcos","Datas que não podem escorregar (entregas, prestações de contas).",lista("mcs",(P.marcos||[]),"Nenhum marco ainda.","+ marco"))+
       sec("Situação atual","",'<textarea id="pjS" rows="3" placeholder="Em que ponto o projeto está">'+esc(P.sit||"")+'</textarea>')+
-      '<details class="fsec"'+((P.atendidos||[]).length||(P.modeloAt||[]).length?' open':'')+'><summary><h3>Atendidos</h3><span class="ct">Empresas ou pessoas atendidas uma a uma, cada uma com o próprio ritmo (como no Cresce).</span></summary>'+
+      '<details class="fsec"'+((P.atendidos||[]).length||(P.modeloAt||[]).length?' open':'')+'><summary><h3>Atendidos</h3><span class="ct">Empresas ou pessoas atendidas uma a uma, cada uma com o próprio ritmo.</span></summary>'+
         '<div class="duas">'+'<div>'+lista("ats",(P.atendidos||[]),"Nenhum atendido.","+ atendido")+'</div><div>'+lista("mod",(P.modeloAt||[]).map(n=>({n})),"Nenhuma etapa-modelo.","+ etapa-modelo")+'</div></div></details>'
       :'<p class="ct">Marcos, situação e atendidos você completa depois, em Editar.</p>');
   abrir('<h2>'+(ed?"Editar · "+esc(P.nome):"Novo projeto ou serviço")+'</h2>'+corpo+bts,"media");
   if(!ed)setTimeout(()=>{const n=$("pjN");if(n)n.focus()},50)}
-function lerMarcos(txt){return txt.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\s+(.+)$/);if(!m)return null;const mes=+m[2];const ano=m[3]?+m[3]:(mes<8?2027:2026);
+function lerMarcos(txt){return txt.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\s+(.+)$/);if(!m)return null;const mes=+m[2];const ano=m[3]?+m[3]:anoPerto(mes,+m[1]);
   return {data:ano+"-"+String(mes).padStart(2,"0")+"-"+String(+m[1]).padStart(2,"0"),t:m[4]}}).filter(Boolean)}
 /* backlog: ID fixo por projeto (num) e ordem lógica dentro da etapa (ord) */
 const ordDe=c=>c.ord!=null?+c.ord:(c.criado||0);
@@ -1437,6 +1465,7 @@ function gBacklog(id,abreEt){numerarPj(id);const P=pjObj(id);if(!P)return;const 
     (podeMexer(c)?'<button class="btn sm" data-a="editar" data-id="'+cid+'" data-bk="'+id+'">Editar</button>':'')+'</span></div>'};
   const ttl=vt?'<h2>Interno · ações da equipe</h2><p class="ct">Gestão da equipe, administrativo, institucional, melhoria contínua e capacitação. Cada ação pode ser única ou recorrente.</p>':'<h2>Backlog · '+esc(P.nome)+'</h2>';
   abrir(ttl+'<span hidden><p class="ct">'+todas.length+' ações · '+nb+' no backlog · '+nc+' concluídas'+(ets.length?' · etapa atual: <b>'+esc(ets[P.etapa||0]||"")+'</b>':'')+'</p></span>'+(vt?'':'<p class="ct">'+todas.length+' ações · '+todas.filter(([,c])=>!c.sprint&&c.estado!=="conc").length+' no backlog · '+todas.filter(([,c])=>c.estado==="conc").length+' concluídas'+(ets.length?' · etapa atual: <b>'+esc(ets[P.etapa||0]||"")+'</b>':'')+'</p>')+
+   (todas.length>6?'<div class="bkbusca"><input type="search" data-bkbusca placeholder="Buscar ação: nome, código ou responsável" aria-label="Buscar ação no backlog"><span class="ct" data-bkn aria-live="polite"></span></div>':'')+
    (todas.length||ets.length?grupos.map(([n,cs,i])=>{const rs=vt?recs.filter(([,r])=>(CATS[catDe(r)]||"Sem categoria")===n):[];const feitas=cs.filter(([,c])=>c.estado==="conc").length;const atual=!vt&&i===(P.etapa||0);
      return '<details class="eap'+(atual?' atual':'')+'"'+(atual||!n||n===abreEt||(vt&&(cs.length||rs.length))||cs.some(([,c])=>c.sprint===S.cfg.sprint)?' open':'')+'><summary>'+(n?'<b>'+esc(n)+(atual?' <em>etapa atual</em>':'')+'</b>':'<b></b>')+'<span class="eapn">'+feitas+'/'+cs.length+'</span><span class="eapb"><i style="width:'+(cs.length?Math.round(100*feitas/cs.length):0)+'%"></i></span></summary>'+
        (cs.length?'<div class="lst">'+arvore(cs,i>=0?(i+1)+".":"").map(([x,cod,nv])=>li(x,cod,nv,n)).join("")+'</div>':(rs.length?'':'<p class="ct">Nenhuma ação ainda.</p>'))+
@@ -1532,13 +1561,13 @@ function gRec(rid,pj,pre){pre=pre||{};const r=rid?S.rec[rid]:{t:pre.t||"",freq:"
    '<div class="f" style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase"><span>Dias da semana<span class="req">*</span></span></div><div class="chk">'+[1,2,3,4,5].map(d=>'<label><input type="checkbox" data-rcd value="'+d+'"'+((r.dias||[]).includes(d)?" checked":"")+'>'+SEMX[d]+'</label>').join("")+'</div>'+
    '<div class="row"><label class="f">Começa na parte do turno<select id="rcPi">'+opts([[0,"1ª"],[1,"2ª"],[2,"3ª"],[3,"4ª"]],r.pi||0)+'</select></label><label class="f">Duração<select id="rcD">'+opts([[1,"1h"],[2,"2h"],[3,"3h"],[4,"4h · turno inteiro"]],r.dur)+'</select></label></div>'+
    '<div class="row"><label class="f"><span>A partir de<span class="req">*</span></span><input id="rcI" type="date" value="'+esc(r.ini||HOJE)+'"></label><label class="f"><span>Termina em<span class="req">*</span></span><input id="rcA" type="date" value="'+esc(r.ate||"")+'"></label></div>'+
-   '<p class="ct" id="rcErr" style="color:var(--no)"></p><div class="bts">'+(rid?'<button class="btn esq no" data-a="recdel" data-id="'+rid+'">Excluir</button>':'')+(rid&&r.ativo!==false?'<button class="btn" data-a="recfim" data-id="'+rid+'">Encerrar hoje</button>':'')+'<button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="recok" data-id="'+(rid||"")+'">Salvar</button></div>')}
+   '<p class="ct" id="rcErr" style="color:var(--no)"></p><div class="bts">'+(rid?'<button class="btn esq no" data-a="recdel" data-id="'+rid+'">Excluir</button>':'')+(rid&&r.ativo!==false?'<button class="btn" data-a="recfimconf" data-id="'+rid+'">Encerrar hoje</button>':'')+'<button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="recok" data-id="'+(rid||"")+'">Salvar</button></div>')}
 function gMem(id){const m=id?S.pessoasX[id]:{daily:true,hdia:8};
   abrir('<h2>'+(id?"Editar membro":"Novo membro")+'</h2><label class="f"><span>Nome<span class="req">*</span></span><input id="meN" value="'+esc(m.n||"")+'"></label>'+
-   '<label class="f">E-mail corporativo<input id="meE" type="email" value="'+esc(m.email||"")+'" placeholder="nome.sobrenome@al.senai.br"></label>'+
+   '<label class="f">E-mail institucional<input id="meE" type="email" value="'+esc(m.email||"")+'" placeholder="nome.sobrenome@al.senai.br"></label>'+
    '<div class="row"><label class="f">Papel<select id="meO">'+opts(Object.entries(PAPEIS),papelDe(m))+'</select></label><label class="f">Horas por dia<input id="meH" type="number" min="1" max="8" value="'+(+m.hdia||8)+'"></label></div>'+
    '<div class="chk"><label><input type="checkbox" id="meD"'+(m.daily!==false?" checked":"")+'> Participa da daily</label></div>'+
-   '<p class="ct" id="meErr" style="color:var(--no)"></p><div class="bts">'+(id&&m.ativo!==false?'<button class="btn esq" data-a="memfim" data-id="'+id+'">Desligar (tira o acesso)</button>':'')+(id&&m.ativo===false?'<button class="btn esq" data-a="memvolta" data-id="'+id+'">Religar</button>':'')+
+   '<p class="ct" id="meErr" style="color:var(--no)"></p><div class="bts">'+(id&&m.ativo!==false?'<button class="btn esq" data-a="memfimconf" data-id="'+id+'">Desligar (tira o acesso)</button>':'')+(id&&m.ativo===false?'<button class="btn esq" data-a="memvolta" data-id="'+id+'">Religar</button>':'')+
    '<button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="memok" data-id="'+(id||"")+'">Salvar</button></div>')}
 function senhaSugerida(){const c="abcdefghjkmnpqrstuvwxyz23456789";const a=crypto.getRandomValues(new Uint8Array(10));return [...a].map(b=>c[b%c.length]).join("")}
 function gSenha(id){const m=S.pessoasX[id];
@@ -1610,7 +1639,7 @@ function gCompVer(id){const x=S.comp[id];const pode=ADMIN||x.pessoa===MEU;
   abrir('<h2>'+esc(x.t)+'</h2><p class="ct">'+(x.pessoa==="equipe"?"Compromisso da equipe":"Compromisso fixo de "+esc(nome(x.pessoa)))+'</p><table class="capt det"><tr><td>Quando</td><td>'+esc(gradeTexto(x))+'</td></tr><tr><td>Total</td><td>'+hx(bl(x).length)+' na sprint</td></tr>'+(x.por?'<tr><td>Registrado por</td><td>'+esc(x.por==="demo"||x.por==="simulação"?"simulação":nome(x.por)||x.por)+'</td></tr>':'')+'</table><div class="bts">'+(pode?'<button class="btn esq" data-a="compdel" data-id="'+id+'">Apagar</button>':'')+'<button class="btn" data-a="fechar">Fechar</button></div>')}
 function gSit(id){const c=S.cards[id];abrir('<h2>Situação atual</h2><p class="ct">'+esc(c.t)+'</p><label class="f">Situação atual<input id="siT" value="'+esc(c.sit||"")+'" placeholder="Modelagem 70% feita; falta a parte elétrica"></label><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="sitok" data-id="'+id+'">Salvar</button></div>')}
 function gMotivo(id,acao,titulo,ok,nota){const c=S.cards[id];abrir('<h2>'+titulo+'</h2><p class="ct">'+esc(c.t)+'</p>'+(nota?'<p class="hint" style="margin:.2em 0 .5em">'+nota+'</p>':'')+'<label class="f"><span>Por quê?<span class="req">*</span></span><input id="moT" placeholder="Cliente adiou a reunião de validação"></label><p class="ct" id="moErr" style="color:var(--no)"></p><div class="bts"><button class="btn" data-a="fechar">Voltar</button><button class="btn pri" data-a="'+acao+'" data-id="'+id+'">'+(ok||titulo)+'</button></div>')}
-function gRAcao(){abrir('<h2>Ação de melhoria</h2><label class="f"><span>O que vamos fazer<span class="req">*</span></span><input id="raT" placeholder="Centralizar a entrada de demandas novas com o PO"></label><div class="row"><label class="f"><span>Dono<span class="req">*</span></span><select id="raD">'+pessoasOpt(MEU||"")+'</select></label><label class="f"><span>Até quando<span class="req">*</span></span><input id="raP" type="date"></label></div><p class="ct" id="raErr" style="color:var(--no)"></p><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="racaook">Salvar</button></div>')}
+function gRAcao(){abrir('<h2>Ação de melhoria</h2><label class="f"><span>O que vamos fazer<span class="req">*</span></span><input id="raT" placeholder="Centralizar a entrada de demandas novas com o PO"></label><div class="row"><label class="f"><span>Dono<span class="req">*</span></span><select id="raD">'+pessoasOpt(MEU||"")+'</select></label><label class="f"><span>Até quando<span class="req">*</span></span><input id="raP" type="date" min="'+HOJE+'"></label></div><p class="ct" id="raErr" style="color:var(--no)"></p><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="racaook">Salvar</button></div>')}
 
 /* ================= sprint (organizador) ================= */
 function drawSprint(){const sp=sprint();let h="";
@@ -1619,9 +1648,9 @@ function drawSprint(){const sp=sprint();let h="";
     '<label class="f"><span>Início<span class="req">*</span></span><input id="spIni" type="date" value="'+esc(sp?sp.ini:"")+'"></label>'+
     '<label class="f"><span>Fim<span class="req">*</span></span><input id="spFim" type="date" value="'+esc(sp?sp.fim:"")+'"></label>'+
     '<label class="f wide">Objetivo<textarea id="spObj" rows="2">'+esc(sp?sp.obj:"")+'</textarea></label></div>'+
-    '<p class="hint">'+(sp?diasUteis(sp.ini,sp.fim).length+' dias úteis. ':'')+'Datas e objetivo moram aqui: sprint nova é só cadastrar.</p>'+
+    '<p class="hint">'+(sp?diasUteis(sp.ini,sp.fim).length+' dias úteis. ':'')+'Salvar aqui muda as datas e o objetivo <b>desta</b> sprint. Para começar outra, use "Começar a próxima sprint", mais abaixo.</p>'+
     '<div class="dacts"><button class="btn pri" data-a="spsalva">Salvar</button></div></div>';
-  {const R=ritos();const E=expd();const fq={dia:"Todo dia útil",sem:"Toda semana",sprint:"1x por sprint",mes:"1x por mês",datas:"Datas marcadas"},ocx=OCX;
+  {const R=ritos();const E=expd();const fq={dia:"Todo dia útil",sem:"Toda semana",sprint:"Toda sprint",mes:"Todo mês",datas:"Datas marcadas"},ocx=OCX;
    const quando=r=>ritoQuando(r).toLowerCase();
    const proxs=r=>sp?ritoDias(r).map(d=>dm(d)).join(", "):"";
    h+='<div class="box"><h2>Ritos da equipe</h2><p class="hint" style="margin:0 0 .7em">Valem pra toda sprint: ocupam a grade de cada participante em Minha raia → Minha sprint (ninguém consegue encaixar ação por cima) e descontam da capacidade. A daily vale só pra quem participa da daily.</p>'+
@@ -1643,7 +1672,7 @@ function drawSprint(){const sp=sprint();let h="";
       return '<tr><td><b>'+rot(p)+'</b></td><td>'+C.total+'h</td><td>'+fh(C.rit)+'h</td><td>'+C.comp+'h</td><td>'+C.reserva+'h</td><td><b>'+fh(C.meta)+'h</b></td><td class="'+(over?"over":"")+'">'+pl+'h</td><td>'+C.aloc+'h</td><td class="'+(C.folga?"over":"")+'">'+C.folga+'h</td></tr>'}).join("");
     h+='<div class="box"><h2>Capacidade</h2><table class="capt"><thead><tr><th>Pessoa</th><th>Total (dias × 8h)</th><th>Ritos</th><th>Compromissos</th><th>Reserva 20%</th><th>Pra ações</th><th>Planejado</th><th>Na grade</th><th>Folga sem registro</th></tr></thead><tbody>'+rows+'</tbody></table><p class="hint">Compromissos fixos e a grade são preenchidos por cada um em Minha raia → Minha sprint.</p></div>';
     const prox=cardsSprint().filter(([,c])=>c.destino==="prox"&&c.estado!=="conc").length;
-    h+='<div class="box"><h2>Encerrar e começar a próxima</h2><p class="hint" style="margin:0 0 .7em">Cria a próxima sprint com o mesmo ritmo desta (começa no mesmo dia da semana, logo depois do fim desta, e tem a mesma duração; ex.: sexta a quarta) e leva as '+prox+' pendências marcadas com o destino "próxima sprint" na revisão. As outras ficam registradas nesta sprint.</p><button class="btn" data-a="spnovaconf">Começar a próxima sprint</button></div>'}
+    h+='<div class="box"><h2>Começar a próxima sprint</h2><p class="hint" style="margin:0 0 .7em">Cria a próxima sprint com o mesmo ritmo desta (começa no mesmo dia da semana, logo depois do fim desta, e tem a mesma duração; ex.: sexta a quarta) e leva as '+prox+' pendências marcadas com o destino "próxima sprint" na revisão. As outras ficam registradas nesta sprint.</p><button class="btn" data-a="spnovaconf">Começar a próxima sprint</button></div>'}
   const bs=bolsistas();
   const cadM=Object.values(S.pessoasX).some(x=>x&&x.tipo==="membro");
   h+='<div class="box"><h2>Equipe</h2><div class="sub2" style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase">Membros</div>'+
@@ -1664,7 +1693,7 @@ function drawSprint(){const sp=sprint();let h="";
   return h}
 
 /* ================= importação do quadro antigo ================= */
-function isoDeDM(s){if(!s||!/^\d\d\/\d\d$/.test(s))return null;const d=s.slice(0,2),m=+s.slice(3,5);return (m<8?2027:2026)+"-"+String(m).padStart(2,"0")+"-"+d}
+function isoDeDM(s){if(!s||!/^\d\d\/\d\d$/.test(s))return null;const d=s.slice(0,2),m=+s.slice(3,5);return anoPerto(m,+d)+"-"+String(m).padStart(2,"0")+"-"+d}
 function converter(A,spId,spIni){const out={};const movs=Object.values(A.mov||{});
   for(const [id,c] of Object.entries(A.cards||{})){if(!c||c.s!=="sim")continue;
     if(!(c.sp===dm(spIni)||(!c.sp&&c.origem==="daily"&&String(c.criado||"")>=spIni)))continue;
@@ -1689,15 +1718,23 @@ async function importarOk(){const L=IMPORT||[];IMPORT=null;fechar();if(!L.length
   try{for(let i=0;i<L.length;i+=400){const b=fs.batch();L.slice(i,i+400).forEach(([id,c])=>b.set(fs.collection(COL.cards).doc(id),c));await b.commit()}toast(L.length+" ações trazidas")}catch(e){falha(e)}}
 
 /* ================= gavetas ================= */
-function abrir(html,cls){const v=$("veu");v.innerHTML='<div class="sheet'+(cls?" "+cls:"")+'" role="dialog">'+html+'</div>';v.hidden=false;const f=v.querySelector("textarea,input:not([type=checkbox])");if(f)setTimeout(()=>f.focus(),30)}
-function fechar(){$("veu").hidden=true;$("veu").innerHTML="";render()}
+/* modal: guarda quem abriu (pra devolver o foco), marca quando algo foi digitado (pra não perder no Esc ou clique fora) */
+let FOCO=null;
+function abrir(html,cls){const v=$("veu");if(v.hidden){const a=document.activeElement;FOCO=a&&a!==document.body?{a:a.dataset&&a.dataset.a,id:a.dataset&&a.dataset.id,el:a}:null}
+  v.innerHTML='<div class="sheet'+(cls?" "+cls:"")+'" role="dialog" aria-modal="true"'+(/<h2/.test(html)?' aria-labelledby="dlgT"':'')+'>'+html.replace(/<h2/,'<h2 id="dlgT"')+'</div>';v.hidden=false;v.dataset.sujo="";
+  const f=v.querySelector("textarea,input:not([type=checkbox])")||v.querySelector("button.pri,button");if(f)setTimeout(()=>f.focus(),30)}
+function fechar(){$("veu").hidden=true;$("veu").innerHTML="";$("veu").dataset.sujo="";render();
+  const F=FOCO;FOCO=null;if(F){const el=F.el&&document.contains(F.el)?F.el:(F.a?document.querySelector('[data-a="'+F.a+'"]'+(F.id?'[data-id="'+F.id+'"]':'')):null);if(el)try{el.focus({preventScroll:true})}catch(e){}}}
+/* Esc e clique fora: se a pessoa já escreveu algo, pergunta antes de descartar */
+function fecharSuave(){if($("veu").dataset.sujo&&!confirm("Fechar sem salvar? O que você escreveu vai se perder."))return;fechar()}
+$("veu").addEventListener("input",e=>{if(e.target.matches("textarea,input:not([type=search])"))$("veu").dataset.sujo="1"});
 const opts=(arr,v)=>arr.map(([k,l])=>'<option value="'+esc(k)+'"'+(String(k)===String(v==null?"":v)?" selected":"")+'>'+esc(l)+'</option>').join("");
 const pessoasOpt=(v,menos)=>opts(todos().filter(p=>p.id!==menos).map(p=>[p.id,p.n+(p.bol?" (bolsista)":"")]),v);
 const membrosOpt=v=>opts(S.pessoas.map(p=>[p.id,p.n]),v);
 function gMenu(id){const c=S.cards[id];const e=c.estado;const b=(a,l,k)=>'<button class="'+(k||"")+'" data-a="'+a+'" data-id="'+id+'">'+l+'</button>';const L=[];
   if(e==="prev")L.push(b("and","Iniciar","go"),b("conc","Concluir","ok"),b("trav","Travar","no"),b("remarcar","Remarcar pra outro dia"));
   if(e==="and")L.push(b("conc","Concluir","ok"),b("trav","Travar","no"),b("prev","Voltar pra previsto"),b("remarcar","Remarcar pra outro dia"));
-  if(e==="trav")L.push(b("dest","Destravou","ok"),b("conc","Concluir","ok"),b("ajuda","Quem ajuda / plano pra destravar"));
+  if(e==="trav")L.push(b("dest","Marcar como destravada","ok"),b("conc","Concluir","ok"),b("ajuda","Quem ajuda / plano pra destravar"));
   if(e==="conc")L.push(b("and","Reabrir"));
   if(e!=="conc")L.push(b("sit","Atualizar a situação (em que ponto está)"));
   L.push(b("pessoas","Passar pra outra pessoa ou fazer junto"),b("editar","Editar ação, resultado, projeto, fase, prazo…"));
@@ -1729,7 +1766,7 @@ function gAjuda(id){const c=S.cards[id];const ks=filhos(id);
    '<label class="f">Nova tarefa pra destravar<input id="ajK" placeholder="O que precisa ser feito"></label>'+
    '<div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="ajudaok" data-id="'+id+'">Salvar</button></div>')}
 function gDest(id){const c=S.cards[id];
-  abrir('<h2>Destravou</h2><p class="ct">'+esc(c.t)+'</p><div class="row"><label class="f">Como<select id="dvT"><option value="sozinho">Destravei sozinho</option><option value="ajuda">Com ajuda</option></select></label>'+
+  abrir('<h2>Marcar como destravada</h2><p class="ct">'+esc(c.t)+'</p><div class="row"><label class="f">Como<select id="dvT"><option value="sozinho">Destravei sozinho</option><option value="ajuda">Com ajuda</option></select></label>'+
    '<label class="f">Agora a ação está<select id="dvP"><option value="and">Em andamento</option><option value="conc">Concluída</option><option value="prev">Prevista</option></select></label></div>'+
    '<label class="f">O que destravou?<input id="dvX" placeholder="O cliente confirmou por telefone"></label>'+
    '<div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="destok" data-id="'+id+'">Salvar</button></div>')}
@@ -1807,11 +1844,12 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   const gc=e.target.closest("[data-gc]");if(gc){gCompVer(gc.dataset.gc);return}
   const ps=e.target.closest("[data-ps]");if(ps&&ADMIN){DB.set("sprints",S.cfg.sprint,{pstep:+ps.dataset.ps});return}
   const pl=e.target.closest("[data-pl]");if(pl){if(ADMIN)DB.set("sprints",S.cfg.sprint,{pleitor:pl.dataset.pl});return}
-  if(e.target===$("veu")){fechar();return}
+  if(e.target===$("veu")){fecharSuave();return}
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id,c=id?S.cards[id]:null;
   const precisa=()=>{if(!c)return false;if(!podeMexer(c)){toast("Só quem é da raia mexe nesse cartão.");return false}return true};
   switch(a){
-  case "and":case "conc":case "prev":if(precisa()){mover(id,a);if(!$("veu").hidden)fechar()}return;
+  case "and":case "conc":case "prev":if(precisa()){const de=c.estado;const ant=mover(id,a);if(!$("veu").hidden)fechar();
+    if(ant&&de!==a)toast(a==="conc"?"Concluída.":a==="and"?(de==="conc"?"Reaberta.":"Iniciada."):"Voltou pra previsto.",0,()=>desfazer(id,ant))}return;
   case "menu":if(precisa())gMenu(id);return;
   case "trav":if(precisa())gTravar(id);return;
   case "travok":{const txt=$("tvTxt").value.trim(),aj=$("tvAj").value,k=$("tvK").value.trim();
@@ -1821,7 +1859,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     /* a tarefa vai pra quem ajuda; sem ajudante da equipe, fica com o próprio responsável (antes era descartada sem aviso) */
     if(k){const quem=aj&&aj!=="fora"?aj:c.dono;novoCard(quem,k,{pai:id,proj:c.proj||null});toast("Travada. Tarefa pra destravar criada pra "+nome(quem)+".")}else toast("Travada.");fechar();return}
   case "dest":if(precisa())gDest(id);return;
-  case "destok":{const t=$("dvT").value,x=$("dvX").value.trim();mover(id,$("dvP").value,{},(t==="sozinho"?"destravei sozinho":"destravou com ajuda")+(x?": "+x:""));fechar();return}
+  case "destok":{const t=$("dvT").value,x=$("dvX").value.trim();const ant=mover(id,$("dvP").value,{},(t==="sozinho"?"destravei sozinho":"destravou com ajuda")+(x?": "+x:""));fechar();if(ant)toast("Destravada.",0,()=>desfazer(id,ant));return}
   case "ajuda":if(precisa())gAjuda(id);return;
   case "ajudaok":{const aj=$("ajP").value,k=$("ajK").value.trim();DB.set("cards",id,{trava:{...(c.trava||{}),ajuda:aj||null},atualizado:Date.now()});if(k){const quem=aj&&aj!=="fora"?aj:c.dono;novoCard(quem,k,{pai:id,proj:c.proj||null});toast("Tarefa pra destravar criada pra "+nome(quem)+".")}fechar();return}
   case "remarcar":if(precisa())gRemarcar(id);return;
@@ -1876,7 +1914,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "marcook":{let pj=b.dataset.pj,at=b.dataset.at;const i=b.dataset.i;if(!pj){const v=$("mcO").value;if(!v){$("mcErr").textContent="Escolha de onde é o marco.";return}[pj,at]=v.split("|")}
     const d=$("mcD").value,t=$("mcT").value.trim();if(!d||!t){$("mcErr").textContent="Preencha a data e o que vence.";return}
     salvaMarcos(pj,at,L=>{if(i!=="")L[+i]={...L[+i],data:d,t};else L.push({data:d,t});return L});fechar();toast(i!==""?"Marco corrigido":"Marco acrescentado");return}
-  case "marcodel":salvaMarcos(b.dataset.pj,b.dataset.at,L=>{L.splice(+b.dataset.i,1);return L});fechar();toast("Marco apagado");return;
+  case "marcodel":{let it=null;const pj=b.dataset.pj,at=b.dataset.at;salvaMarcos(pj,at,L=>{it=L.splice(+b.dataset.i,1)[0];return L});fechar();toast("Marco apagado.",0,it?()=>salvaMarcos(pj,at,L=>{L.push(it);return L}):null);return}
   case "dividir":{if(!precisa()||!TRECHO||TRECHO.id!==id)return;const T=TRECHO;const [d]=pk(T.k);
     abrir('<h2>Dividir trecho</h2><p class="ct">'+esc(c.t)+' · '+fDia(d)+' · '+hx(T.n)+' seguidas</p><p>Quanto fica aqui? O resto volta pra "falta encaixar" e você arrasta pra outro lugar.</p><div class="dacts" style="justify-content:flex-start">'+
       Array.from({length:T.n-1},(_,i)=>i+1).map(h=>'<button class="btn" data-a="dividirok" data-id="'+id+'" data-h="'+h+'">'+hx(h)+' aqui · '+hx(T.n-h)+' depois</button>').join("")+'</div><div class="bts"><button class="btn" data-a="fechar">Cancelar</button></div>');return}
@@ -1888,18 +1926,18 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "tiragrade":{if(!precisa())return;salvaBlocos(id,[]);fechar();toast("Tirada da grade: volta pro Sprint Backlog, sem lugar na grade");return}
   case "irsprint":fechar();TAB="sprint";try{history.replaceState(null,"","#sprint")}catch(er){}render();return;
   case "ritonovo":{const R=lerRitos();R.push({n:"",q:"sprint",dow:5,oc:"u",hora:"",min:60,quem:"todos"});DB.set("cfg","geral",{ritos:R});return}
-  case "ritodel":{const R=lerRitos();R.splice(+b.dataset.i,1);DB.set("cfg","geral",{ritos:R});return}
+  case "ritodel":{const R=lerRitos();const R0=R.slice();const x=R.splice(+b.dataset.i,1)[0];DB.set("cfg","geral",{ritos:R});toast("Rito tirado"+(x&&x.n?": "+x.n:"")+".",0,()=>DB.set("cfg","geral",{ritos:R0}));return}
   case "ritosok":{const ex={};document.querySelectorAll("[data-exp]").forEach(el=>ex[el.dataset.exp]=el.value||({m:"08:00",t:"13:00",n:"18:00"}[el.dataset.exp]));DB.set("cfg","geral",{ritos:lerRitos().filter(r=>r.n),exp:ex});const nl=liberaRitos();if(nl){toast(nl+"h de ações estavam no horário de um rito e voltaram pra encaixar");return}toast("Ritos salvos");return}
   case "prioadd":{const sp=sprint();const pr=priosDe(sp).slice();let it;
     if(b.dataset.t)it={t:b.dataset.t,pj:b.dataset.pj||null,d:b.dataset.d||null};else{const t=$("prT").value.trim();if(!t){$("prT").focus();return}it={t,pj:$("prPj").value||null}}
     pr.push(it);DB.set("sprints",S.cfg.sprint,{prios:pr});return}
   case "priomv":{const sp=sprint();const pr=priosDe(sp).slice();const i=+b.dataset.i,j=i+(+b.dataset.v);if(j<0||j>=pr.length)return;[pr[i],pr[j]]=[pr[j],pr[i]];DB.set("sprints",S.cfg.sprint,{prios:pr});return}
-  case "priodel":{const sp=sprint();const pr=priosDe(sp).slice();pr.splice(+b.dataset.i,1);DB.set("sprints",S.cfg.sprint,{prios:pr});return}
+  case "priodel":{const sp=sprint();const pr0=priosDe(sp).slice();const pr=pr0.slice();pr.splice(+b.dataset.i,1);const sid=S.cfg.sprint;DB.set("sprints",sid,{prios:pr});toast("Prioridade tirada.",0,()=>DB.set("sprints",sid,{prios:pr0}));return}
   case "compconf":{const sp=sprint();const c={...(sp.confComp||{})};c[id]=!c[id];DB.set("sprints",S.cfg.sprint,{confComp:c});return}
   case "compok":{const t=$("cpT").value.trim();const dias=[...document.querySelectorAll("[data-cpd]:checked")].map(x=>x.value);if(!t||!dias.length){$("cpErr").textContent="Escreva o que é e marque pelo menos um dia.";return}
     const tu=$("cpTu").value,n=+$("cpN").value;const bl=[];dias.forEach(d=>{if(tu==="dia"){for(let i=0;i<partesDia(b.dataset.p);i++)bl.push(d+"#"+i)}else for(let i=0;i<n;i++)bl.push(d+"#"+(+tu+i))});
     DB.add("comp",{pessoa:b.dataset.p,sprint:S.cfg.sprint,t,blocos:bl,criado:Date.now(),por:QUEM});fechar();return}
-  case "compdel":DB.set("comp",id,{apagado:true});fechar();return;
+  case "compdel":DB.set("comp",id,{apagado:true});fechar();toast("Compromisso apagado.",0,()=>DB.set("comp",id,{apagado:null}));return;
   case "pant":{const sp=sprint();DB.set("sprints",S.cfg.sprint,{pstep:Math.max(0,(sp.pstep||0)-1)});return}
   case "pprox":{const sp=sprint();DB.set("sprints",S.cfg.sprint,{pstep:Math.min(4,(sp.pstep||0)+1)});scrollTo({top:0});return}
   case "ptimer":{const t=sprint().ptimer||{};DB.set("sprints",S.cfg.sprint,{ptimer:t.t0?{dur:t.dur||1200,acc:(t.acc||0)+(Date.now()-t.t0)/1000,t0:null}:{dur:t.dur||1200,acc:t.acc||0,t0:Date.now()}});return}
@@ -1921,9 +1959,9 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "cancok":{const mo=$("moT").value.trim();if(!mo){$("moErr").textContent="Escreva o motivo.";return}DB.set("cards",id,{apagado:true,destino:"canc",atualizado:Date.now()});logMov(id,c,c.estado,"fora","cancelada na revisão: "+mo);fechar();return}
   case "rnovo":{const k=b.dataset.k;const inp=document.querySelector('[data-rnovo="'+k+'"]');const t=inp&&inp.value.trim();if(!t)return;inp.value="";inp.blur();DB.add("retro",{sprint:S.cfg.sprint,k,t,por:MEU?nome(MEU):"",ts:Date.now()});return}
   case "racao":gRAcao();return;
-  case "racaook":{const t=$("raT").value.trim(),d=$("raD").value,p=$("raP").value;if(!t||!d||!p){$("raErr").textContent="Preencha o quê, o dono e o prazo.";return}DB.add("retro",{sprint:S.cfg.sprint,k:"acao",t,dono:d,prazo:p,ts:Date.now()});fechar();return}
+  case "racaook":{const t=$("raT").value.trim(),d=$("raD").value,p=$("raP").value;if(!t||!d||!p){$("raErr").textContent="Preencha o quê, o dono e o prazo.";return}if(p<HOJE){$("raErr").textContent="O prazo já passou. Escolha hoje ou uma data à frente.";return}DB.add("retro",{sprint:S.cfg.sprint,k:"acao",t,dono:d,prazo:p,ts:Date.now()});fechar();return}
   case "rfeito":{const x=S.retro[id];DB.set("retro",id,{feito:!x.feito});return}
-  case "rdel":DB.set("retro",id,{apagado:true});return;
+  case "rdel":DB.set("retro",id,{apagado:true});toast("Item apagado.",0,()=>DB.set("retro",id,{apagado:null}));return;
   case "baixadados":{const agora=new Date();const p2=n=>String(n).padStart(2,"0");
     const nomeArq="dados-simulacao-"+p2(agora.getDate())+"-"+p2(agora.getMonth()+1)+"-"+p2(agora.getHours())+"h"+p2(agora.getMinutes())+".json";
     const txt=JSON.stringify({arquivo:"quadro-da-sprint · simulação",chave:DKEY,baixado:agora.toISOString(),dados:DEMOST},null,1);
@@ -1972,6 +2010,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     const fr=lerFrente($("rcFr").value);const rid2=id||("rc-"+nid());
     DB.set("rec",rid2,{t,...fr,part,freq,dias,tu:+$("rcTu").value,pi:+$("rcPi").value,dur:+$("rcD").value,ini,ate,ativo:true,fase:"exec"});
     fechar();const n=S.cfg.sprint?geraRec(S.cfg.sprint):0;toast(n?n+" ocorrência(s) criadas nesta sprint":"Recorrente salva");if(VOLTA){const v=VOLTA;VOLTA=null;v()}return}
+  case "recfimconf":{const r=S.rec[id]||{};const n=cardsSprint().filter(([,x])=>x.rec===id&&x.ini>HOJE&&x.estado==="prev").length;const V=VOLTA;abrir('<h2>Encerrar a recorrente?</h2><p><b>'+esc(r.t||"")+'</b></p><p class="ct">Ela para de gerar ações a partir de hoje'+(n?' e '+n+(n>1?" ocorrências futuras desta sprint saem":" ocorrência futura desta sprint sai")+' da grade':'')+'. O que já foi feito continua no histórico.</p><div class="bts"><button class="btn" data-a="fechar">Voltar</button><button class="btn pri no" data-a="recfim" data-id="'+id+'">Encerrar hoje</button></div>');VOLTA=V;return}
   case "recfim":{DB.set("rec",id,{ate:HOJE,ativo:false});cardsSprint().filter(([,x])=>x.rec===id&&x.ini>HOJE&&x.estado==="prev").forEach(([cid])=>DB.set("cards",cid,{apagado:true}));fechar();toast("Recorrente encerrada");if(VOLTA){const v=VOLTA;VOLTA=null;v()}return}
   case "recdel":{const r=S.rec[id];if(!r)return;const oc=Object.values(S.cards).filter(x=>x&&!x.apagado&&x.rec===id);const feitas=oc.filter(x=>x.estado==="conc").length;
     abrir('<h2>Excluir recorrente?</h2><p><b>'+esc(r.t)+'</b></p><p>Some de vez, junto com '+(oc.length?oc.length+" ocorrência(s) já criada(s)"+(feitas?", inclusive "+feitas+" já concluída(s)":""):"nenhuma ocorrência (nenhuma foi criada ainda)")+'. Use para algo cadastrado por engano ou de teste.</p><p class="ct">Se a atividade existiu e só vai parar, use <b>Encerrar hoje</b>: o que já foi feito continua registrado.</p><div class="bts"><button class="btn" data-a="recedit" data-id="'+id+'">Voltar</button><button class="btn pri no" data-a="recdelok" data-id="'+id+'">Excluir de vez</button></div>');return}
@@ -1981,20 +2020,21 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "memnovo":gMem(null);return;
   case "memedit":gMem(id);return;
   case "memok":{const n=$("meN").value.trim(),em=$("meE").value.trim().toLowerCase();if(!n){$("meErr").textContent="Dê um nome.";return}
-    if(em&&!DOM.test(em)){$("meErr").textContent="Use o e-mail corporativo (@al.senai.br ou @sistemafiea.com.br).";return}
+    if(em&&!DOM.test(em)){$("meErr").textContent="Use o e-mail institucional (@al.senai.br ou @sistemafiea.com.br).";return}
     const dup=Object.entries(S.pessoasX).find(([k,x])=>x&&k!==id&&(x.email||"").toLowerCase()===em&&em);if(dup){$("meErr").textContent="Esse e-mail já é de "+dup[1].n+".";return}
     const velho=id&&S.pessoasX[id];if(velho&&velho.temAcesso&&(velho.email||"").toLowerCase()!==em){$("meErr").textContent="Essa pessoa já tem acesso com outro e-mail. Desligue e crie de novo, ou fale com um organizador.";return}
     const pid=id||(em&&em===String(QUEM).toLowerCase()&&MEU&&!S.pessoasX[MEU]?MEU:null)||(n.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"").slice(0,12)+"-"+nid().slice(-3));const papel=$("meO").value;const org=["org","coord"].includes(papel);
     DB.set("pessoas",pid,{n,tipo:"membro",email:em,papel,org,daily:temRaia({papel})&&$("meD").checked,hdia:Math.max(1,Math.min(8,+$("meH").value||8)),ativo:true,...(!id&&pid===MEU?{temAcesso:true}:{})});atualizaConta(pid,{org,papel});fechar();return}
+  case "memfimconf":abrir('<h2>Desligar '+esc((S.pessoasX[id]||{}).n||"")+'?</h2><p class="ct">O acesso ao quadro para na hora. As ações continuam no histórico. Para voltar depois, use "Religar" e crie um acesso novo.</p><div class="bts"><button class="btn" data-a="memedit" data-id="'+id+'">Voltar</button><button class="btn pri no" data-a="memfim" data-id="'+id+'">Desligar</button></div>');return;
   case "memfim":DB.set("pessoas",id,{ativo:false});atualizaConta(id,{ativo:false});fechar();toast("Desligado: o acesso parou de funcionar.");return;
   case "memvolta":DB.set("pessoas",id,{ativo:true});fechar();toast("Religado. Crie um acesso novo com senha provisória.");return;
-  case "senha":{const m=S.pessoasX[id];if(!m.email){toast("Cadastre o e-mail corporativo antes.");gMem(id);return}gSenha(id);return}
+  case "senha":{const m=S.pessoasX[id];if(!m.email){toast("Cadastre o e-mail institucional antes.");gMem(id);return}gSenha(id);return}
   case "senhaok":{const p=$("seP").value;if(p.length<8){$("seErr").textContent="Use pelo menos 8 caracteres.";return}b.disabled=true;criaConta(id,p).then(ok=>{if(ok)fechar();else b.disabled=false});return}
   case "bolnovo":gBol(null);return;
   case "boledit":gBol(id);return;
   case "bolok":{const n=$("boN").value.trim(),r=$("boR").value;if(!n||!r){$("boErr").textContent="Nome e membro responsável são obrigatórios.";return}
     DB.set("pessoas",id||("bol-"+nid()),{n,tipo:"bolsista",resp:r,hsem:+$("boH").value||20,pjs:[...document.querySelectorAll("[data-bop]:checked")].map(x=>x.value),pj:null,ativo:true});fechar();return}
-  case "bolfim":DB.set("pessoas",id,{ativo:false});fechar();return;
+  case "bolfim":DB.set("pessoas",id,{ativo:false});fechar();toast("Bolsista desligado.",0,()=>DB.set("pessoas",id,{ativo:true}));return;
   case "pjimport":{const grupos={};Object.entries(S.cards).forEach(([cid,x])=>{if(x&&!x.apagado&&x.proj&&!x.pj)(grupos[x.proj]=grupos[x.proj]||[]).push([cid,x])});
     Object.entries(grupos).forEach(([nm,cs])=>{const cont={};cs.forEach(([,x])=>cont[x.dono]=(cont[x.dono]||0)+1);const dono=Object.entries(cont).sort((a,b)=>b[1]-a[1])[0][0];const pid="pj-"+nid();
       DB.set("projetos",pid,{nome:nm,tipo:"projeto",dono,cliente:null,etapas:[],marcos:[],etapa:0,ativo:true});cs.forEach(([cid])=>DB.set("cards",cid,{pj:pid}))});toast(Object.keys(grupos).length+" projetos criados");return}
@@ -2031,11 +2071,19 @@ document.addEventListener("keydown",e=>{const t=e.target;
   if(e.key==="Enter"&&t.dataset&&t.dataset.novo){const v=t.value.trim();if(v){const q=alvo(t,t.dataset.novo);t.value="";t.blur();novoCard(q,v)}return}
   if(e.key==="Enter"&&t.dataset&&t.dataset.feito){const v=t.value.trim();if(v){const q=alvo(t,t.dataset.feito);t.value="";t.blur();registraFeito(q,v)}return}
   if(e.key==="Enter"&&t.dataset&&t.dataset.rnovo){e.preventDefault();document.querySelector('[data-a="rnovo"][data-k="'+t.dataset.rnovo+'"]').click();return}
-  if(e.key==="Escape"&&!$("veu").hidden){fechar();return}
+  if(e.key==="Escape"&&!$("veu").hidden){fecharSuave();return}
+  /* Tab fica dentro do modal aberto */
+  if(e.key==="Tab"&&!$("veu").hidden){const F=[...$("veu").querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);if(F.length){const i=F.indexOf(document.activeElement);if(e.shiftKey&&(i<=0)){e.preventDefault();F[F.length-1].focus()}else if(!e.shiftKey&&(i===-1||i===F.length-1)){e.preventDefault();F[0].focus()}}return}
   if(TAB==="daily"&&ADMIN&&$("veu").hidden&&!/INPUT|TEXTAREA|SELECT/.test(t.tagName)&&dstate().fase==="vez"){
     if(e.key==="ArrowRight"){e.preventDefault();document.querySelector('[data-a="prox"]')?.click()}
     if(e.key==="ArrowLeft"){e.preventDefault();document.querySelector('[data-a="ant"]')?.click()}
-    if(e.key===" "){e.preventDefault();$("bGo").click()}}});
+    if(e.key===" "&&t.tagName!=="BUTTON"){e.preventDefault();$("bGo").click()}}});
+/* busca no backlog: filtra as linhas na hora, abre as etapas com resultado e esconde as sem */
+document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("[data-bkbusca]"))return;const q=t.value.trim().normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();const v=$("veu");let n=0;
+  v.querySelectorAll("details.eap").forEach(d=>{if(d.dataset.ab==null)d.dataset.ab=d.open?"1":"";let k=0;
+    d.querySelectorAll(".bki").forEach(r=>{const ok=!q||r.textContent.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().includes(q);r.hidden=!ok;if(ok)k++});
+    if(q){d.hidden=!k;d.open=!!k}else{d.hidden=false;d.open=!!d.dataset.ab}n+=k});
+  const c=v.querySelector("[data-bkn]");if(c)c.textContent=q?(n?n+(n>1?" ações encontradas":" ação encontrada"):"Nada encontrado"):""});
 document.addEventListener("change",e=>{const t=e.target;
   if(t.matches&&t.matches("[data-revsp]")){REVSID=t.value||null;t.blur();render();return}
 
@@ -2148,7 +2196,7 @@ async function start(){
   const code=Q.get("c"),pessoa=Q.get("p");if(code||pessoa)try{history.replaceState(null,"",location.pathname+(location.hash||""))}catch(e){}
   let PEND=null,MODO="email";const erro=t=>{$("gErr").textContent=t||""};
   const passo=(m,msg)=>{MODO=m;$("gPasso2").hidden=m==="email";$("gComSenha").hidden=m!=="senha";$("gCriar").hidden=m!=="criar";$("gLink").hidden=m==="email"||m==="semconta";$("gVolta").hidden=m==="email";$("gEmail").disabled=m!=="email";
-    $("gIr").hidden=m==="semconta";$("gIr").textContent=m==="criar"?"Criar senha e entrar":"Entrar";$("gMsg").textContent=msg||"Entre com o seu e-mail corporativo.";
+    $("gIr").hidden=m==="semconta";$("gIr").textContent=m==="criar"?"Criar senha e entrar":"Entrar";$("gMsg").textContent=msg||"Entre com o seu e-mail institucional.";
     setTimeout(()=>{const el=m==="senha"?$("gSenha"):m==="criar"?$("gProv"):m==="email"?$("gEmail"):null;if(el)el.focus()},30)};
   const emailDigitado=()=>$("gEmail").value.trim().toLowerCase();
   const checar=async()=>{const em=emailDigitado();erro("");if(!DOM.test(em)){erro("Use o e-mail institucional (@al.senai.br ou @sistemafiea.com.br).");return}

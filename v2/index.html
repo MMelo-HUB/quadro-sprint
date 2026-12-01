@@ -73,6 +73,8 @@ select.alerta{border-color:var(--orange)!important;box-shadow:0 0 0 3px var(--or
 .bki.dentro{outline:2px solid var(--blue);outline-offset:-2px;background:#eef4ff}.bki.antes{box-shadow:inset 0 3px 0 var(--blue)}.bki.depois{box-shadow:inset 0 -3px 0 var(--blue)}
 .cod{font-size:.72em;font-weight:700;color:var(--muted);letter-spacing:.04em;font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
 .bki.sub{margin-left:1.8em;background:var(--bg)}.bki.sub .bkn{font-size:.8em}.nsub{font-size:.75em;white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:.15em .6em;font-weight:700;color:var(--blue2);cursor:pointer;font-family:inherit}.nsub:hover{border-color:var(--blue);background:var(--blueL)}.nsub i{font-style:normal;display:inline-block;width:.8em}
+.cfs{display:inline-block;font-size:.72em;font-weight:800;border-radius:99px;padding:.08em .6em;margin-left:.35em;vertical-align:middle}.cfs.ok{background:#dcfae6;color:#067647}.cfs.no{background:#fee4e2;color:#b42318}.cfs.vaz{background:var(--bg);color:var(--muted)}
+.cfbox{margin-top:.8em}.cfl{display:flex;flex-direction:column;gap:.3em}.cfi{border:1px solid var(--line);border-radius:8px;padding:.35em .6em;background:#fff}.cfi summary{cursor:pointer}.cfi p{margin:.35em 0;font-size:.9em;line-height:1.35}
 .eapatb{display:flex;flex-wrap:wrap;gap:.4em;margin:.4em 0 .2em}details.eapat.desc summary b{color:var(--muted);text-decoration:line-through}
 .bki.sub.fech{display:none}.bkq .bki.sub.fech:not([hidden]){display:flex}
 .pjint{display:flex;justify-content:space-between;align-items:center;gap:1em;border:2px dashed #c4b5fd;background:#faf7ff;border-radius:14px;padding:.8em 1em;margin:0 0 1em}.pjint h3{margin:0 0 .3em;color:#6d28d9}.pjint h3 small{font-weight:600;color:var(--muted);font-size:.7em;margin-left:.4em}
@@ -1312,6 +1314,44 @@ function sprintAnterior(){const sp=sprint();if(!sp)return null;const L=Object.en
 /* sprint mostrada na Revisão: a atual, ou uma anterior escolhida no seletor (só leitura) */
 let REVSID=null;
 function sprintsOrdem(){return Object.entries(S.sprints).filter(([,x])=>x&&x.ini).sort((a,b)=>b[1].ini.localeCompare(a[1].ini))}
+/* conformidade mensal (como no Azure): cada contrato (projeto sem atendidos, ou cada atendido em andamento) registra
+   Prazo e Escopo do mês; se algo não está conforme, responde por quê, impactos e tratativas. Fica em P.conf ou a.conf. */
+const MESN=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const mesNome=m=>MESN[+m.slice(5,7)-1]+"/"+m.slice(2,4);
+const mesDe=n=>{const d=new Date(HOJE.slice(0,8)+"15T12:00:00");d.setMonth(d.getMonth()-n);return d.toISOString().slice(0,7)};
+const confMesRef=()=>mesDe(1);
+const confDe=x=>(x&&x.conf||[]).filter(z=>z&&z.mes).slice().sort((a,b)=>a.mes.localeCompare(b.mes));
+const confNc=r=>r&&(r.prazo!=="Conforme"||r.escopo!=="Conforme");
+const confSelo=r=>r?['Prazo','Escopo'].map(k=>{const ok=r[k.toLowerCase()]==="Conforme";return '<span class="cfs '+(ok?'ok':'no')+'" title="'+k+': '+esc(r[k.toLowerCase()]||"")+'">'+k+(ok?' ✓':' ✗')+'</span>'}).join(""):'<span class="cfs vaz">sem registro</span>';
+const confPode=(pid,aid)=>{const P=S.projetos[pid];if(!P)return false;return ADMIN||P.dono===MEU||!!(aid&&respAt(pid,atDe(P,aid))===MEU)};
+/* quem é o contrato: projeto com serviço próprio (Agenda, Centelha…) é um contrato só; sem serviço e com atendidos (Cresce), cada atendido é um contrato */
+const atContrato=P=>!!P&&!P.plano&&(P.atendidos||[]).length>0;
+function contratos(){const out=[];Object.entries(S.projetos).forEach(([pid,P])=>{if(!P||P.apagado||P.ativo===false||P.virtual||P.tipo==="funil")return;const ats=P.atendidos||[];
+  if(atContrato(P))ats.forEach(a=>{if(a.desc||atConcluido(P,a))return;out.push({pid,aid:a.id,n:P.nome+" › "+a.n,q:respAt(pid,a)||P.dono,x:a})});
+  else out.push({pid,aid:"",n:P.nome,q:P.dono,x:P})});return out.sort((a,b)=>a.n.localeCompare(b.n,"pt"))}
+function confBox(pid,aid){const P=S.projetos[pid];const x=aid?atDe(P,aid):P;const L=confDe(x).reverse();
+  return '<div class="sub2">Conformidade</div>'+(L.length?'<div class="cfl">'+L.slice(0,6).map(r=>'<details class="cfi"'+(confNc(r)&&r===L[0]?' open':'')+'><summary><b>'+esc(mesNome(r.mes))+'</b>'+confSelo(r)+'</summary>'+
+     (r.porque?'<p><b>Por que a inconformidade?</b> '+esc(r.porque)+'</p>':'')+(r.impactos?'<p><b>Quais os impactos?</b> '+esc(r.impactos)+'</p>':'')+(r.trat?'<p><b>Quais as tratativas previstas?</b> '+esc(r.trat)+'</p>':'')+
+     (r.por?'<p class="ct">Registrado por '+esc(r.por)+'</p>':'')+'</details>').join("")+'</div>':'<p class="empty">Nenhum registro ainda.</p>')+
+   (confPode(pid,aid)?'<button class="btn sm" style="margin-top:.4em" data-a="confreg" data-id="'+pid+'" data-at="'+(aid||"")+'">Registrar a conformidade de '+esc(mesNome(confMesRef()))+'</button>':'')}
+function gConf(pid,aid){const P=S.projetos[pid];const x=aid?atDe(P,aid):P;if(!x)return;const ref=confMesRef();const meses=[0,1,2].map(mesDe);const r=confDe(x).find(z=>z.mes===ref)||{};
+  const pe=[["Conforme","Conforme"],["Não conforme","Não conforme"]];
+  abrir('<h2>Conformidade</h2><p class="ct">'+esc(aid?P.nome+" › "+x.n:P.nome)+'</p>'+
+   '<label class="f">Mês<select id="cfM">'+opts(meses.map(m=>[m,mesNome(m)]),ref)+'</select></label>'+
+   '<div class="row"><label class="f">Prazo<select id="cfP">'+opts(pe,r.prazo||"Conforme")+'</select></label><label class="f">Escopo<select id="cfE">'+opts(pe,r.escopo||"Conforme")+'</select></label></div>'+
+   '<p class="ct">Se o prazo ou o escopo não estiver conforme, responda as três perguntas.</p>'+
+   '<label class="f">Por que a inconformidade?<textarea id="cfQ" rows="3">'+esc(r.porque||"")+'</textarea></label>'+
+   '<label class="f">Quais os impactos?<textarea id="cfI" rows="3">'+esc(r.impactos||"")+'</textarea></label>'+
+   '<label class="f">Quais as tratativas previstas?<textarea id="cfT" rows="3">'+esc(r.trat||"")+'</textarea></label>'+
+   '<p class="ct" id="cfErr" style="color:var(--no)"></p><div class="bts"><button class="btn" data-a="'+(CFVOLTA?"confvolta":"fechar")+'">Cancelar</button><button class="btn pri" data-a="confok" data-id="'+pid+'" data-at="'+(aid||"")+'">Salvar</button></div>')}
+let CFVOLTA=null;
+function confRevHtml(){const ref=confMesRef();const rows=contratos().map(c=>({...c,r:confDe(c.x).find(z=>z.mes===ref)}));if(!rows.length)return "";
+  const pend=rows.filter(x=>!x.r),nc=rows.filter(x=>confNc(x.r)),ok=rows.filter(x=>x.r&&!confNc(x.r));
+  const bt=x=>'<span class="bt"><button class="btn sm" data-a="confver" data-id="'+x.pid+'" data-at="'+x.aid+'">Ficha</button>'+(confPode(x.pid,x.aid)?'<button class="btn sm" data-a="confreg" data-id="'+x.pid+'" data-at="'+x.aid+'" data-volta="rev">'+(x.r?"Editar":"Registrar")+'</button>':'')+'</span>';
+  return '<div class="pbox"><h2>Conformidade de '+esc(mesNome(ref))+'</h2><p class="ct">'+rows.length+' contratos em andamento: <b>'+ok.length+'</b> conformes · <b>'+nc.length+'</b> não conformes · <b>'+pend.length+'</b> sem registro</p>'+
+   (nc.length?'<div class="sub2">Não conformes</div><div class="lista">'+nc.map(x=>'<div class="it"><span><b>'+esc(x.n)+'</b>'+confSelo(x.r)+(x.r.porque?'<small>'+esc(x.r.porque)+'</small>':'')+(x.r.trat?'<small><b>Tratativas:</b> '+esc(x.r.trat)+'</small>':'')+'</span>'+bt(x)+'</div>').join("")+'</div>':'')+
+   (pend.length?'<div class="sub2">Sem registro</div><div class="lista">'+pend.map(x=>'<div class="it"><span><b>'+esc(x.n)+'</b><small>'+esc(nome(x.q)||"—")+'</small></span>'+bt(x)+'</div>').join("")+'</div>':'')+
+   (ok.length?'<div class="sub2">Conformes</div><p class="ct">'+ok.map(x=>esc(x.n)).join(" · ")+'</p>':'')+'</div>'}
 function drawRev(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?REVSID:atual;const sp=S.sprints[sid];
   if(!sp)return '<div class="abre"><h1>Revisão</h1><p class="sub">'+(ADMIN?'Cadastre a sprint na aba Sprint.':'Ainda não há sprint cadastrada. Fale com um organizador.')+'</p></div>';
   const passada=sid!==atual;
@@ -1342,6 +1382,7 @@ function drawRev(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?
   const pjs={};all.forEach(([,c])=>{const k=c.pj||("t:"+(c.proj||"sem projeto"));(pjs[k]=pjs[k]||[]).push(c)});
   h+='<div class="pbox"><h2>Por projeto</h2><div class="lista">'+Object.entries(pjs).sort((a,b)=>b[1].length-a[1].length).map(([k,cs])=>{const P=S.projetos[k];const nm=P?P.nome:k.slice(2);const cc=cs.filter(c=>c.estado==="conc").length;
     return '<div class="it"><span><b>'+esc(nm)+'</b><small>'+cc+' de '+cs.length+' ações concluídas'+(P&&P.etapas&&P.etapas.length?' · etapa: '+esc(P.etapas[P.etapa||0]||""):'')+'</small></span></div>'}).join("")+'</div></div>';
+  if(!passada)h+=confRevHtml();
   return h+drawRetro(sid,passada)}
 function drawRetro(sid,passada){sid=sid||S.cfg.sprint;const its=k=>Object.entries(S.retro).filter(([,x])=>x&&!x.apagado&&x.sprint===sid&&x.k===k).sort((a,b)=>a[1].ts-b[1].ts);
   const sp=S.sprints[sid];const ant=sp?(Object.entries(S.sprints).filter(([id,x])=>x&&id!==sid&&x.fim&&x.fim<sp.ini).sort((a,b)=>b[1].fim.localeCompare(a[1].fim))[0]||[])[0]:null;
@@ -1454,6 +1495,7 @@ function gFicha(pid,aid){const P=S.projetos[pid];const a=atDe(P,aid);if(!a)retur
    '<div class="grid2"><div><div class="sub2">Marcos registrados</div>'+(marcos.length?'<table class="capt">'+marcos.map((m,mi)=>'<tr'+(m.data<HOJE?' class="mpass"':'')+'><td><span class="gm inl'+(m.data<HOJE?" pass":"")+'">M'+(mi+1)+'</span></td><td>'+esc(m.t)+'</td><td style="text-align:right;white-space:nowrap">'+dm(m.data)+'</td></tr>').join("")+'</table>':'<p class="empty">Nenhum marco.</p>')+'</div>'+
    '<div><div class="sub2">Histórico recente</div>'+(feitas.length||movs.length?'<ul class="ful">'+feitas.map(([,c])=>'<li>✓ '+esc(c.t)+' <small>('+esc(nome(c.dono))+(c.concEm?' · '+new Intl.DateTimeFormat("pt-BR",{timeZone:TZ,day:"2-digit",month:"2-digit"}).format(new Date(c.concEm)):'')+')</small></li>').join("")+
      movs.filter(m=>m.para!=="conc").slice(0,4).map(m=>'<li><small>'+new Intl.DateTimeFormat("pt-BR",{timeZone:TZ,day:"2-digit",month:"2-digit"}).format(new Date(m.ts))+' · '+esc(m.t)+': '+esc(m.motivo||((EST[m.de]||m.de)+" → "+(EST[m.para]||m.para)))+'</small></li>').join("")+'</ul>':'<p class="empty">Nada registrado ainda.</p>')+'</div></div>'+
+   (atContrato(P)?'<div class="cfbox">'+confBox(pid,aid)+'</div>':'')+
    '<div class="bts">'+(pode?'<button class="btn esq" data-a="atedit" data-id="'+pid+'" data-at="'+aid+'">Editar</button>':'')+'<button class="btn" data-a="bkat" data-id="'+pid+'" data-at="'+aid+'">Backlog ('+cs.length+')</button><button class="btn pri" data-a="fechar">Fechar</button></div></div>',"larga")}
 /* ficha do projeto: o mesmo "status report", agora do projeto inteiro (etapas, atendidos, backlog por etapa, sprint) */
 const metaDe=P=>(P.marcos||[]).slice().sort((x,y)=>x.data.localeCompare(y.data)).find(m=>/meta/i.test(m.t));
@@ -1504,6 +1546,7 @@ function gFichaPj(pid){const P=S.projetos[pid];if(!P)return;const et=P.etapas||[
    '<div><div class="sub2">Próximos passos</div>'+(passos.length?'<ul class="ful">'+passos.map(([,c])=>{const an=c.at?(ats.find(a=>a.id===c.at)||{}).n:"";return '<li><b>'+esc(primeiro(c)?fDia(primeiro(c)):"sem data")+'</b> · '+(an?esc(an)+': ':'')+esc(c.t)+' <small>('+esc(nome(c.dono))+' · '+EST[c.estado]+')</small></li>'}).join("")+'</ul>'+(abertas.length>10?'<p class="ct">e mais '+(abertas.length-10)+' ação(ões) em aberto.</p>':''):'<p class="empty">Nenhuma ação em aberto nesta sprint.</p>')+'</div></div>'+
    '<div class="grid2"><div><div class="sub2">Nesta sprint</div><p>'+spc.filter(([,c])=>c.estado==="conc").length+' de '+spc.length+' ações concluídas · '+hrsC+'h de '+hrs+'h'+(quem.length?'<br><small class="ct">Quem está no projeto: '+esc(quem.join(", "))+'</small>':'')+'<br><small class="ct">'+back+' ação(ões) no backlog</small></p>'+porEt+'</div>'+
    '<div><div class="sub2">Marcos do projeto</div>'+(metas.length?'<table class="capt">'+metas.map((m,mi)=>'<tr'+(m.data<HOJE?' class="mpass"':'')+'><td><span class="gm inl'+(m.data<HOJE?" pass":"")+'">M'+(mi+1)+'</span></td><td>'+esc(m.t)+'</td><td style="text-align:right;white-space:nowrap">'+dm(m.data)+'</td></tr>').join("")+'</table>':'<p class="empty">Nenhum marco.</p>')+'</div></div>'+
+   (atContrato(P)?'':'<div class="cfbox">'+confBox(pid,"")+'</div>')+
    '<div class="bts"><button class="btn esq" data-a="pjback" data-id="'+pid+'">Backlog</button>'+(pode?'<button class="btn" data-a="pjedit" data-id="'+pid+'">Editar</button>':'')+'<button class="btn pri" data-a="fechar">Fechar</button></div></div>',"larga")}
 function gAt(pid,aid){const P=S.projetos[pid];const a=atDe(P,aid);const et=etapasAt(P,a);
   abrir('<h2>'+esc(P.nome)+' › '+esc(a.n)+'</h2>'+
@@ -2152,6 +2195,15 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "edcanc":if(VOLTA){const v=VOLTA;VOLTA=null;v()}else fechar();return;
   case "bkver":gBkVer(id,b.dataset.bk);return;
   case "bkat":gBacklog(id,undefined,b.dataset.at);return;
+  case "confreg":CFVOLTA=b.dataset.volta==="rev"?"rev":{pid:id,aid:b.dataset.at||""};gConf(id,b.dataset.at||"");return;
+  case "confvolta":{const v=CFVOLTA;CFVOLTA=null;if(v==="rev"||!v)fechar();else if(v.aid)gFicha(v.pid,v.aid);else gFichaPj(v.pid);return}
+  case "confver":if(b.dataset.at)gFicha(id,b.dataset.at);else gFichaPj(id);return;
+  case "confok":{const P=S.projetos[id];if(!P)return;const aid=b.dataset.at||"";
+    const rec={mes:$("cfM").value,prazo:$("cfP").value,escopo:$("cfE").value,porque:$("cfQ").value.trim()||null,impactos:$("cfI").value.trim()||null,trat:$("cfT").value.trim()||null,por:nome(MEU)||QUEM||null,em:Date.now()};
+    if(confNc(rec)&&!(rec.porque&&rec.impactos&&rec.trat)){$("cfErr").textContent="Prazo ou escopo não conforme: responda as três perguntas.";return}
+    const up=L=>[...(L||[]).filter(z=>z&&z.mes!==rec.mes),rec];
+    if(aid)DB.set("projetos",id,{atendidos:(P.atendidos||[]).map(a=>a.id===aid?{...a,conf:up(a.conf)}:a)});else DB.set("projetos",id,{conf:up(P.conf)});
+    toast("Conformidade de "+mesNome(rec.mes)+" registrada.");const v=CFVOLTA;CFVOLTA=null;if(v==="rev"){fechar();render()}else if(aid)gFicha(id,aid);else gFichaPj(id);return}
   case "bksub":{const ab=!BKAB.has(id);if(ab)BKAB.add(id);else BKAB.delete(id);bkabSalva();document.querySelectorAll('#veu .bki.sub[data-dpai="'+id+'"]').forEach(r=>r.classList.toggle("fech",!ab));b.setAttribute("aria-expanded",ab);b.title=(ab?"Recolher":"Mostrar")+" as subações";b.querySelector("i").textContent=ab?"▾":"▸";return}
   case "bkmvok":{const pj=b.dataset.bk,P=pjObj(pj)||{};const alvo=S.cards[b.dataset.alvo];if(!alvo||!c){bkReabre(pj);return}const k=chaveEt(P,alvo);const pos=b.dataset.pos;
     const novoPai=pos==="dentro"?b.dataset.alvo:(alvo.pai||null);

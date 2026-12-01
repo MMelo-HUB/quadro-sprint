@@ -339,8 +339,8 @@ details.eap summary::before{content:"▸";color:var(--muted)}details.eap[open] s
 .trilho{position:relative;height:1.3em;border-radius:99px;background:var(--bg);overflow:hidden;display:flex}
 .trilho i{display:block;height:100%}
 .trilho .meta{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
-.s-ok{background:var(--ok)}.s-and{background:#7fb0f0}.s-np{background:var(--orange)}.s-mel{background:#1d9e75}.s-comp{background:#b9c2d6}.s-rit{background:#7d8aa8}td .mk{display:block;font-size:.68em;font-weight:700;color:#3b4766;background:#dfe3ee;border-left:3px solid #7d8aa8;border-radius:4px;padding:0 .35em;margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}td.vazio.commk{vertical-align:top}
-td.grito{background:#dfe3ee!important;color:#3b4766;border-left:4px solid #7d8aa8}table.rit input,table.rit select{width:100%;min-width:0}table.rit [hidden]{display:none!important}.s-res{background:repeating-linear-gradient(45deg,#dfe4ee,#dfe4ee 4px,#f4f6fb 4px,#f4f6fb 8px)}.s-pl{background:var(--blue)}.s-no{background:var(--no)}.s-trav{background:#e07a6c}.s-int{background:#8e7cc3}
+.s-ok{background:#16a34a}.s-and{background:#2563eb}.s-np{background:var(--orange)}.s-mel{background:#7c3aed}.s-comp{background:#a3adbf}.s-rit{background:#5b6578}td .mk{display:block;font-size:.68em;font-weight:700;color:#3b4766;background:#dfe3ee;border-left:3px solid #7d8aa8;border-radius:4px;padding:0 .35em;margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}td.vazio.commk{vertical-align:top}
+td.grito{background:#dfe3ee!important;color:#3b4766;border-left:4px solid #7d8aa8}table.rit input,table.rit select{width:100%;min-width:0}table.rit [hidden]{display:none!important}.s-res{background:repeating-linear-gradient(45deg,#dfe4ee,#dfe4ee 4px,#f4f6fb 4px,#f4f6fb 8px)}.s-pl{background:#2563eb}.s-grade{background:#2563eb}.s-esc{background:#93c5fd}.s-no{background:#d5dbe5}.s-trav{background:#dc2626}.s-int{background:#8e7cc3}
 .bolh{margin-top:1em;padding-top:.8em;border-top:2px dashed var(--line)}
 .tog{border:1.5px solid var(--line);background:var(--paper);border-radius:6px;width:1.6em;height:1.6em;line-height:1;padding:0;margin-right:.35em;color:var(--blue2);font-size:.85em}
 .mut{color:var(--muted);font-weight:500}
@@ -393,7 +393,7 @@ td.grito{background:#dfe3ee!important;color:#3b4766;border-left:4px solid #7d8aa
 .bolh>h3{font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--muted);font-size:1.15em;margin-bottom:.5em}
 .ats{display:flex;flex-direction:column;gap:.3em;margin-top:.2em}
 .ats .at{display:flex;justify-content:space-between;gap:.6em;align-items:center;flex-wrap:wrap;border-top:1px solid var(--bg);padding-top:.3em;font-size:.85em}
-.ats .at button{border:0;background:none;padding:0;text-align:left;font-weight:700;color:var(--blue2)}.s-nunca{background:#9aa3b8}
+.ats .at button{border:0;background:none;padding:0;text-align:left;font-weight:700;color:var(--blue2)}.s-nunca{background:#93c5fd}
 .leg{display:flex;flex-wrap:wrap;gap:.4em 1em;font-size:.75em;color:var(--muted);margin-top:.5em}
 .leg span{display:inline-flex;align-items:center;gap:.35em}.leg i{width:.9em;height:.9em;border-radius:3px;display:inline-block}
 .lista{display:flex;flex-direction:column;gap:.35em}
@@ -1052,17 +1052,17 @@ function capS(p){const total=diasSp().length*partesDia(p);const m=ocup(p);let co
   const semLugar=my.filter(([,c])=>c.estado!=="conc"&&(+c.esf||1)*2>bl(c).length);
   return {total,comp,rit,reserva,meta,plan,np,mel,int,pl,aloc,livre,folga,semLugar,my}}
 function trilhoUso(p){const C=capS(p);const my=C.my;const h=f=>hrs(my.filter(([,c])=>f(c)));
-  const seg=[["s-rit",C.rit,"ritos da equipe"],["s-comp",C.comp,"compromissos fixos"],["s-ok",h(c=>c.plan!==false&&!catDe(c)&&c.estado==="conc"),"planejado e concluído"],["s-and",h(c=>c.plan!==false&&!catDe(c)&&c.estado!=="conc"),"planejado em aberto"],
-    ["s-int",C.int,"interno"],["s-mel",C.mel,"melhoria ou capacitação"],["s-np",C.np,"não planejado"]];
+  const seg=[["s-rit",C.rit,"ritos da equipe"],["s-comp",C.comp,"compromissos fixos"],["s-ok",h(c=>c.plan!==false&&!ehMel(c)&&c.estado==="conc"),"planejado e concluído"],["s-and",h(c=>c.plan!==false&&!ehMel(c)&&c.estado!=="conc"&&c.estado!=="trav"),"planejado em aberto"],
+    ["s-trav",h(c=>c.plan!==false&&!ehMel(c)&&c.estado==="trav"),"planejado e travado"],["s-mel",C.mel,"melhoria ou capacitação"],["s-np",h(c=>c.plan===false&&!ehMel(c)),"fora da planning"]];
   const tot=Math.max(C.total,seg.reduce((t,s)=>t+s[1],0))||1;
   return {C,seg,html:'<div class="trilho">'+seg.map(([k,v,l])=>v?'<i class="'+k+'" style="width:'+(v/tot*100)+'%" title="'+l+': '+v+'h"></i>':'').join("")+'<span class="meta" style="left:'+((C.total-C.reserva)/tot*100)+'%" title="limite de 80%"></span></div>'}}
-const LEGUSO='<div class="leg"><span><i class="s-rit"></i>ritos da equipe</span><span><i class="s-comp"></i>compromissos de cada um (Minha raia)</span><span><i class="s-ok"></i>projetos: concluído</span><span><i class="s-and"></i>projetos: em aberto</span><span><i class="s-int"></i>interno</span><span><i class="s-mel"></i>melhoria ou capacitação</span><span><i class="s-np"></i>não planejado</span><span><i style="background:var(--ink);width:3px"></i>limite de 80%</span><span><i style="background:var(--bg)"></i>reserva e tempo livre</span></div>';
+const LEGUSO='<div class="leg"><span><i class="s-rit"></i>ritos da equipe</span><span><i class="s-comp"></i>compromissos de cada um (Minha raia)</span><span><i class="s-ok"></i>concluído</span><span><i class="s-and"></i>planejado em aberto</span><span><i class="s-trav"></i>travado</span><span><i class="s-mel"></i>melhoria ou capacitação</span><span><i class="s-np"></i>fora da planning</span><span><i style="background:var(--ink);width:3px"></i>limite de 80%</span><span><i style="background:var(--bg)"></i>reserva e tempo livre</span></div>';
 /* uso do tempo com os bolsistas recolhidos no responsável (somados) ou abertos (um por linha) */
 const ABERTOS=new Set();
 function usoSoma(ids){const Ts=ids.map(trilhoUso);const seg=Ts[0].seg.map((s,i)=>[s[0],Ts.reduce((t,T)=>t+T.seg[i][1],0),s[2]]);
   const total=Ts.reduce((t,T)=>t+T.C.total,0),reserva=Ts.reduce((t,T)=>t+T.C.reserva,0),folga=Ts.reduce((t,T)=>t+T.C.folga,0);const tot=Math.max(total,seg.reduce((t,s)=>t+s[1],0))||1;
   return {seg,total,folga,html:'<div class="trilho">'+seg.map(([k,v,l])=>v?'<i class="'+k+'" style="width:'+(v/tot*100)+'%" title="'+l+': '+v+'h"></i>':'').join("")+'<span class="meta" style="left:'+((total-reserva)/tot*100)+'%" title="limite de 80%"></span></div>'}}
-function barrasUso(modo){const v=U=>{const pl=U.seg.slice(1).reduce((t,s)=>t+s[1],0);return modo==="painel"?pl+'h em ações · '+U.folga+'h de folga':pl+'h de '+U.total+'h'};
+function barrasUso(modo){const v=U=>{const pl=U.seg.slice(1).reduce((t,s)=>t+s[1],0);return modo==="painel"?U.seg.slice(2).reduce((t,s)=>t+s[1],0)+'h em ações · '+U.folga+'h de folga':pl+'h de '+U.total+'h'};
   const linha=(r,U,bol)=>'<div class="br'+(bol?" bol":"")+'"><span class="nm">'+r+'</span>'+U.html+'<span class="v">'+v(U)+'</span></div>';let h="";
   const TEMBOL=S.pessoas.some(p=>bolsistas().some(b=>b.resp===p.id));S.pessoas.forEach(p=>{const bs=bolsistas().filter(b=>b.resp===p.id);
     if(!bs.length){h+=linha((TEMBOL?'<span class="tog esp"></span>':"")+esc(p.n),usoSoma([p.id]));return}
@@ -1285,8 +1285,8 @@ function pEsc(sp){const t=sp.ptimer||{};const dur=t.dur||20*60;const r=dur-((t.a
   return lem+'<div class="pbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap"><h2 style="margin:0">Cada um monta a própria sprint</h2>'+
     '<div style="display:flex;align-items:center;gap:.6em"><span class="pclk'+(r<0?" over":"")+'" id="pClk">'+mmss(r)+'</span>'+(ADMIN?'<button class="btn" data-a="ptimer">'+(t.t0?"Pausar":(t.acc?"Continuar":"Iniciar"))+'</button><button class="btn sm" data-a="ptzero">↺</button>':'')+'</div></div>'+
     '<p class="hint" style="margin:.3em 0 .8em">No celular ou notebook: <b>Minha raia → Minha sprint</b>. Puxe do backlog dos seus projetos ou crie a ação, e encaixe na grade.</p><div class="barras">'+todos().map(p=>{const C=capS(p.id);const pl=C.pl;const t=Math.max(C.meta,pl)||1;const over=pl>C.meta;
-      return '<div class="br'+(p.bol?" bol":"")+'"><span class="nm">'+(p.bol?rotB(p):rot(p))+'</span><div class="trilho"><i class="s-ok" style="width:'+(Math.min(C.aloc,pl)/t*100)+'%"></i><i class="s-and" style="width:'+(Math.max(0,pl-C.aloc)/t*100)+'%"></i>'+(over?'<span class="meta" style="left:'+(C.meta/t*100)+'%"></span>':'')+'</div><span class="v'+(over?" over":"")+'">'+pl+'h de '+fh(C.meta)+'h'+(C.semLugar.length?' · '+C.semLugar.length+' sem lugar':'')+'</span></div>'}).join("")+'</div>'+
-    '<div class="leg"><span><i class="s-ok"></i>já na grade</span><span><i class="s-and"></i>escolhido, ainda sem lugar na grade</span><span><i style="background:var(--ink);width:3px"></i>limite</span></div></div>'}
+      return '<div class="br'+(p.bol?" bol":"")+'"><span class="nm">'+(p.bol?rotB(p):rot(p))+'</span><div class="trilho"><i class="s-grade" style="width:'+(Math.min(C.aloc,pl)/t*100)+'%"></i><i class="s-esc" style="width:'+(Math.max(0,pl-C.aloc)/t*100)+'%"></i>'+(over?'<span class="meta" style="left:'+(C.meta/t*100)+'%"></span>':'')+'</div><span class="v'+(over?" over":"")+'">'+pl+'h de '+fh(C.meta)+'h'+(C.semLugar.length?' · '+C.semLugar.length+' sem lugar':'')+'</span></div>'}).join("")+'</div>'+
+    '<div class="leg"><span><i class="s-grade"></i>já na grade</span><span><i class="s-esc"></i>escolhido, ainda sem lugar na grade</span><span><i style="background:var(--ink);width:3px"></i>limite</span></div></div>'}
 function pAju(){const linhas=(arr,vazio)=>arr.length?'<div class="lista">'+arr.join("")+'</div>':'<div class="empty">'+vazio+'</div>';
   const acima=[],sem=[],folga=[];todos().forEach(p=>{const C=capS(p.id);const pl=C.pl;
     if(pl>C.meta)acima.push('<div class="it"><span><b>'+esc(p.n)+'</b><small>'+pl+'h planejadas pra '+fh(C.meta)+'h disponíveis</small></span><span class="stt trav">+'+(pl-C.meta)+'h</span></div>');

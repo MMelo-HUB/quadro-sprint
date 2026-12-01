@@ -80,8 +80,13 @@ details.rbk{border:1px solid var(--line);border-radius:12px;padding:.5em .8em;ma
 details.rbk>summary b{color:var(--blue2);font-size:1.05em;margin-right:.3em}details.rbk>summary .lnk{margin-left:auto;font-size:.8em}
 .rch{font-size:.72em;font-weight:700;border-radius:99px;padding:.1em .55em;background:#f1f5f9;color:var(--muted)}.rch.and{background:#fff4d6;color:#8a5a00}.rch.prz{background:#fde2e2;color:#a12a2a}.rch.etp{background:#eef2ff;color:#3b4fa3}
 .rbp{margin:.5em 0 .2em}.rbpt{font-size:.72em;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:.25em}.rbkm>summary{cursor:pointer;font-weight:700;color:var(--muted);margin:.4em 0}
-.sbk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,24em),1fr));gap:.7em;margin:.3em 0 .7em}
-.sbg{border:1px solid var(--line);border-radius:12px;padding:.5em .6em;background:var(--paper);display:flex;flex-direction:column;gap:.35em}.sbgh{display:flex;justify-content:space-between;align-items:baseline;gap:.5em}.sbgh b{color:var(--blue2)}.sbgh .ct{font-size:.75em}
+/* colunas tipo "mural": um projeto grande não deixa buraco ao lado dos pequenos */
+.sbk{columns:3 22em;column-gap:.7em;margin:.3em 0 .7em}
+.sbg{border:1px solid var(--line);border-radius:12px;padding:.5em .6em;background:var(--paper);display:flex;flex-direction:column;gap:.35em;break-inside:avoid;margin-bottom:.7em}
+.sbgh{display:flex;align-items:baseline;gap:.5em;width:100%;background:none;border:0;padding:.1em 0;font:inherit;text-align:left;cursor:pointer;color:inherit}.sbgh b{color:var(--blue2);flex:1}.sbgh .ct{font-size:.75em;text-align:right}.sbseta{color:var(--muted);width:1em;flex:none}
+.sbg.fech{padding:.4em .6em;background:var(--bg)}
+.sbmais{align-self:flex-start;font-size:.82em;margin:.1em 0 0 1.4em}.sbh{display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap}.sbtodos{font-size:.8em;margin-left:auto}
+@media(pointer:coarse){.sbgh{min-height:40px;align-items:center}.sbmais,.sbtodos{min-height:36px}}
 .sbi{display:flex;gap:.3em;align-items:stretch}.sbm{flex:1;min-width:0;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:9px;padding:.3em .55em;font:inherit;font-size:.86em;display:flex;flex-direction:column;gap:.1em}button.sbm{cursor:pointer}button.sbm:hover{border-color:var(--blue)}
 .sbi.on .sbm{border-color:var(--orange);background:var(--orangeL)}.sbi.conc .sbm{opacity:.5}.sbi.conc .sbt{text-decoration:line-through}.sbm small{color:var(--muted);font-size:.82em}
 .prt{align-self:flex-start;font-size:.7em;font-weight:800;border-radius:6px;padding:0 .4em;text-transform:uppercase;letter-spacing:.03em}.prt.urg{background:#fde2e2;color:#a12a2a}.prt.imp{background:#fff1dc;color:#9a4b00}.prt.med{background:#e7efff;color:#2c4ea0}
@@ -1121,9 +1126,20 @@ function sprintBk(p,pode){const L=cardsSprint().filter(([,c])=>ehDe(c,p)&&!c.rec
       (podeMexer(c)?'<button class="btn sm" data-a="menu" data-id="'+id+'" title="Opções da ação">⋯</button>':'')+'</div>'};
   const nFalta=L.filter(([,c])=>c.estado!=="conc"&&(+c.esf||1)*2>bl(c).length).length;
   const parteSel='<label class="sbparte">Encaixar por vez <select id="sbParte">'+opts([["0","tudo que couber"],["1","1h"],["2","2h"],["4","4h · 1 turno"]],String(PARTE))+'</select></label>';
-  return '<div class="sub2 sbh">Sprint Backlog <small class="ct">'+L.length+' ação(ões)'+(nFalta?' · '+nFalta+' pra encaixar na grade':' · tudo encaixado')+(rec.length?' · '+rec.length+' recorrente(s)':'')+'</small></div>'+
-    (L.length?'<div class="sbk">'+grupos.map(g=>{const xs=g.xs.slice().sort(ord);const a=xs.filter(([,c])=>c.estado!=="conc"),cc=xs.filter(([,c])=>c.estado==="conc");
-      return '<div class="sbg"><div class="sbgh"><b>'+esc(nomeK(g.k))+'</b><span class="ct">'+a.length+' em aberto'+(cc.length?' · '+cc.length+' concluída(s)':'')+'</span></div>'+a.map(linha).join("")+cc.map(linha).join("")+'</div>'}).join("")+'</div>':'<p class="empty">Nenhuma ação nesta sprint ainda. Traga do backlog abaixo ou crie em "+ nova ação".</p>')}
+  /* cada projeto pode ser recolhido (fica guardado neste aparelho); concluídas ficam escondidas atrás de um botão; mostra 6 em aberto e "ver mais" */
+  const MAXA=6;const ck=k=>p+"|"+k;const todosRec=grupos.length>1&&grupos.every(g=>{const k=ck(g.k);return k in SBC.col?SBC.col[k]:!ab(g.xs).length});
+  const faltaG=xs=>xs.filter(([,c])=>c.estado!=="conc"&&(+c.esf||1)*2>bl(c).length).length;
+  return '<div class="sub2 sbh">Sprint Backlog <small class="ct">'+L.length+(L.length===1?" ação":" ações")+(nFalta?' · '+nFalta+' sem lugar na grade':' · tudo na grade')+(rec.length?' · '+rec.length+(rec.length>1?" recorrentes":" recorrente"):'')+'</small>'+
+    (grupos.length>1?'<button class="lnk sbtodos" data-sbtodos="'+(todosRec?"abre":"fecha")+'" data-p="'+esc(p)+'">'+(todosRec?"Expandir todos":"Recolher todos")+'</button>':'')+'</div>'+
+    (L.length?'<div class="sbk">'+grupos.map(g=>{const xs=g.xs.slice().sort(ord);const a=xs.filter(([,c])=>c.estado!=="conc"),cc=xs.filter(([,c])=>c.estado==="conc");const k=ck(g.k);
+      const temSel=SEL&&xs.some(([id])=>id===SEL);const fech=(k in SBC.col?SBC.col[k]:!a.length)&&!temSel;const mais=SBC.mais[k]||temSel;const vconc=SBC.conc[k];const nf=faltaG(xs);
+      const vis=mais?a:a.slice(0,MAXA);
+      return '<div class="sbg'+(fech?' fech':'')+'"><button class="sbgh" data-sbtog="'+esc(k)+'" aria-expanded="'+(!fech)+'"><span class="sbseta" aria-hidden="true">'+(fech?"▸":"▾")+'</span><b>'+esc(nomeK(g.k))+'</b><span class="ct">'+a.length+' em aberto'+(nf?' · '+nf+' sem lugar':'')+(cc.length?' · '+cc.length+(cc.length>1?" concluídas":" concluída"):'')+'</span></button>'+
+        (fech?'':vis.map(linha).join("")+
+          (a.length>MAXA?'<button class="lnk sbmais" data-sbmais="'+esc(k)+'">'+(mais?"Mostrar menos":"Ver mais "+(a.length-MAXA)+" em aberto")+'</button>':'')+
+          (cc.length?'<button class="lnk sbmais" data-sbconc="'+esc(k)+'">'+(vconc?"Esconder as concluídas":"Mostrar "+cc.length+(cc.length>1?" concluídas":" concluída"))+'</button>'+(vconc?cc.map(linha).join(""):''):''))+'</div>'}).join("")+'</div>':'<p class="empty">Nenhuma ação nesta sprint ainda. Traga do backlog abaixo ou crie em "+ nova ação".</p>')}
+let SBC={col:{},mais:{},conc:{}};try{SBC={...SBC,...JSON.parse(localStorage.getItem("q2-sbc")||"{}")}}catch(e){}
+const salvaSBC=()=>{try{localStorage.setItem("q2-sbc",JSON.stringify(SBC))}catch(e){}};
 function drawMinhaSprint(p){const sp=sprint();const C=capS(p);const pode=podeRaia(p);
   let h='<div class="pbox"><h2>Minha sprint</h2><div class="nums"><div><b>'+C.total+'h</b><span>na sprint</span></div><div><b>'+fh(C.rit)+'h</b><span>ritos da equipe</span></div><div><b>'+C.comp+'h</b><span>compromissos fixos</span></div><div><b>'+fh(C.meta)+'h</b><span>pra ações</span></div>'+
     '<div class="'+(C.pl>C.meta?"no":"ok")+'"><b>'+(C.pl)+'h</b><span>planejadas</span></div><div><b>'+C.reserva+'h</b><span>reserva pra imprevistos</span></div><div class="'+(C.folga?"fg":"ok")+'"><b>'+C.folga+'h</b><span>'+(C.folga?"livres: registre como melhoria ou capacitação":"folga sem registro")+'</span></div></div>';
@@ -1409,7 +1425,7 @@ function drawProj(){const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ati
   if(!pjs.length)return h+pjInternoHtml(0)+'<div class="empty">Nenhum projeto cadastrado ainda.</div>';
   return h+pjBarra(pjs)+'<div id="pjRes">'+pjResultado()+'</div>'}
 /* busca e filtros da aba Projetos: palavra-chave, responsável, situação das ações e contratante (vários = "ou") */
-const PJF={q:"",dono:"",sit:"",cli:[]};
+const PJF={q:"",dono:"",pes:"",sit:"",cli:[]};
 const SITPJ=[["","Qualquer situação"],["and","Com ações em andamento"],["trav","Com ações travadas"],["venc","Com prazo vencido"],["sp","Com ações nesta sprint"],["semsp","Sem ações nesta sprint"],["back","Com ações no backlog"]];
 const nzb=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const pjAtivos=()=>Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false&&!x.apagado);
@@ -1417,6 +1433,7 @@ function pjBarra(pjs){const donos=[...new Set(pjs.map(([,P])=>P.dono).filter(Boo
   const clis=[...new Set(pjs.map(([,P])=>(P.cliente||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt"));
   return '<div class="pjfil" role="search"><input type="search" data-pjq value="'+esc(PJF.q)+'" placeholder="Buscar: projeto, atendido, contratante, pessoa ou ação" aria-label="Buscar nos projetos">'+
     '<select data-pjdono aria-label="Responsável pelo projeto"><option value="">Qualquer responsável</option>'+donos.map(d=>'<option value="'+esc(d)+'"'+(PJF.dono===d?" selected":"")+'>'+esc(nome(d))+'</option>').join("")+'</select>'+
+    '<select data-pjpes aria-label="Projetos em que a pessoa tem ações"><option value="">Ações de qualquer pessoa</option>'+todos().map(p=>'<option value="'+esc(p.id)+'"'+(PJF.pes===p.id?" selected":"")+'>Tem ações de '+esc(p.n)+(p.bol?" (bolsista)":"")+'</option>').join("")+'</select>'+
     '<select data-pjsit aria-label="Situação das ações">'+opts(SITPJ,PJF.sit)+'</select>'+
     (clis.length?'<div class="pjcli" role="group" aria-label="Contratante"><span class="ct">Contratante:</span>'+clis.map(c=>'<button type="button" class="chip'+(PJF.cli.includes(c)?" on":"")+'" data-pjcli="'+esc(c)+'" aria-pressed="'+(PJF.cli.includes(c))+'">'+esc(c)+'</button>').join("")+'</div>':'')+
     '</div>'}
@@ -1424,31 +1441,33 @@ function pjBarra(pjs){const donos=[...new Set(pjs.map(([,P])=>P.dono).filter(Boo
 function pjBate(id,P,cs){const q=nzb(PJF.q).trim();let nq=0;
   if(PJF.dono&&P.dono!==PJF.dono)return null;
   if(PJF.cli.length&&!PJF.cli.includes((P.cliente||"").trim()))return null;
+  let np=0,npa=0;if(PJF.pes){cs=cs.filter(c=>c.dono===PJF.pes||(c.com||[]).includes(PJF.pes));if(!cs.length)return null;np=cs.length;npa=cs.filter(c=>c.estado!=="conc").length}
   const sp=S.cfg.sprint;const ab=cs.filter(c=>c.estado!=="conc");
   const sit={and:()=>cs.some(c=>c.sprint===sp&&c.estado==="and"),trav:()=>cs.some(c=>c.sprint===sp&&c.estado==="trav"),venc:()=>ab.some(c=>c.fim&&c.fim<HOJE),sp:()=>cs.some(c=>c.sprint===sp),semsp:()=>!cs.some(c=>c.sprint===sp),back:()=>ab.some(c=>!c.sprint)}[PJF.sit];
   if(sit&&!sit())return null;
   if(q){const meta=[P.nome,P.sigla,P.cliente,nome(P.dono),...(P.atendidos||[]).map(a=>a.n),...bolsistas().filter(b=>b.pjs.includes(id)).map(b=>b.n)].map(nzb).join(" | ");
     nq=cs.filter(c=>nzb(c.t+" "+codTxt(c)+" "+nome(c.dono)+" "+(c.com||[]).map(nome).join(" ")+" "+((c.at&&atDe(P,c.at)||{}).n||"")).includes(q)).length;
     if(!meta.includes(q)&&!nq)return null}
-  return {nq}}
-const pjFiltroAtivo=()=>!!(PJF.q.trim()||PJF.dono||PJF.sit||PJF.cli.length);
+  return {nq,np,npa}}
+const pjFiltroAtivo=()=>!!(PJF.q.trim()||PJF.dono||PJF.pes||PJF.sit||PJF.cli.length);
 function pjResultado(){const todosPj=pjAtivos().sort((a,b)=>(a[1].dono===MEU?0:1)-(b[1].dono===MEU?0:1)||a[1].nome.localeCompare(b[1].nome,"pt"));
   const cardsDe=id=>Object.values(S.cards).filter(c=>c&&!c.apagado&&c.pj===id);const q=PJF.q.trim();
   const L=todosPj.map(([id,P])=>[id,P,pjBate(id,P,cardsDe(id))]).filter(x=>x[2]);
   /* Interno entra na busca por palavra e situação; responsável e contratante não se aplicam a ele */
   const ci=doPj(INT).map(([,c])=>c);const bi=PJF.dono||PJF.cli.length?null:pjBate(INT,{nome:"Interno"},ci);
   let h=pjFiltroAtivo()?'<p class="ct pjconta" aria-live="polite"><b>'+L.length+'</b> de '+todosPj.length+' projetos'+(bi&&q&&bi.nq?' · '+bi.nq+(bi.nq>1?" ações":" ação")+' do Interno':'')+' <button class="lnk" data-a="pjlimpa">Limpar filtros</button></p>':'';
-  if(bi&&(!pjFiltroAtivo()||!q||bi.nq))h+=pjInternoHtml(q&&bi.nq?bi.nq:0);
+  if(bi&&(!pjFiltroAtivo()||!q||bi.nq))h+=pjInternoHtml(q&&bi.nq?bi.nq:0,bi);
   if(!L.length)return h+'<div class="empty">Nenhum projeto com esses filtros.</div>';
-  return h+'<div class="gridpj">'+L.map(([id,P,m])=>pjCardHtml(id,P,q&&m.nq?m.nq:0)).join("")+'</div>'}
+  return h+'<div class="gridpj">'+L.map(([id,P,m])=>pjCardHtml(id,P,q&&m.nq?m.nq:0,m)).join("")+'</div>'}
+const daPessoa=m=>m&&PJF.pes&&m.np?'<div class="q pjach"><span><b>'+esc(nome(PJF.pes))+':</b> '+m.np+(m.np>1?" ações":" ação")+' · '+m.npa+' em aberto</span></div>':'';
 const achadas=(n,id)=>n?'<div class="q pjach"><b>'+n+(n>1?" ações":" ação")+'</b> com “'+esc(PJF.q.trim())+'” <button class="btn sm" data-a="pjbackq" data-id="'+id+'">Ver no backlog</button></div>':'';
-function pjInternoHtml(nq){const ci=doPj(INT);const ab=ci.filter(([,c])=>c.estado!=="conc").length;const nr=Object.values(S.rec).filter(r=>r&&!r.apagado&&!r.pj&&r.ativo!==false).length;
+function pjInternoHtml(nq,m){const ci=doPj(INT);const ab=ci.filter(([,c])=>c.estado!=="conc").length;const nr=Object.values(S.rec).filter(r=>r&&!r.apagado&&!r.pj&&r.ativo!==false).length;
   return '<div class="pjint"><div><h3>Interno <small>ações da equipe</small></h3><div class="q">'+Object.entries(CATS).map(([k,l])=>{const n=ci.filter(([,c])=>catDe(c)===k&&c.estado!=="conc").length;return '<span class="ichip'+(n?'':' vaz')+'">'+esc(l)+(n?' <b>'+n+'</b>':'')+'</span>'}).join("")+'</div>'+
-     '<div class="q">'+ab+' em aberto · '+nr+' recorrente(s) ativa(s)</div>'+achadas(nq,INT)+'</div><div class="dacts" style="margin:0"><button class="btn sm pri" data-a="intback">Abrir</button></div></div>'}
-function pjCardHtml(id,P,nq){{const back=Object.values(S.cards).filter(c=>c&&!c.apagado&&c.pj===id&&!c.sprint).length;const nasp=cardsSprint().filter(([,c])=>c.pj===id);const pm=proxMarco(P);
+     '<div class="q">'+ab+' em aberto · '+nr+' recorrente(s) ativa(s)</div>'+daPessoa(m)+achadas(nq,INT)+'</div><div class="dacts" style="margin:0"><button class="btn sm pri" data-a="intback">Abrir</button></div></div>'}
+function pjCardHtml(id,P,nq,m){{const back=Object.values(S.cards).filter(c=>c&&!c.apagado&&c.pj===id&&!c.sprint).length;const nasp=cardsSprint().filter(([,c])=>c.pj===id);const pm=proxMarco(P);
     const pode=ADMIN||P.dono===MEU;const nrec=Object.values(S.rec).filter(r=>r&&r.ativo!==false&&r.pj===id).length;const nbol=bolsistas().filter(b=>b.pjs.includes(id));
     return '<div class="pj"><h3><button class="lnk" data-a="fichapj" data-id="'+id+'" title="Ver a ficha do projeto">'+esc(P.nome)+'</button> <small>'+(P.tipo==="servico"?"serviço":"projeto")+'</small></h3><div class="q">Responsável: <b>'+esc(nome(P.dono)||"—")+'</b>'+(P.cliente?' · contratante: '+esc(P.cliente):'')+(nbol.length?' · bolsistas: '+esc(nbol.map(b=>b.n).join(", ")):'')+'</div>'+etapasHtml(P)+
-      '<div class="q">'+(pm?'Próximo marco do projeto: <b>'+esc(pm.t)+'</b> · '+fDia(pm.data):'Sem marco futuro do projeto')+'</div>'+atendidosHtml(id,P,pode)+'<div class="q">'+nasp.length+' ações nesta sprint · '+back+' no backlog · '+nrec+' recorrente(s)</div>'+achadas(nq,id)+
+      '<div class="q">'+(pm?'Próximo marco do projeto: <b>'+esc(pm.t)+'</b> · '+fDia(pm.data):'Sem marco futuro do projeto')+'</div>'+atendidosHtml(id,P,pode)+'<div class="q">'+nasp.length+' ações nesta sprint · '+back+' no backlog · '+nrec+' recorrente(s)</div>'+daPessoa(m)+achadas(nq,id)+
       '<div class="dacts" style="margin-top:.3em"><button class="btn sm pri" data-a="fichapj" data-id="'+id+'">Ficha</button><button class="btn sm" data-a="pjback" data-id="'+id+'">Backlog</button><button class="btn sm" data-a="reclist" data-id="'+id+'">Recorrentes</button>'+(pode?'<button class="btn sm" data-a="pjedit" data-id="'+id+'">Editar</button>':'')+'</div></div>'}}
 /* ficha do projeto: seções de largura total, cada lista com linhas (+ adicionar, subir, tirar) */
 const LST={
@@ -1894,6 +1913,11 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   const gv=e.target.closest("[data-g]");if(gv){const p=gv.dataset.gp;if(!podeRaia(p))return;if(!SEL){toast("Escolha primeiro uma ação no Sprint Backlog.");return}encaixa(SEL,gv.dataset.g);return}
   const gk=e.target.closest("[data-gid]");if(gk){TRECHO={id:gk.dataset.gid,k:gk.dataset.gk,n:+gk.dataset.n||1};gMenu(gk.dataset.gid);return}
   const gc=e.target.closest("[data-gc]");if(gc){gCompVer(gc.dataset.gc);return}
+  /* Sprint Backlog: recolher projeto, ver mais, mostrar concluídas, recolher ou expandir todos */
+  const sbt=e.target.closest("[data-sbtog],[data-sbmais],[data-sbconc],[data-sbtodos]");if(sbt){const d=sbt.dataset;
+    if(d.sbtog!=null)SBC.col[d.sbtog]=sbt.getAttribute("aria-expanded")==="true";else if(d.sbmais!=null)SBC.mais[d.sbmais]=!SBC.mais[d.sbmais];else if(d.sbconc!=null)SBC.conc[d.sbconc]=!SBC.conc[d.sbconc];
+    else{const fecha=d.sbtodos==="fecha";document.querySelectorAll("[data-sbtog]").forEach(x=>{if(x.dataset.sbtog.startsWith(d.p+"|"))SBC.col[x.dataset.sbtog]=fecha})}
+    ["mais","conc"].forEach(g=>Object.keys(SBC[g]).forEach(k=>{if(!SBC[g][k])delete SBC[g][k]}));salvaSBC();render();return}
   const ps=e.target.closest("[data-ps]");if(ps&&ADMIN){DB.set("sprints",S.cfg.sprint,{pstep:+ps.dataset.ps});return}
   const pl=e.target.closest("[data-pl]");if(pl){if(ADMIN)DB.set("sprints",S.cfg.sprint,{pleitor:pl.dataset.pl});return}
   if(e.target===$("veu")){fecharSuave();return}
@@ -1934,7 +1958,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     else{const ix=sib.findIndex(([x])=>x===b.dataset.alvo);const ante=pos==="antes"?sib[ix-1]:sib[ix],depo=pos==="antes"?sib[ix]:sib[ix+1];o=ante&&depo?(ordDe(ante[1])+ordDe(depo[1]))/2:ante?ordDe(ante[1])+1:depo?ordDe(depo[1])-1:0}
     const mud={ord:o,pai:novoPai,atualizado:Date.now()};if(c.etp!==alvo.etp)mud.etp=alvo.etp||null;DB.set("cards",id,mud);toast(pos==="dentro"?"Agora é uma subação":"Ordem atualizada");gBacklog(pj);return}
   case "intback":gBacklog(INT);return;
-  case "pjlimpa":PJF.q="";PJF.dono="";PJF.sit="";PJF.cli=[];render();return;
+  case "pjlimpa":PJF.q="";PJF.dono="";PJF.pes="";PJF.sit="";PJF.cli=[];render();return;
   /* abre o backlog já filtrado pela palavra buscada */
   case "pjbackq":{gBacklog(id===INT?INT:id);const i=document.querySelector("#veu [data-bkbusca]");if(i){i.value=PJF.q.trim();i.dispatchEvent(new Event("input",{bubbles:true}))}return}
   case "bkvolta":if(b.dataset.bk)gBacklog(b.dataset.bk);else fechar();return;
@@ -2136,7 +2160,7 @@ document.addEventListener("keydown",e=>{const t=e.target;
 /* busca da aba Projetos: refaz só a lista (o campo continua com o foco) */
 const pjAtualiza=()=>{const r=$("pjRes");if(r)r.innerHTML=pjResultado()};
 document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("[data-pjq]")){PJF.q=t.value;pjAtualiza()}});
-document.addEventListener("change",e=>{const t=e.target;if(!t.matches)return;if(t.matches("[data-pjdono]")){PJF.dono=t.value;pjAtualiza()}else if(t.matches("[data-pjsit]")){PJF.sit=t.value;pjAtualiza()}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.matches)return;if(t.matches("[data-pjdono]")){PJF.dono=t.value;pjAtualiza()}else if(t.matches("[data-pjpes]")){PJF.pes=t.value;pjAtualiza()}else if(t.matches("[data-pjsit]")){PJF.sit=t.value;pjAtualiza()}});
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("[data-pjcli]");if(!c)return;const v=c.dataset.pjcli;PJF.cli=PJF.cli.includes(v)?PJF.cli.filter(x=>x!==v):[...PJF.cli,v];const on=PJF.cli.includes(v);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on);pjAtualiza()});
 /* busca no backlog: filtra as linhas na hora, abre as etapas com resultado e esconde as sem */
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("[data-bkbusca]"))return;const q=t.value.trim().normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();const v=$("veu");let n=0;

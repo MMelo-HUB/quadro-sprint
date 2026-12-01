@@ -980,7 +980,7 @@ const ehMel=c=>["mel","cap"].includes(catDe(c));
 const atDe=(P,aid)=>(P&&P.atendidos||[]).find(a=>a.id===aid);
 const projNome=c=>{const k=catDe(c);if(k)return "Interno · "+(CATS[k]||k);const P=c.pj&&S.projetos[c.pj];if(P){const a=c.at&&atDe(P,c.at);return P.nome+(a?" › "+a.n+(ehFunil(P)?" ("+(etapasAt(P,a)[a.etapa||0]||"")+")":""):"")}return c.proj||""};
 /* frente: projeto, projeto › atendido, ou interno + categoria */
-function frenteOpts(v){const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt"));
+function frenteOpts(v){const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false&&!x.apagado).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt"));
   const o=(val,l)=>'<option value="'+esc(val)+'"'+(v===val?" selected":"")+'>'+esc(l)+'</option>';
   return '<option value="">—</option><optgroup label="Projetos e serviços">'+pjs.map(([pid,P])=>o("p:"+pid,P.nome)+(P.atendidos||[]).map(a=>o("a:"+pid+":"+a.id,P.nome+" › "+a.n)).join("")).join("")+'</optgroup>'+
     '<optgroup label="Interno">'+Object.entries(CATS).map(([k,l])=>o("c:"+k,"Interno · "+l)).join("")+'</optgroup>'}
@@ -1248,11 +1248,11 @@ function drawPlan(){const sp=sprint();if(!sp)return '<div class="abre"><h1>Plann
 /* passo 1: (a) objetivo, (b) o que vence na sprint vira prioridade, (c) quem não estará disponível e quando */
 function priosDe(sp){if(Array.isArray(sp.prios))return sp.prios;return String(sp.prio||"").split("\n").map(x=>x.trim()).filter(Boolean).map(t=>({t}))}
 function venceNaSprint(sp){const L=[];const ate=addDias(sp.fim,7);
-  Object.entries(S.projetos).filter(([,P])=>P&&P.ativo!==false).forEach(([pid,P])=>{(P.marcos||[]).forEach((m,mi)=>{if(m.data>=sp.ini&&m.data<=ate)L.push({d:m.data,t:m.t,pj:pid,at:"",mi,onde:P.nome,orig:"Marco do projeto "+P.nome})});
+  Object.entries(S.projetos).filter(([,P])=>P&&P.ativo!==false&&!P.apagado).forEach(([pid,P])=>{(P.marcos||[]).forEach((m,mi)=>{if(m.data>=sp.ini&&m.data<=ate)L.push({d:m.data,t:m.t,pj:pid,at:"",mi,onde:P.nome,orig:"Marco do projeto "+P.nome})});
     (P.atendidos||[]).forEach(a=>{if(atConcluido(P,a))return;(a.marcos||[]).forEach((m,mi)=>{if(m.data>=sp.ini&&m.data<=ate)L.push({d:m.data,t:m.t,pj:pid,at:a.id,mi,onde:P.nome+" › "+a.n,orig:"Marco do atendimento "+a.n+" ("+P.nome+")"})})})});
   return L.sort((x,y)=>x.d.localeCompare(y.d))}
 function pObj(sp){const dias=diasSp();const pr=priosDe(sp);const vence=venceNaSprint(sp);const conf=sp.confComp||{};
-  const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt"));
+  const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false&&!x.apagado).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt"));
   const jaPrio=v=>pr.some(p=>p.t===v.t&&(p.pj||null)===(v.pj||null));
   // (a) objetivo
   let h='<div class="pbox objbox"><div class="kick2">Objetivo da sprint</div>'+(ADMIN?'<textarea class="objt" rows="2" data-spf="obj" placeholder="O que a equipe quer ter entregue no fim desta sprint?">'+esc(sp.obj||"")+'</textarea>':'<p class="objt">'+esc(sp.obj||"Ainda não definido")+'</p>')+'</div>';
@@ -1367,7 +1367,7 @@ function drawPainel(){const sp=sprint();if(!sp)return '<div class="empty">Cadast
   let h='<div class="ptop"><div><h1>Painel</h1><div class="sub">'+esc(sp.nome||"")+' · ao vivo</div></div></div>';
   h+='<div class="pbox"><h2>O tempo de cada um está indo pra onde?</h2>'+barrasUso("painel")+LEGUSO+'</div>';
   h+='<div class="pbox"><h2>Precisa de atenção ('+at.length+')</h2>'+(at.length?'<div class="lista">'+at.map(x=>x[1]).join("")+'</div>':'<div class="empty">Nada pendente.</div>')+'</div>';
-  const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false);
+  const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false&&!x.apagado);
   h+='<div class="pbox"><h2>Projetos e serviços</h2>'+(pjs.length?'<div class="gridpj">'+pjs.map(([id,P])=>{const cs=all.filter(([,c])=>c.pj===id);const st=statusProj(id);const pm=proxMarco(P);
     return '<div class="pj"><h3><button class="lnk" data-a="fichapj" data-id="'+id+'" title="Ver a ficha do projeto">'+esc(P.nome)+'</button> <span class="stt '+st[0]+'">'+st[1]+'</span></h3><div class="q">'+esc(nome(P.dono))+(P.cliente?' · '+esc(P.cliente):'')+'</div>'+etapasHtml(P)+
       '<div class="q">'+(pm?'Próximo marco: <b>'+esc(pm.t)+'</b> · '+fDia(pm.data):'Sem marco futuro cadastrado')+'</div>'+atendidosHtml(id,P,false)+'<div class="q">Nesta sprint: '+cs.filter(([,c])=>c.estado==="conc").length+' de '+cs.length+' ações concluídas'+(cs.some(([,c])=>c.estado==="trav")?' · '+cs.filter(([,c])=>c.estado==="trav").length+' travada(s)':'')+'</div></div>'}).join("")+'</div>':'<div class="empty">Nenhum projeto cadastrado. Cadastre na aba Projetos.</div>')+'</div>';
@@ -1509,7 +1509,7 @@ function gAt(pid,aid){const P=S.projetos[pid];const a=atDe(P,aid);const et=etapa
      '<div class="f" style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase">Cronograma das etapas</div><table class="capt">'+et.map((e,i)=>{const c=(a.cron||[])[i]||{};return '<tr><td>'+(i+1)+'. '+esc(e)+'</td><td><input type="date" data-cri="'+i+'" value="'+esc(c.ini||"")+'" style="width:auto"></td><td><input type="date" data-crf="'+i+'" value="'+esc(c.fim||"")+'" style="width:auto"></td></tr>'}).join("")+'</table>':'')+
    '<label class="f">Marcos e entregas<textarea id="atM" rows="3" placeholder="27/11 Modelagem PT 2 entregue">'+esc((a.marcos||[]).map(m=>dm(m.data)+" "+m.t).join("\n"))+'</textarea></label>'+
    '<div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="atok" data-id="'+pid+'" data-at="'+aid+'">Salvar</button></div>',"media")}
-function drawProj(){const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false).sort((a,b)=>(a[1].dono===MEU?0:1)-(b[1].dono===MEU?0:1)||a[1].nome.localeCompare(b[1].nome,"pt"));
+function drawProj(){const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false&&!x.apagado).sort((a,b)=>(a[1].dono===MEU?0:1)-(b[1].dono===MEU?0:1)||a[1].nome.localeCompare(b[1].nome,"pt"));
   const soltos=[...new Set(Object.values(S.cards).filter(c=>c&&!c.apagado&&c.proj&&!c.pj).map(c=>c.proj))];
   let h='<div class="ptop"><div><h1>Projetos e serviços</h1><div class="sub">Cada um tem as próprias etapas e marcos. O responsável mantém a etapa atual.</div></div><div class="dacts" style="margin:0">'+
     (ADMIN&&soltos.length?'<button class="btn" data-a="pjimport">Criar a partir dos '+soltos.length+' nomes usados nos cards</button>':'')+''+(ADMIN&&pjArq().length?'<button class="btn" data-a="pjarqlist">Arquivados ('+pjArq().length+')</button>':'')+'<button class="btn pri" data-a="pjnovo">+ projeto ou serviço</button></div></div>';
@@ -1833,7 +1833,7 @@ function gBol(id){const b=id?S.pessoasX[id]:{hsem:20};
    '<label class="f"><span>Nome<span class="req">*</span></span><input id="boN" value="'+esc(b.n||"")+'"></label>'+
    '<div class="row"><label class="f"><span>Membro responsável<span class="req">*</span></span><select id="boR"><option value="">—</option>'+membrosOpt(b.resp||"")+'</select></label><label class="f">Horas por semana<input id="boH" type="number" min="4" max="40" step="4" value="'+(b.hsem||20)+'"></label></div>'+
    '<div class="f" style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase">Projetos em que atua</div><div class="chk">'+
-   (Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false).map(([pid,x])=>'<label><input type="checkbox" data-bop value="'+pid+'"'+((b.pjs||(b.pj?[b.pj]:[])).includes(pid)?" checked":"")+'>'+esc(x.nome)+'</label>').join("")||'<span class="hint">Nenhum projeto cadastrado ainda.</span>')+'</div>'+
+   (Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false&&!x.apagado).map(([pid,x])=>'<label><input type="checkbox" data-bop value="'+pid+'"'+((b.pjs||(b.pj?[b.pj]:[])).includes(pid)?" checked":"")+'>'+esc(x.nome)+'</label>').join("")||'<span class="hint">Nenhum projeto cadastrado ainda.</span>')+'</div>'+
    '<p class="ct" id="boErr" style="color:var(--no)"></p><div class="bts">'+(id?'<button class="btn esq" data-a="bolfim" data-id="'+id+'">Desligar</button>':'')+'<button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="bolok" data-id="'+(id||"")+'">Salvar</button></div>')}
 
 /* ================= gavetas novas ================= */
@@ -1860,7 +1860,7 @@ function gradeTexto(c){const g={};const ini={};bl(c).forEach(b=>{const [d,pt]=pk
   return Object.entries(g).sort().map(([k,n])=>{const [d,t]=k.split("|");return SEM[dow(d)]+" "+dm(d)+" · "+t+" a partir de "+slotHora(ini[k])+" ("+hx(n)+")"}).join("; ")}
 /* marco de projeto ou de atendimento: criar, corrigir, apagar (usado na planning) */
 function gMarco(pj,at,i){const P=pj&&S.projetos[pj];const A=P&&at?(P.atendidos||[]).find(x=>x.id===at):null;const lst=A?(A.marcos||[]):P?(P.marcos||[]):[];const m=i!==""&&i!=null?lst[+i]:null;
-  const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt"));
+  const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false&&!x.apagado).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt"));
   const onde='<option value="">— escolha —</option>'+pjs.map(([id,x])=>'<option value="'+id+'|"'+(id===pj&&!at?" selected":"")+'>'+esc(x.nome)+' (marco do projeto)</option>'+(x.atendidos||[]).filter(a=>!atConcluido(x,a)).map(a=>'<option value="'+id+'|'+a.id+'"'+(id===pj&&a.id===at?" selected":"")+'>   '+esc(x.nome)+' › '+esc(a.n)+'</option>').join("")).join("");
   abrir('<h2>'+(m?"Corrigir marco":"Novo marco")+'</h2>'+
    '<label class="f"><span>De onde é<span class="req">*</span></span><select id="mcO"'+(m?' disabled':'')+'>'+onde+'</select></label>'+
@@ -2024,7 +2024,7 @@ function gPessoas(id){const c=S.cards[id];
   abrir('<h2>Pessoas</h2><p class="ct">'+esc(c.t)+'</p><label class="f">Responsável<select id="psD">'+pessoasOpt(c.dono)+'</select></label>'+
    '<div class="f" style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase">Junto com</div>'+todosChk("data-com",c.com||[],null)+
    '<div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="pessoasok" data-id="'+id+'">Salvar</button></div>')}
-function gEditar(id){const c=S.cards[id];const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt"));
+function gEditar(id){const c=S.cards[id];const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false&&!x.apagado).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt"));
   abrir('<h2>Editar</h2><label class="f"><span>Ação<span class="req">*</span></span><textarea id="edT" rows="2">'+esc(c.t)+'</textarea><span class="avt" id="edTAv"></span></label>'+
    '<label class="f">Resultado esperado<input id="edR" value="'+esc(c.res||"")+'"></label>'+
    '<label class="f">Responsável<select id="edDo">'+pessoasOpt(c.dono)+'</select></label>'+

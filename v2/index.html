@@ -1387,7 +1387,7 @@ const etapasAt=(P,a)=>(a.etapas&&a.etapas.length?a.etapas:(P.modeloAt||[]));
 const atConcluido=(P,a)=>{const et=etapasAt(P,a);return et.length>0&&(a.etapa||0)>=et.length};
 function statusAt(pid,a){const cs=cardsSprint().filter(([,c])=>c.pj===pid&&c.at===a.id);if(a.desc)return ["vaz","descartado"];if(atConcluido(S.projetos[pid],a))return ["ok","concluído"];
   if(cs.some(([,c])=>c.estado==="trav"))return ["trav","travado"];const pm=proxMarco(a);
-  if(cs.some(([,c])=>c.estado==="prev"&&c.ini&&c.ini<HOJE)||(pm&&diasUteis(HOJE,pm.data).length<=3&&cs.some(([,c])=>c.estado!=="conc")))return ["risco","em risco"];return ["ok","no prazo"]}
+  if((prevAt(a)&&prevAt(a)<HOJE)||cs.some(([,c])=>c.estado==="prev"&&c.ini&&c.ini<HOJE)||(pm&&diasUteis(HOJE,pm.data).length<=3&&cs.some(([,c])=>c.estado!=="conc")))return ["risco","em risco"];return ["ok","no prazo"]}
 function atendidosHtml(pid,P,pode){const L=P.atendidos||[];if(!L.length)return '';
   return '<div class="ats">'+L.map(a=>{const et=etapasAt(P,a);const st=statusAt(pid,a);const pm=proxMarco(a);
     return '<div class="at"><button data-a="ficha" data-id="'+pid+'" data-at="'+a.id+'" title="Ver a ficha do atendimento">'+esc(a.n)+'</button>'+

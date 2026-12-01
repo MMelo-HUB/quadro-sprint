@@ -193,9 +193,28 @@ h1,h2,h3{margin:0}
 .trava ul{margin:.2em 0 0;padding-left:1.1em}
 .trava li.ok{color:var(--ok);text-decoration:line-through}
 .ca{display:flex;gap:.35em;align-items:center}
-.ca .go{flex:1;border:0;border-radius:8px;padding:.35em .6em;font-weight:700;font-size:.85em;background:var(--blue);color:#fff}
-.card[data-c=and] .ca .go{background:var(--ok)}
-.card[data-c=trav] .ca .go{background:var(--no)}
+.ca button{border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:.15em .45em;font-size:.85em;line-height:1.4;cursor:pointer}.ca button.on{background:var(--blueL);border-color:var(--blue)}.ca button[data-a=prio].on{color:#b8860b;background:#fff6d6;border-color:#e0c060}
+.ca button.ico{display:inline-flex;align-items:center;justify-content:center;padding:.25em .4em;color:var(--muted)}.ca button.ico:hover{color:var(--blue2);border-color:var(--blue)}.ca button.ico.on{color:var(--blue2)}.ca button.ico.prio{color:#b8860b;background:#fff6d6;border-color:#e0c060}.ca button.ico.prio svg path{fill:#e8b923}
+.tvl{display:flex;align-items:center;gap:.3em;flex-wrap:wrap}.tvl svg{flex:none;color:var(--no)}
+.envs{display:flex;flex-wrap:wrap;gap:.25em}.env{font-size:.72em;font-weight:600;background:var(--bg);border-radius:99px;padding:.05em .55em;color:var(--ink)}.env.dono{background:var(--blueL);color:var(--blue2)}
+.card .m .hoje{color:var(--ok);font-weight:700}
+.hrs{display:flex;align-items:center;gap:.4em;font-size:.76em;flex-wrap:wrap}.hbar{flex:1 1 4em;min-width:3em;max-width:9em;height:7px;background:var(--bg);border-radius:99px;overflow:hidden}.hbar i{display:block;height:100%;background:var(--ok)}.hrs.acima .hbar i{background:var(--orange)}.hrs.acima b{color:var(--orange)}
+.hpm{border:1.5px solid var(--line);background:#fff;border-radius:6px;width:1.6em;height:1.6em;line-height:1;font-weight:800;font-size:1em;color:var(--blue2);cursor:pointer;padding:0;flex:none}.hpm:disabled{color:#c5cbd6;cursor:default}.hpm:not(:disabled):hover{border-color:var(--blue);background:var(--blueL)}
+.hnum{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0;border-bottom:1px dashed transparent}.hnum:hover{border-bottom-color:var(--muted)}
+.puxar.on{background:var(--blueL)}.puxl .ct{font-size:.75em;line-height:1.3}.puxl{display:flex;flex-direction:column;gap:.35em;max-height:22em;overflow:auto;padding:.2em 0}.puxd{position:sticky;top:0;z-index:1;background:var(--blueL);color:var(--blue2);font-size:.72em;font-weight:800;text-transform:uppercase;letter-spacing:.03em;padding:.3em .5em;border-radius:6px}.puxd small{font-weight:600;text-transform:none;letter-spacing:0;color:var(--muted)}
+.puxi{display:flex;align-items:center;gap:.5em;background:var(--paper);border:1.5px dashed var(--line);border-radius:8px;padding:.35em .5em}.puxi span{flex:1;min-width:0;font-size:.85em;line-height:1.25}.puxi small{display:block;color:var(--muted);font-size:.85em}
+.prsel{border-top:1.5px dashed var(--line);padding-top:.4em;display:flex;flex-direction:column;gap:.35em}.prsel div{display:flex;flex-wrap:wrap;gap:.3em}.prsel button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:.15em .7em;font:inherit;font-size:.8em;font-weight:700;cursor:pointer}
+.prsel button.p1{color:#b42318}.prsel button.p2{color:#b54708}.prsel button.p3{color:#175cd3}.prsel button.p4{color:var(--muted)}.prsel button.on{background:var(--blueL);border-color:var(--blue)}
+.tag.pri.p1{background:#fee4e2;color:#b42318}.tag.pri.p2{background:#fef0c7;color:#b54708}.tag.pri.p3{background:#d1e9ff;color:#175cd3}
+.ca button.ico.prio.p1{color:#b42318;background:#fee4e2;border-color:#f5b5ae}.ca button.ico.prio.p1 svg path{fill:#d92d20}.ca button.ico.prio.p2{color:#b54708;background:#fef0c7;border-color:#f3cf7a}.ca button.ico.prio.p2 svg path{fill:#f79009}.ca button.ico.prio.p3{color:#175cd3;background:#d1e9ff;border-color:#9cc8f5}.ca button.ico.prio.p3 svg path{fill:#2e90fa}
+.cal{border-top:1.5px dashed var(--line);padding:.45em 0 .1em;display:flex;flex-direction:column;gap:.4em}.calt{font-size:.72em;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--blue2)}
+.cal .dias{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.9em,1fr));gap:.3em}.cal .dias button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:.2em 0;font-weight:800;font-size:.95em;line-height:1.05;cursor:pointer;text-align:center;color:var(--ink)}
+.cal .dias button small{display:block;font-weight:600;font-size:.62em;text-transform:uppercase;color:var(--muted)}.cal .dias button:disabled{background:var(--bg);color:#b8bfcc;border-color:transparent;cursor:default}.cal .dias button:disabled small{color:#c5cbd6}
+.cal .dias button:not(:disabled):hover{border-color:var(--blue);background:var(--blueL)}.cal .dias button.dfim:not(:disabled){border-color:var(--no)}.cal .dias button.datual{box-shadow:inset 0 -3px 0 var(--blue)}
+.cal .ct{font-size:.72em;line-height:1.3}
+.cal .semdata{border:1.5px dashed #c9cfe0;background:#fff;border-radius:8px;padding:.4em;font:inherit;font-size:.85em;font-weight:600;color:var(--muted);cursor:pointer}.cal .semdata:hover{border-color:var(--blue);color:var(--blue2)}
+.trava .semplano{color:var(--no);font-weight:700}.trava div{margin:.1em 0}
+.card{cursor:default}.card[draggable=true]{cursor:grab}
 .ca .mais{border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:.25em .6em;font-weight:800;color:var(--muted)}
 .card.flash{animation:flash 2s ease}
 @keyframes flash{0%,40%{box-shadow:0 0 0 5px var(--orange)}100%{box-shadow:0 0 0 0 transparent}}
@@ -323,6 +342,7 @@ td.grito{background:#dfe3ee!important;color:#3b4766;border-left:4px solid #7d8aa
 .mut{color:var(--muted);font-weight:500}
 .req{color:var(--no);margin-left:.15em}
 .sheet.larga{width:min(1050px,100%)}
+.stt.vaz{background:var(--bg);color:var(--muted)}
 .cron{display:flex;flex-direction:column;gap:.35em;margin:.2em 0 .4em}
 .cr{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 8em;gap:.7em;align-items:center}
 .cr .en{font-weight:600;font-size:.88em;line-height:1.2}
@@ -396,7 +416,21 @@ table.disp tr.ok td:first-child b::after{content:" ✓";color:#1e7a45}table.disp
 .pjfil{display:flex;flex-wrap:wrap;gap:.6em;align-items:center;margin:0 0 .9em}.pjfil input[type=search]{flex:1 1 22em;padding:.6em .9em;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
 .pjfil select{padding:.55em .7em;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;max-width:16em}
 .pjcli{display:flex;flex-wrap:wrap;gap:.4em;align-items:center;flex-basis:100%}.pjcli .chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:.3em .8em;font:inherit;font-size:.88em;cursor:pointer}.pjcli .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.pjconta{margin:-.3em 0 .8em}.pjach{background:var(--bg);border-radius:8px;padding:.35em .6em;display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+.pjconta{margin:-.3em 0 .8em}
+.pjgr{margin:0 0 1.2em}.pjgrt{font-size:1.15em;margin:.2em 0 .6em;display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap}.pjgrt small{font-family:inherit;text-transform:none;font-weight:500}
+.pjport{color:var(--blue2);font-weight:600}
+.pjmais{border:1px solid var(--line);border-radius:10px;padding:.5em .8em;margin:.6em 0}.pjmais>summary{cursor:pointer;font-weight:700}.pjmais[open]>summary{margin-bottom:.4em}
+.atsv .lh-ats,.atsv .ll-ats .lr{grid-template-columns:22px minmax(0,1fr) minmax(10em,16em) 32px 32px}.lr .lsv{width:100%;min-width:0;padding:.35em;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.88em}
+.lh-svet,.ll-svet .lr{grid-template-columns:22px minmax(0,1fr) 9em 32px 32px}
+.lh-svat,.ll-svat .lr{grid-template-columns:22px 12em minmax(0,1fr) 12em 5em 5em 32px 32px}.ll-svat .l5{font-size:.85em;display:flex;align-items:center;gap:.3em}
+.portl{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:.8em}.portl textarea{width:100%;font:inherit;font-size:.9em}
+.hap{color:var(--ok)}.trilha .nm2 small.hpas{text-transform:none;display:block;font-size:.85em;letter-spacing:0}
+.hpas{color:var(--muted);font-weight:600;margin-left:.2em;text-transform:none}.athoras{display:flex;align-items:center;justify-content:space-between;gap:.8em;flex-wrap:wrap;background:var(--bg);border-radius:10px;padding:.5em .8em;margin:.6em 0 .2em}
+.pjport.fgrid{margin-top:.6em}
+.funil{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.35em;margin:.3em 0}.fcol{background:var(--bg);border-radius:8px;padding:.35em;display:flex;flex-direction:column;gap:.3em;min-width:0}.fcol.fcfim{opacity:.85}.fcolh{font-size:.72em;font-weight:700;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;gap:.3em}
+.fop{background:#fff;border:1px solid var(--line);border-radius:7px;padding:.3em .4em;font:inherit;font-size:.8em;text-align:left;cursor:pointer;overflow-wrap:anywhere}.fop small{display:block;color:var(--muted);font-size:.85em}
+.pjgr-funil .gridpj{columns:1}
+@media(max-width:700px){.funil{grid-template-columns:repeat(2,minmax(0,1fr))}}.pjach{background:var(--bg);border-radius:8px;padding:.35em .6em;display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
 @media(pointer:coarse){.pjcli .chip{min-height:40px}.pjfil select,.pjfil input[type=search]{min-height:44px}}.crtab td:first-child{width:60%}
 .gridpj .pj{padding:1.1em 1.2em;gap:.6em;break-inside:avoid;margin-bottom:1em}.gridpj .ats .at{font-size:.9em;padding:.35em 0}
 .sheet.media{width:min(920px,100%)}.sheet.media .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:0 1.4em}
@@ -488,7 +522,7 @@ table.det td:first-child{color:var(--muted);font-weight:600;white-space:nowrap;w
 }
 /* toque (celular, tablet): alvos de pelo menos 44px e etiquetas legíveis */
 @media(pointer:coarse){
-  .ca .go{min-height:44px;font-size:1em}.ca .mais{min-width:44px;min-height:44px;font-size:1.1em}
+  .ca button{min-width:40px;min-height:40px;font-size:1em}.hpm{width:34px;height:34px}.cal .dias button{min-width:40px;min-height:40px}
   .tab{min-height:40px;padding:.4em 1em}.seg button{min-height:40px}
   .tag{font-size:.78em}.card .m{font-size:.85em}
   .puxar,.novo button{min-height:44px}.novo button{min-width:44px}.novo input{min-height:44px}
@@ -609,7 +643,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;"
 /* segurança: o quadro só gera ids com letras, números e - _ . : @ #. Documento com id estranho é ignorado e
    campo de referência (dono, pj, datas, blocos...) com < > " ' ` vira vazio: assim nada injeta HTML na página */
 const ID_OK=/^[A-Za-z0-9_.:@#-]{1,120}$/,PERIGO=/[<>"'`]/;
-const REFK=new Set("dono com pj pai dep acomp rec pessoa resp part sprint at cat blocos ini fim estado fase data dia card de para prazo tipo papel pjs id destino k sigla cod freq dias ate ri origem raia conta ajuda proj".split(" "));
+const REFK=new Set("dono com pj pai dep acomp rec pessoa resp part sprint at cat blocos ini fim estado fase data dia card de para prazo tipo papel pjs id destino k sigla cod freq dias ate ri origem raia conta ajuda proj classe plano fonte vigIni vigFim planosAt".split(" "));
 function limpaV(v,ref){if(typeof v==="string")return ref&&PERIGO.test(v)?null:v;
   if(Array.isArray(v))return (ref?v.filter(x=>!(typeof x==="string"&&PERIGO.test(x))):v).map(x=>limpaV(x,false));
   if(v&&typeof v==="object"&&typeof v.toMillis!=="function"&&Object.getPrototypeOf(v)===Object.prototype){const o={};for(const k of Object.keys(v)){if(PERIGO.test(k))continue;o[k]=limpaV(v[k],REFK.has(k))}return o}
@@ -627,7 +661,8 @@ function refreshPessoas(){const M=Object.entries(S.pessoasX).filter(([,x])=>x&&x
   const cad=Object.values(S.pessoasX).some(x=>x&&x.tipo==="membro");S.pessoas=cad?M:(S.pessoasBase||[])}
 function todos(){const B=bolsistas();const L=[];S.pessoas.forEach(p=>{L.push(p);B.filter(b=>b.resp===p.id).forEach(b=>L.push(b))});B.filter(b=>!S.pessoas.find(p=>p.id===b.resp)).forEach(b=>L.push(b));return L}
 const pessoa=id=>todos().find(p=>p.id===id);
-const nome=id=>id==="fora"?"alguém de fora":((pessoa(id)||{}).n||id||"");
+/* quem não tem raia (coordenador, só leitura) também tem nome: cai no cadastro de pessoas */
+const nome=id=>id==="fora"?"alguém de fora":((pessoa(id)||(S.pessoasX&&S.pessoasX[id])||{}).n||id||"");
 const rotB=b=>'<span class="bn">↳ '+esc(b.n)+' <em>bolsista</em></span>';
 const rot=p=>p.bol?'<span style="font-weight:500;color:var(--muted)">↳ '+esc(p.n)+' <small>(bolsista)</small></span>':esc(p.n);
 const partesDia=p=>{const x=pessoa(p);return x&&x.bol?Math.max(1,Math.min(8,Math.round(x.hsem/5))):(x&&x.hdia?Math.max(1,Math.min(8,x.hdia)):8)};
@@ -709,7 +744,9 @@ function mover(id,para,extra,motivo){const c=S.cards[id];if(!c)return;if(!podeMe
   if(para==="prev"&&(!c.ini||c.ini>HOJE)&&!(extra&&"ini" in extra))p.ini=HOJE;
   /* devolve como era antes (pro "Desfazer") */
   const ant={};Object.keys(p).forEach(k=>{ant[k]=c[k]===undefined?null:c[k]});
-  DB.set("cards",id,p);if(de!==para)logMov(id,c,de,para,motivo);return ant}
+  DB.set("cards",id,p);if(de!==para)logMov(id,c,de,para,motivo);
+  if(para==="conc"&&c.pai){const pai=S.cards[c.pai];if(pai&&!pai.apagado&&pai.estado==="trav"&&(c.destrava||c.plan===false)&&destravesDe(c.pai).every(([kid,k])=>kid===id||k.estado==="conc")){DB.set("cards",c.pai,{estado:"and",trava:null,atualizado:now});logMov(c.pai,pai,"trav","and","destravada automaticamente: plano concluído");setTimeout(()=>toast("Plano concluído: “"+pai.t.slice(0,50)+"” voltou para Em andamento.",5000),2700)}}
+  return ant}
 function desfazer(id,ant){const c=S.cards[id];if(!c)return;const de=c.estado;DB.set("cards",id,{...ant,atualizado:Date.now()});if(ant.estado&&ant.estado!==de)logMov(id,c,de,ant.estado,"desfeito");toast("Desfeito.")}
 function novoCard(p,t,extra){const sp=S.cfg.sprint;if(!sp){toast("Cadastre a sprint primeiro.");return}const id=p+"-"+nid();const now=Date.now();
   const c={t,dono:p,estado:"prev",ini:HOJE,sprint:sp,plan:false,pri:4,pv:2,criado:now,criadoPor:QUEM,atualizado:now,...(extra||{})};
@@ -735,24 +772,50 @@ function cardHtml(id,c,col,lane,mud){
   if(c.dep&&S.cards[c.dep]){const o=S.cards[c.dep];tg.push(o.estado==="conc"?'<span class="tag" style="background:var(--okL);color:var(--ok)">liberada: '+esc(o.t.slice(0,40))+' concluída</span>':'<span class="tag '+(o.estado==="trav"?"late":"due")+'">aguardando: '+esc(o.t.slice(0,40))+' ('+esc(nome(o.dono))+')</span>')}
   if(c.acomp&&S.cards[c.acomp]){const o=S.cards[c.acomp];tg.push('<span class="tag">acompanha: '+esc(o.t.slice(0,40))+' ('+esc(nome(o.dono))+' · '+EST[o.estado]+')</span>')}
   Object.entries(S.cards).forEach(([xid,x])=>{if(!x||x.apagado||x.sprint!==c.sprint)return;if(x.dep===id)tg.push('<span class="tag">libera: '+esc(x.t.slice(0,35))+' ('+esc(nome(x.dono))+')</span>');if(x.acomp===id)tg.push('<span class="tag">acompanhada por '+esc(nome(x.dono))+'</span>')});
-  if(+c.pri===1&&col!=="conc")tg.push('<span class="tag pri">prioridade</span>');
+  {const pr=priDe(c);if(pr<4&&col!=="conc")tg.push('<span class="tag pri p'+pr+'">'+PRIS[pr-1][1]+'</span>')}
   if(col!=="conc"&&c.fim){if(c.fim===HOJE)tg.push('<span class="tag due">prazo hoje</span>');else if(c.fim<HOJE)tg.push('<span class="tag late">prazo vencido</span>')}
   if(col==="prev"&&c.ini&&c.ini<HOJE)tg.push('<span class="tag late">era pra '+fDia(c.ini)+'</span>');
   if(c.remarc)tg.push('<span class="tag due">remarcada'+(c.remarc>1?" "+c.remarc+"x":"")+'</span>');
   if(c.plan===false)tg.push('<span class="tag np">'+(c.pai?"pra destravar":"fora da planning")+'</span>');
-  const outros=[c.dono,...(c.com||[])].filter(x=>x&&x!==lane);if(outros.length)tg.push('<span class="tag">'+(lane===c.dono?"com ":"de ")+esc(outros.map(nome).join(", "))+'</span>');
+  /* envolvidos: todos participam da mesma ação (reunião, evento, alinhamento); as horas valem igual para cada um */
+  const env=[c.dono,...(c.com||[])].filter(Boolean);const pplH=env.length>1?'<div class="envs" title="Quem participa">'+env.map(p=>'<span class="env'+(p===c.dono?' dono':'')+'">'+esc(nomeCurto(p))+'</span>').join("")+'</div>':'';
   if(mud&&mud.has(id))tg.push('<span class="tag mud">mudou desde ontem</span>');
   let trava="";
-  if(col==="trav"){const ks=filhos(id);trava='<div class="trava"><b>Trava:</b> '+esc((c.trava&&c.trava.txt)||"sem descrição")+(c.trava&&c.trava.ajuda?'<br><b>Quem ajuda:</b> '+esc(nome(c.trava.ajuda)):'')+
-    (ks.length?'<ul>'+ks.map(([,k])=>'<li class="'+(k.estado==="conc"?"ok":"")+'">'+esc(k.t)+' · '+esc(nome(k.dono))+'</li>').join("")+'</ul>'+(ks.every(([,k])=>k.estado==="conc")?'<b style="color:var(--ok)">Plano concluído: dá pra destravar</b>':''):'')+'</div>'}
+  if(col==="trav"){const ks=destravesDe(id);const fe=ks.filter(([,k])=>k.estado==="conc").length;trava='<div class="trava"><div class="tvl">'+ICO.trava+'<b>O que trava:</b> '+esc((c.trava&&c.trava.txt)||"não informado")+'</div>'+
+    '<div class="tvl">'+ICO.destrava+'<b>O que destrava:</b> '+(ks.length?fe+' de '+ks.length+(ks.length>1?' tarefas feitas':' tarefa feita'):(c.trava&&c.trava.ajuda?'ajuda de '+esc(nome(c.trava.ajuda)):'<span class="semplano">sem plano</span>'))+'</div>'+
+    (ks.length?'<ul>'+ks.map(([,k])=>'<li class="'+(k.estado==="conc"?"ok":"")+'">'+esc(k.t)+' · '+esc(nomeCurto(k.dono))+'</li>').join("")+'</ul>':'')+(c.trava&&c.trava.ajuda&&ks.length?'<div><small>Quem ajuda: '+esc(nome(c.trava.ajuda))+'</small></div>':'')+'</div>'}
   if(c.pai&&S.cards[c.pai])tg.push('<span class="tag">destrava: '+esc(S.cards[c.pai].t.slice(0,40))+'</span>');
   const pode=podeMexer(c);
-  const go={prev:["and","Iniciar"],and:["conc","Concluir"],trav:["dest","Destravar"]}[col];
-  const acts=pode?'<div class="ca">'+(go?'<button class="go" data-a="'+go[0]+'" data-id="'+id+'">'+go[1]+'</button>':'<span style="flex:1"></span>')+'<button class="mais" data-a="menu" data-id="'+id+'" aria-label="Mais opções">⋯</button></div>':"";
+  /* horário encaixado na grade hoje */
+  const hj=bl(c).map(pk).filter(([d])=>d===HOJE).map(([,x])=>x).sort((a,b)=>a-b);const gradeH=hj.length&&col!=="conc"?'<span class="hoje">hoje '+slotHora(hj[0])+' · '+hx(hj.length)+'</span>':'';
+  /* horas: usadas (andamento) e reais (concluída), sobre o esforço planejado */
+  const hr=+c.hreal||0,es=+c.esf||0;let horas="";
+  if(col==="conc")horas=hr?'<div class="hrs"><span>levou <b>'+fhr(hr)+'</b>'+(es?' de '+fhr(es)+' planejadas':'')+'</span>'+(c.concEm?'<span class="ct"> · concluída '+dm(isoDia(new Date(c.concEm)))+'</span>':'')+'</div>':(c.concEm?'<div class="hrs"><span class="ct">concluída '+dm(isoDia(new Date(c.concEm)))+(es?' · '+fhr(es)+' planejadas':'')+'</span></div>':'');
+  else if(col!=="prev"||hr){const pc=es?Math.round(100*hr/es):0;horas='<div class="hrs'+(es&&hr>es?' acima':'')+'">'+(pode?'<button class="hpm" data-a="hmais" data-id="'+id+'" data-h="-0.5" title="Tirar 30 min"'+(hr>0?'':' disabled')+' aria-label="Tirar 30 minutos">−</button>':'')+(es?'<span class="hbar" title="'+pc+'% das horas planejadas"><i style="width:'+Math.min(100,pc)+'%"></i></span>':'')+(pode?'<button class="hpm" data-a="hmais" data-id="'+id+'" data-h="0.5" title="Somar 30 min" aria-label="Somar 30 minutos">+</button>':'')+
+    '<'+(pode?'button class="hnum" data-a="hedit" data-id="'+id+'" title="Digitar as horas"':'span')+'><b>'+fhr(hr)+'</b>'+(es?' de '+fhr(es):' usadas')+(es&&hr>es?' · +'+fhr(hr-es)+' acima':'')+'</'+(pode?'button':'span')+'></div>'}
+  /* remarcar em 1 toque: dias da sprint a partir de amanhã, ou sem data */
+  let cal="";if(RESCH===id&&pode&&col!=="conc"){const sp=sprint();const dias=sp?diasUteis(sp.ini,sp.fim):[];
+    cal='<div class="cal"><div class="calt">Quando vai ser feita?</div><div class="dias">'+dias.map(d=>{const ok=d>HOJE;return '<button data-a="remd" data-id="'+id+'" data-dia="'+d+'"'+(ok?'':' disabled')+' class="'+(d===c.fim?'dfim ':'')+(d===c.ini?'datual':'')+'" title="'+(ok?"Remarcar pra "+fDia(d)+(d===c.fim?" (dia do prazo)":""):"Dia já passou")+'"><small>'+SEM[dow(d)]+'</small>'+d.slice(8,10)+'</button>'}).join("")+'</div>'+
+      (dias.some(d=>d>HOJE)?'':'<span class="ct">A sprint acaba hoje.</span>')+(c.fim?'<span class="ct">Prazo: '+fDia(c.fim)+'. Se o novo dia passar do prazo, o prazo acompanha.</span>':'')+'<button class="semdata" data-a="remd" data-id="'+id+'" data-dia="">Sem data: volta para a planning</button></div>'}
+  const acts=pode?'<div class="ca">'+(col!=="conc"?'<button class="ico'+(RESCH===id?' on':'')+'" data-a="remq" data-id="'+id+'" title="Remarcar pra outro dia" aria-label="Remarcar">'+ICO.cal+'</button><button class="ico'+(priDe(c)<4?' prio p'+priDe(c):'')+(PRSEL===id?' on':'')+'" data-a="prio" data-id="'+id+'" title="Prioridade: '+PRIS[priDe(c)-1][1]+'" aria-label="Prioridade">'+ICO.estrela+'</button>':'')+'<span style="flex:1"></span><button class="ico" data-a="menu" data-id="'+id+'" title="Editar e mais opções" aria-label="Editar e mais opções">'+ICO.lapis+'</button></div>':"";
   return '<div class="card'+(FLASH.has(id)?" flash":"")+'" data-c="'+col+'" data-id="'+id+'"'+(pode?' draggable="true"':'')+'><div class="t">'+esc(c.t)+'</div>'+
     (c.res?'<div class="res">→ '+esc(c.res)+'</div>':'')+
-    (meta.length?'<div class="m">'+meta.join(" · ")+'</div>':'')+(c.sit&&col!=="conc"?'<div class="sit"><b>Situação:</b> '+esc(c.sit)+'</div>':'')+(tg.length?'<div class="tags">'+tg.join("")+'</div>':'')+trava+acts+'</div>'}
+    (meta.length||gradeH?'<div class="m">'+meta.join(" · ")+(gradeH?(meta.length?' · ':'')+gradeH:'')+'</div>':'')+pplH+(c.sit&&col!=="conc"?'<div class="sit"><b>Situação:</b> '+esc(c.sit)+'</div>':'')+horas+(tg.length?'<div class="tags">'+tg.join("")+'</div>':'')+trava+cal+(PRSEL===id&&pode&&col!=="conc"?'<div class="prsel"><span class="calt">Prioridade</span><div>'+PRIS.map(([v,l])=>'<button data-a="prioset" data-id="'+id+'" data-v="'+v+'" class="p'+v+(priDe(c)===v?' on':'')+'">'+l+'</button>').join("")+'</div></div>':'')+acts+'</div>'}
+/* tarefas de destrave (criadas no Travar); as subações do backlog também usam "pai", mas não contam */
+const destravesDe=id=>filhos(id).filter(([,k])=>k.destrava||k.plan===false);
+const ICO=(()=>{const sv=(d,w)=>'<svg viewBox="0 0 24 24" width="'+(w||16)+'" height="'+(w||16)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+  return {cal:sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M9 15l2 2 4-4"/>'),
+    estrela:sv('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'),
+    lapis:sv('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+    trava:sv('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',14),
+    destrava:sv('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',14)}})();
+const nomeCurto=p=>{const n=nome(p)||"";const pr=n.split(" ")[0];return pr||n};
+let RESCH=null,PRSEL=null,PUXA=null;
 /* várias pessoas numa raia só (bolsistas do mesmo responsável): junta as raias de cada um */
+function puxGrupos(L){const g=new Map();L.forEach(e=>{const d=e[1].ini||"";if(!g.has(d))g.set(d,[]);g.get(d).push(e)});
+  return [...g].map(([d,it])=>{const h=it.reduce((t,e)=>t+(+e[1].esf||0),0);
+    return '<div class="puxd">'+(d?fDia(d):'Sem data')+' <small>· '+it.length+(it.length>1?' ações':' ação')+(h?' · '+fhr(h):'')+'</small></div>'+
+      it.map(([rid,rc])=>'<div class="puxi"><span><b>'+esc(rc.t)+'</b><small>'+[projNome(rc),rc.esf?rc.esf+"h":"",rc.fim?"prazo "+fDia(rc.fim):""].filter(Boolean).map(esc).join(" · ")+'</small></span><button class="btn sm pri" data-a="puxarok" data-id="'+rid+'">Puxar</button></div>').join("")}).join("")}
 function raiaN(ids){const R={k:{prev:[],and:[],trav:[],conc:[]},antes:0,resto:[],my:[]};const vistos=new Set();
   ids.forEach(p=>{const r=raia(p);R.antes+=r.antes;Object.keys(R.k).forEach(k=>r.k[k].forEach(e=>{if(!vistos.has(k+e[0])){vistos.add(k+e[0]);R.k[k].push(e)}}));
     r.resto.forEach(e=>{if(!vistos.has("r"+e[0])){vistos.add("r"+e[0]);R.resto.push(e)}})});Object.values(R.k).forEach(a=>a.sort(ordC));return R}
@@ -760,7 +823,8 @@ function kanban(p,acesas){const multi=Array.isArray(p);const R=multi?raiaN(p):ra
   const quem=multi?'<select data-quem aria-label="Para qual bolsista">'+p.map(x=>'<option value="'+esc(x)+'">'+esc(nome(x))+'</option>').join("")+'</select>':"";const lane=multi?"__grupo":p;const pv=multi?"g:"+p.join(","):p;
   return '<div class="kb">'+COLS.map(([k,l])=>{const arr=R.k[k];const cls=acesas?(acesas.includes(k)?"on":"dim"):"";
     let foot="";
-    if(k==="prev"&&pode)foot='<div class="foot">'+(R.resto.length?'<button class="puxar" data-a="puxar" data-p="'+esc(pv)+'">+ puxar da sprint ('+R.resto.length+')</button>':'')+quem+
+    if(k==="prev"&&pode)foot='<div class="foot">'+(R.resto.length?'<button class="puxar'+(PUXA===pv?' on':'')+'" data-a="puxar" data-p="'+esc(pv)+'" aria-expanded="'+(PUXA===pv)+'">'+(PUXA===pv?'− fechar a lista':'+ puxar da sprint ('+R.resto.length+')')+'</button>'+
+    (PUXA===pv?'<div class="puxl"><span class="ct">Planejado pra outros dias ou sem data. "Puxar" traz pro Previsto de hoje.</span>'+puxGrupos(R.resto)+'</div>':''):'')+quem+
       '<div class="novo"><input data-novo="'+esc(pv)+'" placeholder="Nova ação fora da planning" aria-label="Nova ação fora da planning"><button data-a="novo" data-p="'+esc(pv)+'" aria-label="Adicionar">+</button></div></div>';
     if(k==="conc")foot='<div class="foot">'+(R.antes?'<div class="more">+ '+R.antes+' concluída'+(R.antes>1?"s":"")+' antes, nesta sprint</div>':'')+
       (pode?quem+'<div class="novo"><input data-feito="'+esc(pv)+'" placeholder="Fiz algo que não estava no quadro" aria-label="Registrar algo feito fora do quadro"><button data-a="feito" data-p="'+esc(pv)+'" aria-label="Registrar">+</button></div>':'')+'</div>';
@@ -861,8 +925,31 @@ let EUMODO="hoje";try{EUMODO=localStorage.getItem("q2-eumodo")||"hoje"}catch(e){
 
 /* ================= base: projetos, grade de turnos, capacidade ================= */
 const FASES={plan:"Planejamento",exec:"Execução",pos:"Pós-execução"};
-const CATS={gestao:"Gestão da equipe",adm:"Administrativo",inst:"Institucional",mel:"Melhoria contínua",cap:"Capacitação"};
-const TIPOS=CATS;
+/* Interno = rotinas sem fim (Cadeia de Valor do Wiki): "adm" agora se chama Apoio à gestão; "lab" é a operação do laboratório */
+/* categorias do Interno: vêm da configuração (aba Sprint › Portfólio e serviços). A lista abaixo só vale enquanto a configuração não tiver nenhuma */
+const CATS_PADRAO=[{k:"gestao",n:"Gestão da equipe"},{k:"adm",n:"Apoio à gestão"},{k:"lab",n:"Laboratório de prototipação"},{k:"inst",n:"Institucional"},{k:"mel",n:"Melhoria contínua"},{k:"cap",n:"Capacitação"}];
+let CATS=Object.fromEntries(CATS_PADRAO.map(x=>[x.k,x.n]));
+/* portfólio e modelos de serviço: NÃO ficam no código. Vêm da configuração (q2_config/geral), que o organizador edita na aba Sprint.
+   classes [{k,n}] · fontes [{k,n}] · funil [nomes] · papeis [{k,n}] · servicos [{k,classe,produto,nome,etapas:[{n,apropria}],obs,ativ:[{e,t,p,h,d}]}] */
+let CLASSES={},FONTES={},FUNIL=[],PAPEL={},PLANOS=[],PLANOH={};
+const FUNIL_PADRAO=["Identificado","Diagnóstico","Proposta","Negociação","Ganhou","Perdeu"];
+function portCfg(){const g=S.cfg||{};const ob=L=>Object.fromEntries((Array.isArray(L)?L:[]).filter(x=>x&&x.k).map(x=>[x.k,x.n||x.k]));
+  CATS=Array.isArray(g.cats)&&g.cats.length?ob(g.cats):Object.fromEntries(CATS_PADRAO.map(x=>[x.k,x.n]));
+  CLASSES=ob(g.classes);FONTES=ob(g.fontes);PAPEL=ob(g.papeis);FUNIL=Array.isArray(g.funil)&&g.funil.length?g.funil.slice():FUNIL_PADRAO.slice();
+  const sv=(Array.isArray(g.servicos)?g.servicos:[]).filter(x=>x&&x.k&&x.nome);
+  PLANOS=sv.map(x=>[x.k,x.classe||"",x.produto||"",x.nome,(x.etapas||[]).map(e=>e.n)]);
+  PLANOH={};sv.forEach(x=>{const ap=(x.etapas||[]).map(e=>+e.apropria||0);const at=(x.ativ||[]).filter(a=>a&&a.t);if(!at.length&&!ap.some(Boolean))return;
+    PLANOH[x.k]={apropria:ap,total:ap.reduce((a,b)=>a+b,0),obs:x.obs||"",ativ:at.map(a=>[+a.e||0,a.t,a.p||"",+a.h||0,a.d?1:0])}})}
+const ehFunil=P=>!!P&&P.tipo==="funil";
+const planoDe=k=>PLANOS.find(p=>p[0]===k);
+/* horas de trabalho previstas numa etapa (soma das ações padrão) */
+const horasEt=(PH,i)=>PH.ativ.filter(x=>x[0]===i).reduce((s,x)=>s+x[3]*(x[4]?2:1),0);
+
+/* planos que valem para os atendidos de um projeto: os escolhidos no projeto, ou o plano do próprio projeto, ou todos */
+const planosAtDe=P=>(P.planosAt&&P.planosAt.length?P.planosAt:(P.plano?[P.plano]:PLANOS.map(p=>p[0]))).map(planoDe).filter(Boolean);
+const fhr=n=>String(Math.round(n*100)/100).replace(".",",")+"h";
+const planosOpt=v=>'<option value="">—</option>'+Object.entries(CLASSES).map(([ck,cl])=>'<optgroup label="'+esc(cl)+'">'+PLANOS.filter(p=>p[1]===ck).map(p=>'<option value="'+p[0]+'"'+(v===p[0]?" selected":"")+'>'+esc(p[2]+" › "+p[3])+'</option>').join("")+'</optgroup>').join("");
+const mesAno=iso=>iso?["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][+iso.slice(5,7)-1]+"/"+iso.slice(2,4):"";
 /* esforço vazio: avisa no primeiro Salvar; no segundo, salva assim mesmo */
 function confEsf(sel,errEl){if(!sel||sel.value||sel.dataset.avisado==="1")return true;sel.dataset.avisado="1";sel.classList.add("alerta");sel.onchange=()=>sel.classList.remove("alerta");const t="O esforço não foi definido.";if(errEl)errEl.textContent=t;else toast(t,6000);sel.focus();return false}
 /* prioridade: 1 urgente, 2 importante, 3 média, 4 normal (pv:2). Ações antigas (sem pv): alta→importante, normal/baixa→normal */
@@ -891,7 +978,7 @@ const ESFS=[[1,"¼ turno · 1h"],[2,"½ turno · 2h"],[4,"1 turno · 4h"],[8,"2 
 const catDe=c=>c.cat||c.tipo||null;
 const ehMel=c=>["mel","cap"].includes(catDe(c));
 const atDe=(P,aid)=>(P&&P.atendidos||[]).find(a=>a.id===aid);
-const projNome=c=>{const k=catDe(c);if(k)return "Interno · "+(CATS[k]||k);const P=c.pj&&S.projetos[c.pj];if(P){const a=c.at&&atDe(P,c.at);return P.nome+(a?" › "+a.n:"")}return c.proj||""};
+const projNome=c=>{const k=catDe(c);if(k)return "Interno · "+(CATS[k]||k);const P=c.pj&&S.projetos[c.pj];if(P){const a=c.at&&atDe(P,c.at);return P.nome+(a?" › "+a.n+(ehFunil(P)?" ("+(etapasAt(P,a)[a.etapa||0]||"")+")":""):"")}return c.proj||""};
 /* frente: projeto, projeto › atendido, ou interno + categoria */
 function frenteOpts(v){const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt"));
   const o=(val,l)=>'<option value="'+esc(val)+'"'+(v===val?" selected":"")+'>'+esc(l)+'</option>';
@@ -1292,7 +1379,7 @@ function etapasHtml(P){const e=P.etapas||[];if(!e.length)return '';const a=P.eta
   '<div class="mnow">Etapa atual: <b>'+(a+1)+'. '+esc(e[a]||"")+'</b></div></div>'}
 const etapasAt=(P,a)=>(a.etapas&&a.etapas.length?a.etapas:(P.modeloAt||[]));
 const atConcluido=(P,a)=>{const et=etapasAt(P,a);return et.length>0&&(a.etapa||0)>=et.length};
-function statusAt(pid,a){const cs=cardsSprint().filter(([,c])=>c.pj===pid&&c.at===a.id);if(atConcluido(S.projetos[pid],a))return ["ok","concluído"];
+function statusAt(pid,a){const cs=cardsSprint().filter(([,c])=>c.pj===pid&&c.at===a.id);if(a.desc)return ["vaz","descartado"];if(atConcluido(S.projetos[pid],a))return ["ok","concluído"];
   if(cs.some(([,c])=>c.estado==="trav"))return ["trav","travado"];const pm=proxMarco(a);
   if(cs.some(([,c])=>c.estado==="prev"&&c.ini&&c.ini<HOJE)||(pm&&diasUteis(HOJE,pm.data).length<=3&&cs.some(([,c])=>c.estado!=="conc")))return ["risco","em risco"];return ["ok","no prazo"]}
 function atendidosHtml(pid,P,pode){const L=P.atendidos||[];if(!L.length)return '';
@@ -1337,7 +1424,8 @@ function gFicha(pid,aid){const P=S.projetos[pid];const a=atDe(P,aid);if(!a)retur
   const pm=proxMarco(a);const marcos=(a.marcos||[]).slice().sort((x,y)=>x.data.localeCompare(y.data));const ultimo=marcos[marcos.length-1];
   const prev=conc?(ultimo?"concluído "+fDia(ultimo.data):"concluído"):prevAt(a)?fDia(prevAt(a)):(pm?fDia(pm.data):(abertas.length?fDia(abertas.map(([,c])=>c.fim||primeiro(c)).filter(Boolean).sort().pop()||""):"—"));
   const resp=respAt(pid,a);const metas=(P.marcos||[]).slice().sort((x,y)=>x.data.localeCompare(y.data)).map(m=>esc(m.t)+": "+dm(m.data)).join(" · ");
-  const trilha=et.length?'<div class="trilha">'+et.map((e,i)=>{const k=conc||i<at?"ok":i===at?"agora":"";return '<div class="pas '+k+'"><span class="bol">'+(k==="ok"?"✓":i+1)+'</span><span class="nm2">'+esc(e)+'</span>'+(k==="agora"?'<small>estamos aqui</small>':k==="ok"?'<small>concluída</small>':'')+'</div>'}).join("")+'</div>':'<p class="ct">Sem etapas cadastradas.</p>';
+  const PH=a.plano&&PLANOH[a.plano];const pl=planoDe(a.plano);
+  const trilha=et.length?'<div class="trilha">'+et.map((e,i)=>{const k=conc||i<at?"ok":i===at?"agora":"";return '<div class="pas '+k+'"><span class="bol">'+(k==="ok"?"✓":i+1)+'</span><span class="nm2">'+esc(e)+(PH?(horasEt(PH,i)?' <small class="hpas">≈'+fhr(horasEt(PH,i))+' de trabalho</small>':'')+(PH.apropria[i]?' <small class="hpas hap">apropria '+fhr(PH.apropria[i])+'</small>':''):'')+'</span>'+(k==="agora"?'<small>estamos aqui</small>':k==="ok"?'<small>concluída</small>':'')+'</div>'}).join("")+'</div>':'<p class="ct">Sem etapas cadastradas.</p>';
   const atencao=[];cs.forEach(([id,c])=>{if(c.estado==="trav")atencao.push("Travada: "+c.t+" ("+nome(c.dono)+")"+(c.trava&&c.trava.txt?" · "+c.trava.txt:""));
     if(c.estado==="prev"&&c.ini&&c.ini<HOJE&&c.sprint)atencao.push("Era pra "+fDia(c.ini)+" e não começou: "+c.t);
     if(c.estado!=="conc"&&c.fim&&c.fim<HOJE)atencao.push("Prazo vencido em "+fDia(c.fim)+": "+c.t);
@@ -1351,7 +1439,9 @@ function gFicha(pid,aid){const P=S.projetos[pid];const a=atDe(P,aid);if(!a)retur
   abrir('<div class="ficha"><div class="fh2"><div><div class="kick2">'+esc(P.nome)+(P.cliente?' · '+esc(P.cliente):'')+'</div><h2 style="font-size:2em">'+esc(a.n)+'</h2>'+
      '<div class="ct">Ponto focal: <b>'+esc(nome(resp)||"—")+'</b>'+(metas?' · '+metas:'')+'</div></div>'+
      '<div class="prevbox"><span class="stt '+st[0]+'">'+st[1]+'</span><b>'+esc(prev)+'</b><small>'+(conc?"situação":"previsão")+'</small></div></div>'+
-   '<div class="sub2">Etapas</div>'+trilha+cronHtml(P,a)+
+   '<div class="sub2">Etapas'+(pl?' <small class="ct">· serviço: '+esc(pl[3])+'</small>':'')+'</div>'+trilha+cronHtml(P,a)+
+   (PH?(()=>{const hf=cs.filter(([,c])=>c.estado==="conc").reduce((s,[,c])=>s+(+c.esf||0),0);const hp=cs.reduce((s,[,c])=>s+(+c.esf||0),0);const ja=cs.map(([,c])=>nzb(c.t));const falt=PH.ativ.filter(x=>x[0]===at&&!ja.includes(nzb(x[1]))).length;
+     return '<div class="athoras"><span><b>'+fhr(hf)+'</b> feitas · '+fhr(hp)+' nas ações · <b>'+PH.total+'h</b> contratadas no serviço</span>'+(pode&&!conc&&falt?'<button class="btn sm" data-a="atpadrao" data-id="'+pid+'" data-at="'+aid+'">Criar as '+falt+' ações padrão da etapa '+(at+1)+'</button>':'')+'</div><p class="ct">'+esc(PH.obs)+' (Wiki do Hub)</p>'})():'')+
    '<div class="grid2" style="margin-top:.8em"><div><div class="sub2">Situação atual</div><p>'+(a.sit?esc(a.sit):'<span class="empty">Sem descrição. '+(pode?'Use "Editar" pra escrever em que ponto está.':'')+'</span>')+'</p>'+
      (atencao.length?'<div class="sub2" style="color:var(--no)">Pontos de atenção</div><ul class="ful">'+atencao.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul>':'')+'</div>'+
    '<div><div class="sub2">Próximos passos</div>'+(passos.length?'<ul class="ful">'+passos.map(([,c])=>'<li><b>'+esc(primeiro(c)?fDia(primeiro(c)):"sem data")+'</b> · '+esc(c.t)+' <small>('+esc(nome(c.dono))+' · '+EST[c.estado]+')</small></li>').join("")+'</ul>':'<p class="empty">Nenhuma ação em aberto.</p>')+'</div></div>'+
@@ -1413,6 +1503,7 @@ function gAt(pid,aid){const P=S.projetos[pid];const a=atDe(P,aid);const et=etapa
   abrir('<h2>'+esc(P.nome)+' › '+esc(a.n)+'</h2>'+
    '<div class="row"><label class="f">Ponto focal<select id="atR"><option value="">'+(respAt(pid,a)&&!a.resp?"automático ("+esc(nome(respAt(pid,a)))+")":"—")+'</option>'+membrosOpt(a.resp||"")+'</select></label></div>'+
    '<label class="f">Situação atual<input id="atS" value="'+esc(a.sit||"")+'" placeholder="Reunião de aprovação feita; cliente pediu ajustes da 1ª versão"></label>'+
+   '<label class="f">Serviço contratado<select id="atPl" onchange="var p=planoDe(this.value);if(p)document.getElementById(\'atE\').value=p[4].join(\'\\n\')"><option value="">Personalizado (etapas escritas abaixo)</option>'+planosAtDe(P).map(p=>'<option value="'+p[0]+'"'+(a.plano===p[0]?" selected":"")+'>'+esc(p[3])+(PLANOH[p[0]]?" · "+PLANOH[p[0]].total+"h":"")+'</option>').join("")+'</select></label>'+
    '<label class="f">Etapas deste atendido<textarea id="atE" rows="4" placeholder="'+esc((P.modeloAt||[]).join("\n"))+'">'+esc((a.etapas||[]).join("\n"))+'</textarea></label>'+
    (et.length?'<label class="f">Etapa atual<select id="atA">'+opts([...et.map((e,i)=>[i,e]),[et.length,"Concluído (todas as etapas)"]],a.etapa||0)+'</select></label>'+
      '<div class="f" style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase">Cronograma das etapas</div><table class="capt">'+et.map((e,i)=>{const c=(a.cron||[])[i]||{};return '<tr><td>'+(i+1)+'. '+esc(e)+'</td><td><input type="date" data-cri="'+i+'" value="'+esc(c.ini||"")+'" style="width:auto"></td><td><input type="date" data-crf="'+i+'" value="'+esc(c.fim||"")+'" style="width:auto"></td></tr>'}).join("")+'</table>':'')+
@@ -1425,7 +1516,7 @@ function drawProj(){const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ati
   if(!pjs.length)return h+pjInternoHtml(0)+'<div class="empty">Nenhum projeto cadastrado ainda.</div>';
   return h+pjBarra(pjs)+'<div id="pjRes">'+pjResultado()+'</div>'}
 /* busca e filtros da aba Projetos: palavra-chave, responsável, situação das ações e contratante (vários = "ou") */
-const PJF={q:"",dono:"",pes:"",sit:"",cli:[]};
+const PJF={q:"",dono:"",pes:"",sit:"",cli:[],cl:""};
 const SITPJ=[["","Qualquer situação"],["and","Com ações em andamento"],["trav","Com ações travadas"],["venc","Com prazo vencido"],["sp","Com ações nesta sprint"],["semsp","Sem ações nesta sprint"],["back","Com ações no backlog"]];
 const nzb=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const pjAtivos=()=>Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false&&!x.apagado);
@@ -1435,11 +1526,13 @@ function pjBarra(pjs){const donos=[...new Set(pjs.map(([,P])=>P.dono).filter(Boo
     '<select data-pjdono aria-label="Responsável pelo projeto"><option value="">Qualquer responsável</option>'+donos.map(d=>'<option value="'+esc(d)+'"'+(PJF.dono===d?" selected":"")+'>'+esc(nome(d))+'</option>').join("")+'</select>'+
     '<select data-pjpes aria-label="Projetos em que a pessoa tem ações"><option value="">Ações de qualquer pessoa</option>'+todos().map(p=>'<option value="'+esc(p.id)+'"'+(PJF.pes===p.id?" selected":"")+'>Tem ações de '+esc(p.n)+(p.bol?" (bolsista)":"")+'</option>').join("")+'</select>'+
     '<select data-pjsit aria-label="Situação das ações">'+opts(SITPJ,PJF.sit)+'</select>'+
+    '<select data-pjcl aria-label="Classe do portfólio"><option value="">Todas as classes</option>'+opts([...Object.entries(CLASSES),["funil","Comercial (funil)"],["sem","Sem classe (a confirmar)"]],PJF.cl)+'</select>'+
     (clis.length?'<div class="pjcli" role="group" aria-label="Contratante"><span class="ct">Contratante:</span>'+clis.map(c=>'<button type="button" class="chip'+(PJF.cli.includes(c)?" on":"")+'" data-pjcli="'+esc(c)+'" aria-pressed="'+(PJF.cli.includes(c))+'">'+esc(c)+'</button>').join("")+'</div>':'')+
     '</div>'}
 /* confere um projeto (ou o Interno) contra os filtros; devolve também quantas ações batem com a palavra-chave */
 function pjBate(id,P,cs){const q=nzb(PJF.q).trim();let nq=0;
   if(PJF.dono&&P.dono!==PJF.dono)return null;
+  if(PJF.cl&&id!==INT){const k=ehFunil(P)?"funil":(P.classe||"sem");if(k!==PJF.cl)return null}else if(PJF.cl&&id===INT)return null;
   if(PJF.cli.length&&!PJF.cli.includes((P.cliente||"").trim()))return null;
   let np=0,npa=0;if(PJF.pes){cs=cs.filter(c=>c.dono===PJF.pes||(c.com||[]).includes(PJF.pes));if(!cs.length)return null;np=cs.length;npa=cs.filter(c=>c.estado!=="conc").length}
   const sp=S.cfg.sprint;const ab=cs.filter(c=>c.estado!=="conc");
@@ -1449,7 +1542,7 @@ function pjBate(id,P,cs){const q=nzb(PJF.q).trim();let nq=0;
     nq=cs.filter(c=>nzb(c.t+" "+codTxt(c)+" "+nome(c.dono)+" "+(c.com||[]).map(nome).join(" ")+" "+((c.at&&atDe(P,c.at)||{}).n||"")).includes(q)).length;
     if(!meta.includes(q)&&!nq)return null}
   return {nq,np,npa}}
-const pjFiltroAtivo=()=>!!(PJF.q.trim()||PJF.dono||PJF.pes||PJF.sit||PJF.cli.length);
+const pjFiltroAtivo=()=>!!(PJF.q.trim()||PJF.dono||PJF.pes||PJF.sit||PJF.cli.length||PJF.cl);
 function pjResultado(){const todosPj=pjAtivos().sort((a,b)=>(a[1].dono===MEU?0:1)-(b[1].dono===MEU?0:1)||a[1].nome.localeCompare(b[1].nome,"pt"));
   const cardsDe=id=>Object.values(S.cards).filter(c=>c&&!c.apagado&&c.pj===id);const q=PJF.q.trim();
   const L=todosPj.map(([id,P])=>[id,P,pjBate(id,P,cardsDe(id))]).filter(x=>x[2]);
@@ -1458,7 +1551,15 @@ function pjResultado(){const todosPj=pjAtivos().sort((a,b)=>(a[1].dono===MEU?0:1
   let h=pjFiltroAtivo()?'<p class="ct pjconta" aria-live="polite"><b>'+L.length+'</b> de '+todosPj.length+' projetos'+(bi&&q&&bi.nq?' · '+bi.nq+(bi.nq>1?" ações":" ação")+' do Interno':'')+' <button class="lnk" data-a="pjlimpa">Limpar filtros</button></p>':'';
   if(bi&&(!pjFiltroAtivo()||!q||bi.nq))h+=pjInternoHtml(q&&bi.nq?bi.nq:0,bi);
   if(!L.length)return h+'<div class="empty">Nenhum projeto com esses filtros.</div>';
-  return h+'<div class="gridpj">'+L.map(([id,P,m])=>pjCardHtml(id,P,q&&m.nq?m.nq:0,m)).join("")+'</div>'}
+  const GR=[...Object.entries(CLASSES).map(([k,l])=>[k,l,""]),["sem","Sem classe","Ainda a confirmar em qual classe do portfólio entram."],["funil","Comercial","Oportunidades do funil de vendas, cada uma na sua etapa."]];
+  return h+GR.map(([k,l,d])=>{const G=L.filter(([,P])=>(ehFunil(P)?"funil":(P.classe||"sem"))===k);if(!G.length)return "";
+    return '<section class="pjgr pjgr-'+k+'"><h2 class="pjgrt">'+esc(l)+' <small class="ct">'+G.length+(G.length>1?" frentes":" frente")+(d?' · '+esc(d):'')+'</small></h2><div class="gridpj">'+G.map(([id,P,m])=>pjCardHtml(id,P,q&&m.nq?m.nq:0,m)).join("")+'</div></section>'}).join("")}
+/* linha do portfólio no cartão: plano, fonte de receita e vigência */
+function pjPortHtml(P){const pl=planoDe(P.plano);const x=[pl?pl[2]+" › "+pl[3]:"",FONTES[P.fonte]||"",P.vigIni||P.vigFim?"vigência "+(mesAno(P.vigIni)||"?")+" a "+(mesAno(P.vigFim)||"?"):""].filter(Boolean);
+  return x.length?'<div class="q pjport">'+x.map(esc).join(" · ")+'</div>':''}
+/* funil: uma coluna por etapa, com as oportunidades (clicar abre a ficha da oportunidade) */
+function funilHtml(id,P){const L=P.atendidos||[];if(!L.length)return '<p class="ct">Nenhuma oportunidade ainda. Cadastre em Editar › Atendidos.</p>';
+  return '<div class="funil">'+FUNIL.map((e,i)=>{const xs=L.filter(a=>(a.etapa||0)===i);return '<div class="fcol'+(i>=4?' fcfim':'')+'"><div class="fcolh">'+esc(e)+' <b>'+xs.length+'</b></div>'+xs.map(a=>'<button class="fop" data-a="ficha" data-id="'+id+'" data-at="'+a.id+'" title="'+esc(a.sit||"")+'">'+esc(a.n)+(a.resp?'<small>'+esc(nome(a.resp))+'</small>':'')+'</button>').join("")+'</div>'}).join("")+'</div>'}
 const daPessoa=m=>m&&PJF.pes&&m.np?'<div class="q pjach"><span><b>'+esc(nome(PJF.pes))+':</b> '+m.np+(m.np>1?" ações":" ação")+' · '+m.npa+' em aberto</span></div>':'';
 const achadas=(n,id)=>n?'<div class="q pjach"><b>'+n+(n>1?" ações":" ação")+'</b> com “'+esc(PJF.q.trim())+'” <button class="btn sm" data-a="pjbackq" data-id="'+id+'">Ver no backlog</button></div>':'';
 function pjInternoHtml(nq,m){const ci=doPj(INT);const ab=ci.filter(([,c])=>c.estado!=="conc").length;const nr=Object.values(S.rec).filter(r=>r&&!r.apagado&&!r.pj&&r.ativo!==false).length;
@@ -1466,24 +1567,89 @@ function pjInternoHtml(nq,m){const ci=doPj(INT);const ab=ci.filter(([,c])=>c.est
      '<div class="q">'+ab+' em aberto · '+nr+' recorrente(s) ativa(s)</div>'+daPessoa(m)+achadas(nq,INT)+'</div><div class="dacts" style="margin:0"><button class="btn sm pri" data-a="intback">Abrir</button></div></div>'}
 function pjCardHtml(id,P,nq,m){{const back=Object.values(S.cards).filter(c=>c&&!c.apagado&&c.pj===id&&!c.sprint).length;const nasp=cardsSprint().filter(([,c])=>c.pj===id);const pm=proxMarco(P);
     const pode=ADMIN||P.dono===MEU;const nrec=Object.values(S.rec).filter(r=>r&&r.ativo!==false&&r.pj===id).length;const nbol=bolsistas().filter(b=>b.pjs.includes(id));
-    return '<div class="pj"><h3><button class="lnk" data-a="fichapj" data-id="'+id+'" title="Ver a ficha do projeto">'+esc(P.nome)+'</button> <small>'+(P.tipo==="servico"?"serviço":"projeto")+'</small></h3><div class="q">Responsável: <b>'+esc(nome(P.dono)||"—")+'</b>'+(P.cliente?' · contratante: '+esc(P.cliente):'')+(nbol.length?' · bolsistas: '+esc(nbol.map(b=>b.n).join(", ")):'')+'</div>'+etapasHtml(P)+
-      '<div class="q">'+(pm?'Próximo marco do projeto: <b>'+esc(pm.t)+'</b> · '+fDia(pm.data):'Sem marco futuro do projeto')+'</div>'+atendidosHtml(id,P,pode)+'<div class="q">'+nasp.length+' ações nesta sprint · '+back+' no backlog · '+nrec+' recorrente(s)</div>'+daPessoa(m)+achadas(nq,id)+
-      '<div class="dacts" style="margin-top:.3em"><button class="btn sm pri" data-a="fichapj" data-id="'+id+'">Ficha</button><button class="btn sm" data-a="pjback" data-id="'+id+'">Backlog</button><button class="btn sm" data-a="reclist" data-id="'+id+'">Recorrentes</button>'+(pode?'<button class="btn sm" data-a="pjedit" data-id="'+id+'">Editar</button>':'')+'</div></div>'}}
+    return '<div class="pj"><h3><button class="lnk" data-a="fichapj" data-id="'+id+'" title="Ver a ficha do projeto">'+esc(P.nome)+'</button> <small>'+(P.tipo==="servico"?"serviço":"projeto")+'</small></h3><div class="q">Responsável: <b>'+esc(nome(P.dono)||"—")+'</b>'+(P.cliente?' · contratante: '+esc(P.cliente):'')+(nbol.length?' · bolsistas: '+esc(nbol.map(b=>b.n).join(", ")):'')+'</div>'+pjPortHtml(P)+(ehFunil(P)?funilHtml(id,P):etapasHtml(P))+
+      '<div class="q">'+(pm?'Próximo marco do projeto: <b>'+esc(pm.t)+'</b> · '+fDia(pm.data):'Sem marco futuro do projeto')+'</div>'+(ehFunil(P)?'':atendidosHtml(id,P,pode))+'<div class="q">'+nasp.length+' ações nesta sprint · '+back+' no backlog · '+nrec+' recorrente(s)</div>'+daPessoa(m)+achadas(nq,id)+
+      '<div class="dacts" style="margin-top:.3em"><button class="btn sm pri" data-a="fichapj" data-id="'+id+'">Ficha</button>'+'<button class="btn sm" data-a="pjback" data-id="'+id+'">Backlog</button><button class="btn sm" data-a="reclist" data-id="'+id+'">Recorrentes</button>'+(pode?'<button class="btn sm" data-a="pjedit" data-id="'+id+'">Editar</button>':'')+'</div></div>'}}
 /* ficha do projeto: seções de largura total, cada lista com linhas (+ adicionar, subir, tirar) */
 const LST={
   ets:{cols:["","Atual","Etapa","Início","Término"],linha:(x,o)=>'<div class="lr" data-o="'+(o==null?"":o)+'"><span class="ln"></span><label class="latual" title="Etapa em que o projeto está agora"><input type="radio" name="pjAtual"'+(x.atual?' checked':'')+'></label><input class="l1" value="'+esc(x.n||"")+'" placeholder="Nome da etapa"><input type="date" class="l2" value="'+esc(x.ini||"")+'"><input type="date" class="l3" value="'+esc(x.fim||"")+'">'+LBT+'</div>'},
   mcs:{cols:["","Data","O que acontece"],linha:x=>'<div class="lr"><span class="ln"></span><input type="date" class="l2" value="'+esc(x.data||"")+'"><input class="l1" value="'+esc(x.t||"")+'" placeholder="Ex.: Prestação de contas parcial">'+LBT+'</div>'},
-  ats:{cols:["","Atendido"],linha:x=>'<div class="lr" data-id="'+esc(x.id||"")+'"><span class="ln"></span><input class="l1" value="'+esc(x.n||"")+'" placeholder="Nome da empresa ou pessoa atendida">'+LBT+'</div>'},
+  ats:{cols:["","Atendido"],linha:x=>'<div class="lr" data-id="'+esc(x.id||"")+'"><span class="ln"></span><input class="l1" value="'+esc(x.n||"")+'" placeholder="Nome da empresa ou pessoa atendida">'+
+    (LSTSV.length?'<select class="lsv" aria-label="Serviço contratado"><option value="">Serviço contratado…</option>'+LSTSV.map(p=>'<option value="'+p[0]+'"'+(x.plano===p[0]?" selected":"")+'>'+esc(p[3].replace(/\s*\([^)]*\)$/,""))+'</option>').join("")+'</select>':'')+LBT+'</div>'},
+  svet:{cols:["","Etapa","Horas a apropriar"],linha:x=>'<div class="lr"><span class="ln"></span><input class="l1" value="'+esc(x.n||"")+'" placeholder="Nome da etapa"><input class="l2" type="number" min="0" step="0.5" value="'+(+x.apropria||"")+'" placeholder="0" title="Horas apropriadas quando a etapa termina (relatório assinado). Deixe vazio se não houver.">'+LBT+'</div>'},
+  svat:{cols:["","Etapa","Ação padrão","Quem faz","Horas","2 pessoas"],linha:x=>'<div class="lr"><span class="ln"></span><select class="l3" aria-label="Etapa">'+SVETAP.map((n,i)=>'<option value="'+i+'"'+(+x.e===i?" selected":"")+'>'+(i+1)+'. '+esc(n)+'</option>').join("")+'</select><input class="l1" value="'+esc(x.t||"")+'" placeholder="Ex.: Elaborar o Relatório Parcial I"><select class="l4" aria-label="Quem faz"><option value="">—</option>'+Object.entries(PAPEL).map(([k,n])=>'<option value="'+esc(k)+'"'+(x.p===k?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select><input class="l2" type="number" min="0" step="0.5" value="'+(+x.h||"")+'" placeholder="0"><label class="l5"><input type="checkbox"'+(x.d?" checked":"")+'> sim</label>'+LBT+'</div>'},
   mod:{cols:["","Etapa-modelo"],linha:x=>'<div class="lr"><span class="ln"></span><input class="l1" value="'+esc(x.n||"")+'" placeholder="Ex.: Diagnóstico">'+LBT+'</div>'}};
 const LBT='<button class="btn sm" data-a="lstsobe" title="Subir">↑</button><button class="btn sm no" data-a="lstdel" title="Tirar">✕</button>';
 function lista(k,itens,vazio,botao){const L=LST[k];return '<div class="lh lh-'+k+'">'+L.cols.map(c=>'<span>'+c+'</span>').join("")+'</div><div class="ll ll-'+k+'" id="L_'+k+'" data-vazio="'+esc(vazio)+'">'+itens.map((x,i)=>L.linha(x,i)).join("")+'</div><button class="btn sm" data-a="lstadd" data-l="'+k+'">'+botao+'</button>'}
 const sec=(tit,dica,corpo)=>'<section class="fsec"><h3>'+tit+'</h3>'+(dica?'<p class="ct">'+dica+'</p>':'')+corpo+'</section>';
+/* ===== configuração do portfólio (aba Sprint, só organizador) ===== */
+let SVETAP=[];
+const slugK=n=>nzb(n).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,24)||"x";
+/* lista "um por linha" → [{k,n}]: mantém a chave de quem já existia (pelo nome ou pela posição) e cria chave nova para o resto */
+function linhasParaLista(txt,velha){const v=Array.isArray(velha)?velha:[];const usadas=new Set();
+  return txt.split("\n").map(x=>x.trim()).filter(Boolean).map((n,i)=>{let o=v.find(x=>x.n===n&&!usadas.has(x.k))||(v[i]&&!usadas.has(v[i].k)&&!txt.includes(v[i].n)?v[i]:null);let k=o?o.k:slugK(n);while(usadas.has(k))k+="2";usadas.add(k);return {k,n}})}
+const papeisTxt=L=>(L||[]).map(x=>x.k+" = "+x.n).join("\n");
+function portSecHtml(){const g=S.cfg||{};const sv=Array.isArray(g.servicos)?g.servicos:[];
+  const usos=k=>Object.values(S.projetos).filter(P=>P&&!P.apagado&&(P.plano===k||(P.planosAt||[]).includes(k)||(P.atendidos||[]).some(a=>a.plano===k))).length;
+  return '<div class="box"><h2>Portfólio e serviços</h2><p class="hint" style="margin:0 0 .7em">Tudo aqui é configuração do quadro (não fica no código). As categorias do Interno organizam as rotinas da equipe. Os serviços definem as etapas, as horas a apropriar e as ações padrão que aparecem nos projetos e atendidos.'+(ADMIN?'':' Só organizadores editam.')+'</p>'+
+    '<div class="portl">'+
+     '<label class="f">Categorias do Interno (uma por linha)<textarea id="poCa" rows="4"'+(ADMIN?'':' disabled')+'>'+esc(Object.values(CATS).join("\n"))+'</textarea></label>'+
+     '<label class="f">Classes (uma por linha)<textarea id="poCl" rows="4"'+(ADMIN?'':' disabled')+'>'+esc((g.classes||[]).map(x=>x.n).join("\n"))+'</textarea></label>'+
+     '<label class="f">Fontes de receita (uma por linha)<textarea id="poFo" rows="4"'+(ADMIN?'':' disabled')+'>'+esc((g.fontes||[]).map(x=>x.n).join("\n"))+'</textarea></label>'+
+     '<label class="f">Etapas do funil comercial (uma por linha)<textarea id="poFu" rows="4"'+(ADMIN?'':' disabled')+'>'+esc(FUNIL.join("\n"))+'</textarea></label>'+
+     '<label class="f">Papéis nas ações padrão (sigla = nome)<textarea id="poPa" rows="4"'+(ADMIN?'':' disabled')+' placeholder="T = Técnico de prototipação">'+esc(papeisTxt(g.papeis))+'</textarea></label></div>'+
+    (ADMIN?'<div class="dacts"><button class="btn pri" data-a="portok">Salvar listas</button></div>':'')+
+    '<table class="capt" style="margin-top:.8em"><thead><tr><th>Serviço</th><th>Classe › produto</th><th>Etapas</th><th>Ações padrão</th><th>Horas</th><th>Em uso</th>'+(ADMIN?'<th></th>':'')+'</tr></thead><tbody>'+
+     (sv.length?sv.map(x=>{const ap=(x.etapas||[]).reduce((s,e)=>s+(+e.apropria||0),0);return '<tr><td><b>'+esc(x.nome)+'</b></td><td>'+esc([CLASSES[x.classe]||"",x.produto||""].filter(Boolean).join(" › "))+'</td><td>'+(x.etapas||[]).length+'</td><td>'+(x.ativ||[]).length+'</td><td>'+(ap?ap+"h":"—")+'</td><td>'+usos(x.k)+'</td>'+(ADMIN?'<td><button class="btn sm" data-a="svedit" data-k="'+esc(x.k)+'">Editar</button></td>':'')+'</tr>'}).join(""):'<tr><td colspan="7" class="empty">Nenhum serviço cadastrado.</td></tr>')+
+    '</tbody></table>'+(ADMIN?'<div class="dacts"><button class="btn" data-a="svnovo">+ serviço</button></div>':'')+'</div>'}
+function portSalvaListas(){const g=S.cfg||{};const pa=$("poPa").value.split("\n").map(x=>x.trim()).filter(Boolean).map(l=>{const m=l.match(/^([^=]+)=(.+)$/);return m?{k:m[1].trim().slice(0,8),n:m[2].trim()}:null}).filter(Boolean);
+  const fu=$("poFu").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const ca=linhasParaLista($("poCa").value,Array.isArray(g.cats)&&g.cats.length?g.cats:CATS_PADRAO);
+  /* categoria em uso não pode sumir: as ações ficariam sem categoria */
+  const usadas=new Set(Object.values(S.cards).filter(c=>c&&!c.apagado&&c.cat).map(c=>c.cat));const some=[...usadas].filter(k=>CATS[k]&&!ca.some(x=>x.k===k));
+  if(some.length){toast("Não dá para tirar "+some.map(k=>"\""+CATS[k]+"\"").join(", ")+": ainda há ações nessa categoria. Renomeie em vez de apagar, ou mude as ações antes.",8000);return}
+  DB.set("cfg","geral",{cats:ca,classes:linhasParaLista($("poCl").value,g.classes),fontes:linhasParaLista($("poFo").value,g.fontes),funil:fu.length?fu:FUNIL_PADRAO.slice(),papeis:pa});toast("Listas do portfólio salvas.")}
+/* editor de um serviço: nome, classe, produto, etapas (com horas a apropriar), ações padrão por etapa */
+function gServ(k){const g=S.cfg||{};const x=k?(g.servicos||[]).find(s=>s.k===k):null;if(k&&!x)return;const v=x||{nome:"",classe:"",produto:"",etapas:[],ativ:[],obs:""};
+  SVETAP=(v.etapas||[]).map(e=>e.n);const prods=[...new Set((g.servicos||[]).map(s=>s.produto).filter(Boolean))];
+  abrir('<h2>'+(x?"Editar serviço":"Novo serviço")+'</h2>'+
+    '<div class="fgrid"><label class="f fnome"><span>Nome<span class="req">*</span></span><input id="svN" value="'+esc(v.nome)+'" placeholder="Ex.: Sensoriamento e conectividade (Cresce Indústria)"></label>'+
+    '<label class="f">Classe<select id="svC"><option value="">—</option>'+opts(Object.entries(CLASSES),v.classe||"")+'</select></label>'+
+    '<label class="f">Produto<input id="svP" list="svPl" value="'+esc(v.produto||"")+'" placeholder="Ex.: Prototipagem"><datalist id="svPl">'+prods.map(p=>'<option value="'+esc(p)+'">').join("")+'</datalist></label></div>'+
+    sec("Etapas","Na ordem. As horas a apropriar são as do relatório assinado ao fim da etapa (deixe vazio se não houver).",lista("svet",v.etapas||[],"Nenhuma etapa ainda.","+ etapa"))+
+    sec("Ações padrão","Ações criadas pelo botão da ficha do atendido, na etapa em que ele está. Etapas novas aparecem aqui depois de salvar.",SVETAP.length?lista("svat",v.ativ||[],"Nenhuma ação padrão.","+ ação padrão"):'<p class="ct">Cadastre e salve as etapas primeiro.</p>')+
+    sec("Observação","",'<textarea id="svO" rows="2" placeholder="Ex.: na etapa 1 só parte das horas é apropriada">'+esc(v.obs||"")+'</textarea>')+
+    '<div class="bts">'+(x?'<button class="btn esq no" data-a="svdel" data-k="'+esc(x.k)+'">Excluir</button>':'')+'<button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="svok" data-k="'+esc(x?x.k:"")+'">Salvar</button></div>',"larga")}
+function servSalva(k){const g=S.cfg||{};const L=(g.servicos||[]).slice();const nome=$("svN").value.trim();if(!nome){toast("Dê um nome ao serviço.");$("svN").focus();return}
+  const rows=id=>[...document.querySelectorAll("#L_"+id+" .lr")];
+  const etapas=rows("svet").map(r=>({n:r.querySelector(".l1").value.trim(),apropria:+r.querySelector(".l2").value||0})).filter(e=>e.n);
+  const ativ=rows("svat").map(r=>({e:+r.querySelector(".l3").value||0,t:r.querySelector(".l1").value.trim(),p:r.querySelector(".l4").value,h:+r.querySelector(".l2").value||0,d:r.querySelector(".l5 input").checked})).filter(a=>a.t).map(a=>({...a,e:Math.min(a.e,Math.max(0,etapas.length-1))}));
+  let kk=k;if(!kk){kk=slugK(nome);while(L.some(s=>s.k===kk))kk+="2"}
+  const o={k:kk,nome,classe:$("svC").value||"",produto:$("svP").value.trim(),etapas,ativ,obs:$("svO").value.trim()};
+  const i=L.findIndex(s=>s.k===kk);if(i>=0)L[i]=o;else L.push(o);DB.set("cfg","geral",{servicos:L});
+  toast(k?"Serviço salvo. Atendidos que já usam este serviço mantêm as etapas que tinham; troque o serviço no atendido para atualizar.":"Serviço criado.",k?7000:2600);
+  if(!k||etapas.length!==SVETAP.length)setTimeout(()=>gServ(kk),50);else fechar()}
+function servExclui(k){const usa=Object.values(S.projetos).filter(P=>P&&!P.apagado&&(P.plano===k||(P.planosAt||[]).includes(k)||(P.atendidos||[]).some(a=>a.plano===k)));
+  if(usa.length){toast("Não dá para excluir: em uso em "+usa.map(P=>P.nome).join(", ")+".",6000);return}
+  if(!confirm("Excluir este serviço da configuração?"))return;DB.set("cfg","geral",{servicos:(S.cfg.servicos||[]).filter(s=>s.k!==k)});fechar();toast("Serviço excluído.")}
+/* serviços que os atendidos do projeto em edição podem contratar (aparece um seletor na linha de cada atendido) */
+let LSTSV=[];
 function gProj(id){const P=id?S.projetos[id]:{tipo:"projeto",dono:MEU||"",etapas:[],marcos:[],etapa:0};const ed=!!id;
+  LSTSV=(P.planosAt||[]).map(planoDe).filter(Boolean);LST.ats.cols=LSTSV.length?["","Atendido","Serviço contratado"]:["","Atendido"];
   const basico='<div class="fgrid"><label class="f fnome"><span>Nome<span class="req">*</span></span><input id="pjN" value="'+esc(P.nome||"")+'" oninput="var g=document.getElementById(\'pjSg\');if(g&&!g.dataset.mexeu)g.value=siglaAuto(this.value)"></label>'+
    '<label class="f" title="Aparece no código das ações, ex.: CENTELHA-FWQV">Sigla (código das ações)<input id="pjSg" maxlength="12" value="'+esc(P.sigla||(P.nome?siglaAuto(P.nome):""))+'" oninput="this.dataset.mexeu=1" style="text-transform:uppercase"></label>'+
-   '<label class="f">Tipo<select id="pjT">'+opts([["projeto","Projeto (tem fim)"],["servico","Serviço (contínuo)"]],P.tipo)+'</select></label>'+
+   '<label class="f">Tipo<select id="pjT">'+opts([["projeto","Projeto (tem fim)"],["servico","Serviço (contínuo)"],["funil","Comercial (funil de vendas)"]],P.tipo)+'</select></label>'+
    '<label class="f">Responsável<select id="pjD"><option value="">—</option>'+pessoasOpt(P.dono)+'</select></label>'+
-   '<label class="f">Contratante ou parceiro<input id="pjC" value="'+esc(P.cliente||"")+'" placeholder="Sebrae, Caixa…"></label></div>';
+   '<label class="f">Contratante ou parceiro<input id="pjC" value="'+esc(P.cliente||"")+'" placeholder="Sebrae, Caixa…"></label></div>'+
+   /* portfólio: classe, plano (traz as etapas padrão se o projeto ainda não tem), fonte de receita e vigência do contrato */
+   '<details class="pjmais"><summary>Portfólio e contrato <span class="ct">(opcional)</span>'+((P.classe||P.plano||P.fonte||P.vigIni||(P.planosAt||[]).length)?' <span class="ct">· '+esc([CLASSES[P.classe],FONTES[P.fonte],P.vigIni||P.vigFim?mesAno(P.vigIni)+" a "+mesAno(P.vigFim):"",(P.planosAt||[]).length?(P.planosAt.length+((P.planosAt.length>1)?" serviços":" serviço")+" para os atendidos"):""].filter(Boolean).join(" · "))+'</span>':'')+'</summary>'+
+   '<div class="fgrid pjport"><label class="f">Classe<select id="pjCl"><option value="">—</option>'+opts(Object.entries(CLASSES),P.classe||"")+'</select></label>'+
+   '<label class="f fnome">Serviço do portfólio<select id="pjPl" onchange="var p=planoDe(this.value),c=document.getElementById(\'pjCl\');if(p&&c&&!c.value)c.value=p[1]">'+planosOpt(P.plano||"")+'</select></label>'+
+   '<label class="f">Fonte de receita<select id="pjF"><option value="">—</option>'+opts(Object.entries(FONTES),P.fonte||"")+'</select></label>'+
+   '<label class="f">Vigência: início<input id="pjVi" type="date" value="'+esc(P.vigIni||"")+'"></label>'+
+   '<label class="f">Vigência: fim<input id="pjVf" type="date" value="'+esc(P.vigFim||"")+'"></label>'+
+   '<label class="f fnome">Serviços que os atendidos podem contratar <small class="ct">(Ctrl+clique para mais de um)</small><select id="pjPA" multiple size="4">'+PLANOS.map(p=>'<option value="'+p[0]+'"'+((P.planosAt||[]).includes(p[0])?" selected":"")+'>'+esc(p[2]+" › "+p[3])+(PLANOH[p[0]]?" · "+PLANOH[p[0]].total+"h":"")+'</option>').join("")+'</select></label></div>'+
+   '<p class="ct">Se o projeto ainda não tiver etapas, as etapas do serviço do portfólio entram ao salvar. Os serviços escolhidos para os atendidos aparecem na linha de cada atendido. No tipo Comercial, cada atendido é uma oportunidade e as etapas são as do funil.</p></details>';
   const ets=(P.etapas||[]).map((n,i)=>({n,ini:((P.cron||[])[i]||{}).ini,fim:((P.cron||[])[i]||{}).fim,atual:ed&&i===(P.etapa||0)}));
   const bts='<div class="bts">'+(id&&ADMIN?'<button class="btn esq no" data-a="pjdel" data-id="'+id+'">Excluir</button><button class="btn" data-a="pjarq" data-id="'+id+'">Arquivar</button>':'')+'<button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="pjok" data-id="'+(id||"")+'">'+(ed?"Salvar":"Criar projeto")+'</button></div>';
   const corpo=sec("Projeto","",basico)+
@@ -1491,7 +1657,9 @@ function gProj(id){const P=id?S.projetos[id]:{tipo:"projeto",dono:MEU||"",etapas
     (ed?sec("Marcos","Datas que não podem escorregar (entregas, prestações de contas).",lista("mcs",(P.marcos||[]),"Nenhum marco ainda.","+ marco"))+
       sec("Situação atual","",'<textarea id="pjS" rows="3" placeholder="Em que ponto o projeto está">'+esc(P.sit||"")+'</textarea>')+
       '<details class="fsec"'+((P.atendidos||[]).length||(P.modeloAt||[]).length?' open':'')+'><summary><h3>Atendidos</h3><span class="ct">Empresas ou pessoas atendidas uma a uma, cada uma com o próprio ritmo.</span></summary>'+
-        '<div class="duas">'+'<div>'+lista("ats",(P.atendidos||[]),"Nenhum atendido.","+ atendido")+'</div><div>'+lista("mod",(P.modeloAt||[]).map(n=>({n})),"Nenhuma etapa-modelo.","+ etapa-modelo")+'</div></div></details>'
+        /* com serviços definidos, as etapas vêm do serviço de cada atendido: a lista ocupa a largura toda e a etapa-modelo some */
+        (LSTSV.length?'<div class="atsv">'+lista("ats",(P.atendidos||[]),"Nenhum atendido.","+ atendido")+'</div></details>':
+        '<div class="duas">'+'<div>'+lista("ats",(P.atendidos||[]),"Nenhum atendido.","+ atendido")+'</div><div>'+lista("mod",(P.modeloAt||[]).map(n=>({n})),"Nenhuma etapa-modelo.","+ etapa-modelo")+'</div></div></details>')
       :'<p class="ct">Marcos, situação e atendidos você completa depois, em Editar.</p>');
   abrir('<h2>'+(ed?"Editar · "+esc(P.nome):"Novo projeto ou serviço")+'</h2>'+corpo+bts,"media");
   if(!ed)setTimeout(()=>{const n=$("pjN");if(n)n.focus()},50)}
@@ -1738,6 +1906,7 @@ function drawSprint(){const sp=sprint();let h="";
     '<div class="row" style="align-items:end;margin-top:.6em;gap:1em"><label class="f" style="flex:0 0 11em">A manhã começa às<input type="time" data-exp="m" value="'+E.m+'"'+(ADMIN?'':' disabled')+'></label><label class="f" style="flex:0 0 11em">A tarde começa às<input type="time" data-exp="t" value="'+E.t+'"'+(ADMIN?'':' disabled')+'></label><label class="f" style="flex:0 0 11em">A noite começa às<input type="time" data-exp="n" value="'+E.n+'"'+(ADMIN?'':' disabled')+'></label>'+
     '<p class="hint" style="flex:2;margin:0">A grade tem 8 partes de 30 min em cada turno. Esses horários marcam onde começa cada turno e em que meia hora cada rito cai (ex.: daily às 11:30 cai na última meia hora da manhã).</p></div>'+
     (ADMIN?'<div class="dacts"><button class="btn" data-a="ritonovo">+ rito</button><button class="btn pri" data-a="ritosok">Salvar ritos</button></div>':'')+'</div>'}
+  h+=portSecHtml();
   if(DEMO)h+='<div class="box"><h2>Dados da simulação</h2><p class="hint" style="margin:0 0 .7em">Baixa um arquivo com tudo o que está cadastrado neste navegador (equipe, projetos, ações, sprint), pra trabalhar com os mesmos dados fora daqui. Só existe na simulação.</p><button class="btn" data-a="baixadados">Baixar dados da simulação</button><div id="bdOut"></div></div>';
   if(sp){const rows=todos().map(p=>{const C=capS(p.id);const pl=C.pl;const over=pl>C.meta;
       return '<tr><td><b>'+rot(p)+'</b></td><td>'+C.total+'h</td><td>'+fh(C.rit)+'h</td><td>'+C.comp+'h</td><td>'+C.reserva+'h</td><td><b>'+fh(C.meta)+'h</b></td><td class="'+(over?"over":"")+'">'+pl+'h</td><td>'+C.aloc+'h</td><td class="'+(C.folga?"over":"")+'">'+C.folga+'h</td></tr>'}).join("");
@@ -1802,13 +1971,19 @@ $("veu").addEventListener("input",e=>{if(e.target.matches("textarea,input:not([t
 const opts=(arr,v)=>arr.map(([k,l])=>'<option value="'+esc(k)+'"'+(String(k)===String(v==null?"":v)?" selected":"")+'>'+esc(l)+'</option>').join("");
 const pessoasOpt=(v,menos)=>opts(todos().filter(p=>p.id!==menos).map(p=>[p.id,p.n+(p.bol?" (bolsista)":"")]),v);
 const membrosOpt=v=>opts(S.pessoas.map(p=>[p.id,p.n]),v);
+/* ao concluir: quantas horas levou (esforço real), já preenchido com o registrado ou o planejado */
+function gHorasReais(id,soEditar){const c=S.cards[id];if(!c)return;const v=soEditar?(+c.hreal||0):(+c.hreal||+c.esf||"");
+  abrir('<h2>'+(soEditar?"Horas trabalhadas até agora":"Quantas horas levou?")+'</h2><p class="ct">'+esc(c.t)+'</p><p class="ct">Planejado: '+(c.esf?fhr(+c.esf):"não definido")+(c.hreal?' · registrado até agora: '+fhr(+c.hreal):'')+'. Numa ação em conjunto, as horas valem igual para cada participante.</p>'+
+   '<label class="f">Horas trabalhadas<input id="hrV" inputmode="decimal" value="'+esc(String(v).replace(".",","))+'" placeholder="Ex.: 2 ou 1,5"></label><p class="ct" id="hrErr" style="color:var(--no)"></p>'+
+   '<div class="bts"><button class="btn" data-a="fechar">Pular</button><button class="btn pri" data-a="hrok" data-id="'+id+'">Registrar</button></div>')}
 function gMenu(id){const c=S.cards[id];const e=c.estado;const b=(a,l,k)=>'<button class="'+(k||"")+'" data-a="'+a+'" data-id="'+id+'">'+l+'</button>';const L=[];
+  L.push(b("editar","Editar a ação (texto, resultado, frente, prazo, esforço…)"));
   if(e==="prev")L.push(b("and","Iniciar","go"),b("conc","Concluir","ok"),b("trav","Travar","no"),b("remarcar","Remarcar pra outro dia"));
   if(e==="and")L.push(b("conc","Concluir","ok"),b("trav","Travar","no"),b("prev","Voltar pra previsto"),b("remarcar","Remarcar pra outro dia"));
   if(e==="trav")L.push(b("dest","Marcar como destravada","ok"),b("conc","Concluir","ok"),b("ajuda","Quem ajuda / plano pra destravar"));
   if(e==="conc")L.push(b("and","Reabrir"));
   if(e!=="conc")L.push(b("sit","Atualizar a situação (em que ponto está)"));
-  L.push(b("pessoas","Passar pra outra pessoa ou fazer junto"),b("editar","Editar ação, resultado, projeto, fase, prazo…"));
+  L.push(b("pessoas","Pessoas: passar pra outra pessoa ou fazer junto"));
   L.push(b("apagar","Tirar da sprint (volta pro backlog)","no"));
   const det=detCard(c);
   const P=c.pj&&S.projetos[c.pj];  if(TRECHO&&TRECHO.id===id&&podeMexer(c)&&c.estado!=="conc"){const [d,p0]=pk(TRECHO.k);const lm=limTrecho(id,d,p0,TRECHO.n);
@@ -1881,7 +2056,7 @@ function resumoTexto(){const s=dstate();const L=["Daily "+fDia(HOJE)+(sprint()?"
 
 /* ================= render ================= */
 let PEND=false;
-function render(){if(!PRONTO)return;detectaMudancas();const a=document.activeElement;
+function render(){if(!PRONTO)return;portCfg();detectaMudancas();const a=document.activeElement;
   if(a&&$("app").contains(a)&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&a.value){PEND=true;return}PEND=false;
   if(TAB==="sprint"&&!ADMIN)TAB=LEITURA?"painel":"eu";if(TAB==="painel"&&!ADMIN&&!LEITURA)TAB="eu";
   const semRaia=LEITURA||(!!MEU&&!pessoa(MEU)&&Object.values(S.pessoasX).some(x=>x&&x.tipo==="membro"));if(TAB==="eu"&&semRaia)TAB=LEITURA?"painel":"plan";
@@ -1921,11 +2096,21 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   const ps=e.target.closest("[data-ps]");if(ps&&ADMIN){DB.set("sprints",S.cfg.sprint,{pstep:+ps.dataset.ps});return}
   const pl=e.target.closest("[data-pl]");if(pl){if(ADMIN)DB.set("sprints",S.cfg.sprint,{pleitor:pl.dataset.pl});return}
   if(e.target===$("veu")){fecharSuave();return}
+  /* tocar no card (fora dos botões) abre as ações: no celular não dá pra arrastar entre colunas */
+  {const cd=e.target.closest(".card[data-id]");if(cd&&!e.target.closest("button,a,input,select,textarea,label,.cal")){const cid=cd.dataset.id;if(S.cards[cid]&&podeMexer(S.cards[cid])){gMenu(cid);return}}}
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id,c=id?S.cards[id]:null;
   const precisa=()=>{if(!c)return false;if(!podeMexer(c)){toast("Só quem é da raia mexe nesse cartão.");return false}return true};
   switch(a){
   case "and":case "conc":case "prev":if(precisa()){const de=c.estado;const ant=mover(id,a);if(!$("veu").hidden)fechar();
-    if(ant&&de!==a)toast(a==="conc"?"Concluída.":a==="and"?(de==="conc"?"Reaberta.":"Iniciada."):"Voltou pra previsto.",0,()=>desfazer(id,ant))}return;
+    if(ant&&de!==a)toast(a==="conc"?"Concluída.":a==="and"?(de==="conc"?"Reaberta.":"Iniciada."):"Voltou pra previsto.",0,()=>desfazer(id,ant));if(ant&&a==="conc")gHorasReais(id)}return;
+  case "remq":if(precisa()){RESCH=RESCH===id?null:id;PRSEL=null;render()}return;
+  case "remd":if(precisa()){const d=b.dataset.dia||null;const ant={ini:c.ini||null,remarc:c.remarc||null,blocos:c.blocos||null,estado:c.estado,fim:c.fim||null};const p={ini:d,remarc:(c.remarc||0)+1,atualizado:Date.now(),blocos:bl(c).filter(x=>d&&x>=d)};if(c.estado==="and")p.estado="prev";if(d&&c.fim&&c.fim<d)p.fim=d;
+    DB.set("cards",id,p);logMov(id,c,c.estado,"prev",d?"remarcada pra "+fDia(d):"voltou pra sprint sem data");RESCH=null;render();toast(d?"Remarcada pra "+fDia(d)+".":"Voltou pro resto da sprint.",0,()=>{DB.set("cards",id,{...ant,atualizado:Date.now()});toast("Desfeito.")})}return;
+  case "hedit":if(precisa())gHorasReais(id,true);return;
+  case "hmais":if(precisa()){const h=+b.dataset.h||0;const nv=Math.max(0,Math.round(((+c.hreal||0)+h)*100)/100);DB.set("cards",id,{hreal:nv,atualizado:Date.now()});toast(fhr(nv)+" registradas"+(c.esf?" de "+fhr(+c.esf):"")+".",0,()=>{DB.set("cards",id,{hreal:(+c.hreal||0)||null,atualizado:Date.now()});toast("Desfeito.")})}return;
+  case "prio":if(precisa()){PRSEL=PRSEL===id?null:id;RESCH=null;render()}return;
+  case "prioset":if(precisa()){const v=+b.dataset.v||4;DB.set("cards",id,{pri:v,pv:2,atualizado:Date.now()});PRSEL=null;render();toast("Prioridade: "+PRIS[v-1][1]+".")}return;
+  case "hrok":{const v=+String($("hrV").value).replace(",",".");if(!(v>=0)){$("hrErr").textContent="Use um número, por exemplo 2 ou 1,5.";return}DB.set("cards",id,{hreal:Math.round(v*100)/100,atualizado:Date.now()});fechar();toast("Horas registradas: "+fhr(v)+".");return}
   case "menu":if(precisa())gMenu(id);return;
   case "trav":if(precisa())gTravar(id);return;
   case "travok":{const txt=$("tvTxt").value.trim(),aj=$("tvAj").value,k=$("tvK").value.trim();
@@ -1933,11 +2118,11 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     if(!aj&&!k){$("tvErr").textContent="Falta o plano: escolha quem pode ajudar ou escreva a tarefa pra destravar.";$("tvAj").focus();return}
     mover(id,"trav",{trava:{txt,ajuda:aj||null,desde:Date.now()}},txt);
     /* a tarefa vai pra quem ajuda; sem ajudante da equipe, fica com o próprio responsável (antes era descartada sem aviso) */
-    if(k){const quem=aj&&aj!=="fora"?aj:c.dono;novoCard(quem,k,{pai:id,proj:c.proj||null});toast("Travada. Tarefa pra destravar criada pra "+nome(quem)+".")}else toast("Travada.");fechar();return}
+    if(k){const quem=aj&&aj!=="fora"?aj:c.dono;novoCard(quem,k,{pai:id,destrava:true,proj:c.proj||null});toast("Travada. Tarefa pra destravar criada pra "+nome(quem)+".")}else toast("Travada.");fechar();return}
   case "dest":if(precisa())gDest(id);return;
   case "destok":{const t=$("dvT").value,x=$("dvX").value.trim();const ant=mover(id,$("dvP").value,{},(t==="sozinho"?"destravei sozinho":"destravou com ajuda")+(x?": "+x:""));fechar();if(ant)toast("Destravada.",0,()=>desfazer(id,ant));return}
   case "ajuda":if(precisa())gAjuda(id);return;
-  case "ajudaok":{const aj=$("ajP").value,k=$("ajK").value.trim();DB.set("cards",id,{trava:{...(c.trava||{}),ajuda:aj||null},atualizado:Date.now()});if(k){const quem=aj&&aj!=="fora"?aj:c.dono;novoCard(quem,k,{pai:id,proj:c.proj||null});toast("Tarefa pra destravar criada pra "+nome(quem)+".")}fechar();return}
+  case "ajudaok":{const aj=$("ajP").value,k=$("ajK").value.trim();DB.set("cards",id,{trava:{...(c.trava||{}),ajuda:aj||null},atualizado:Date.now()});if(k){const quem=aj&&aj!=="fora"?aj:c.dono;novoCard(quem,k,{pai:id,destrava:true,proj:c.proj||null});toast("Tarefa pra destravar criada pra "+nome(quem)+".")}fechar();return}
   case "remarcar":if(precisa())gRemarcar(id);return;
   case "remok":{const mo=$("remM").value.trim();if(!mo){$("remErr").textContent="Escreva o motivo antes de remarcar.";$("remM").focus();return}
     const d=b.dataset.dia||null;const p={ini:d,remarc:(c.remarc||0)+1,atualizado:Date.now(),blocos:bl(c).filter(x=>d&&x>=d)};if(c.estado==="and")p.estado="prev";if(d&&c.fim&&c.fim<d)p.fim=d;
@@ -1958,7 +2143,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     else{const ix=sib.findIndex(([x])=>x===b.dataset.alvo);const ante=pos==="antes"?sib[ix-1]:sib[ix],depo=pos==="antes"?sib[ix]:sib[ix+1];o=ante&&depo?(ordDe(ante[1])+ordDe(depo[1]))/2:ante?ordDe(ante[1])+1:depo?ordDe(depo[1])-1:0}
     const mud={ord:o,pai:novoPai,atualizado:Date.now()};if(c.etp!==alvo.etp)mud.etp=alvo.etp||null;DB.set("cards",id,mud);toast(pos==="dentro"?"Agora é uma subação":"Ordem atualizada");gBacklog(pj);return}
   case "intback":gBacklog(INT);return;
-  case "pjlimpa":PJF.q="";PJF.dono="";PJF.pes="";PJF.sit="";PJF.cli=[];render();return;
+  case "pjlimpa":PJF.q="";PJF.dono="";PJF.pes="";PJF.sit="";PJF.cli=[];PJF.cl="";render();return;
   /* abre o backlog já filtrado pela palavra buscada */
   case "pjbackq":{gBacklog(id===INT?INT:id);const i=document.querySelector("#veu [data-bkbusca]");if(i){i.value=PJF.q.trim();i.dispatchEvent(new Event("input",{bubbles:true}))}return}
   case "bkvolta":if(b.dataset.bk)gBacklog(b.dataset.bk);else fechar();return;
@@ -2054,12 +2239,19 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     const rows=k=>[...document.querySelectorAll("#L_"+k+" .lr")];
     const er=rows("ets").map(r=>({n:r.querySelector(".l1").value.trim(),o:r.dataset.o===""?null:+r.dataset.o,ini:r.querySelector(".l2").value||null,fim:r.querySelector(".l3").value||null,at:r.querySelector('input[type=radio]').checked})).filter(r=>r.n);
     const o={nome:nm,sigla:$("pjSg")?(limpaSig($("pjSg").value)||siglaAuto(nm)):(V.sigla||siglaAuto(nm)),tipo:$("pjT").value,dono:$("pjD").value||null,cliente:$("pjC").value.trim()||null,etapas:er.map(r=>r.n),cron:er.map(r=>({ini:r.ini,fim:r.fim&&r.ini&&r.fim<r.ini?r.ini:r.fim})),ativo:true};
+    /* portfólio: classe, plano, fonte e vigência; plano escolhido em projeto sem etapas traz as etapas padrão */
+    if($("pjPA"))o.planosAt=[...$("pjPA").selectedOptions].map(x=>x.value);
+    if($("pjCl")){o.classe=$("pjCl").value||null;o.plano=$("pjPl").value||null;o.fonte=$("pjF").value||null;o.vigIni=$("pjVi").value||null;o.vigFim=$("pjVf").value||null;if(o.vigIni&&o.vigFim&&o.vigFim<o.vigIni)o.vigFim=o.vigIni;
+      const pl=planoDe(o.plano);if(pl&&!o.classe)o.classe=pl[1];if(pl&&!o.etapas.length&&o.tipo!=="funil"){o.etapas=pl[4].slice();o.cron=o.etapas.map(()=>({ini:null,fim:null}))}}
     const ia=er.findIndex(r=>r.at);o.etapa=ia>=0?ia:(id?Math.min(V.etapa||0,Math.max(0,er.length-1)):0);
     if(id)er.forEach(r=>{if(r.o==null)return;const ant=(V.etapas||[])[r.o];if(ant&&ant!==r.n)Object.entries(S.cards).forEach(([cid,c])=>{if(c&&c.pj===id&&c.etp===ant)DB.set("cards",cid,{etp:r.n})})});
     if($("L_mcs"))o.marcos=rows("mcs").map(r=>({data:r.querySelector(".l2").value,t:r.querySelector(".l1").value.trim()})).filter(m=>m.data&&m.t).sort((a,b)=>a.data<b.data?-1:1);else if(!id)o.marcos=[];
     if($("pjS"))o.sit=$("pjS").value.trim()||null;
-    if($("L_ats")){const velhos=V.atendidos||[];o.atendidos=rows("ats").map(r=>{const n=r.querySelector(".l1").value.trim();if(!n)return null;const v=velhos.find(a=>a.id===r.dataset.id)||velhos.find(a=>a.n.toLowerCase()===n.toLowerCase());return v?{...v,n}:{id:"at-"+nid(),n,etapa:0,marcos:[]}}).filter(Boolean)}else if(!id)o.atendidos=[];
+    if($("L_ats")){const velhos=V.atendidos||[];o.atendidos=rows("ats").map(r=>{const n=r.querySelector(".l1").value.trim();if(!n)return null;const v=velhos.find(a=>a.id===r.dataset.id)||velhos.find(a=>a.n.toLowerCase()===n.toLowerCase());const sv=r.querySelector(".lsv");const pl=sv?sv.value||null:undefined;const novoPl=pl!==undefined&&pl!==((v||{}).plano||null);
+      const base=v?{...v,n}:{id:"at-"+nid(),n,etapa:0,marcos:[]};if(novoPl){base.plano=pl;if(pl){base.etapas=planoDe(pl)[4].slice();base.etapa=0}}return base}).filter(Boolean)}else if(!id)o.atendidos=[];
     if($("L_mod"))o.modeloAt=rows("mod").map(r=>r.querySelector(".l1").value.trim()).filter(Boolean);
+    /* frente comercial: as oportunidades seguem as etapas do funil */
+    if(o.tipo==="funil"){o.modeloAt=FUNIL.slice();if(o.atendidos)o.atendidos=o.atendidos.map(a=>({...a,etapas:FUNIL.slice()}))}
     DB.set("projetos",pid,o);fechar();toast(id?"Projeto salvo":"Projeto criado");return}
   case "lstadd":{const k=b.dataset.l;const L=$("L_"+k);L.insertAdjacentHTML("beforeend",LST[k].linha({},null));const ins=L.querySelectorAll(".lr");const ul=ins[ins.length-1];const fo=ul.querySelector(".l1");if(fo)fo.focus();return}
   case "lstdel":{const r=b.closest(".lr");if(r)r.remove();return}
@@ -2076,9 +2268,19 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     DB.set("projetos",id,{apagado:true,ativo:false,apagadoEm:now,apagadoPor:QUEM});fechar();toast("Projeto excluído · "+cards.length+" ação(ões) e "+rec.length+" recorrente(s) removidas",5000);render();return}
   case "atedit":gAt(id,b.dataset.at);return;
   case "atok":{const P=S.projetos[id];const ats=(P.atendidos||[]).map(a=>{if(a.id!==b.dataset.at)return a;const et=$("atE").value.split("\n").map(x=>x.trim()).filter(Boolean);
-      return {...a,etapas:et,etapa:$("atA")?+$("atA").value:0,marcos:lerMarcos($("atM").value),resp:$("atR").value||null,sit:$("atS").value.trim()||null,
+      const pl=$("atPl")?$("atPl").value||null:(a.plano||null);if(pl&&!et.length)et.push(...planoDe(pl)[4]);
+      return {...a,plano:pl,etapas:et,etapa:$("atA")?+$("atA").value:0,marcos:lerMarcos($("atM").value),resp:$("atR").value||null,sit:$("atS").value.trim()||null,
         cron:[...document.querySelectorAll("[data-cri]")].map(x=>{const i=x.dataset.cri;let ini=x.value||null,fim=(document.querySelector('[data-crf="'+i+'"]')||{}).value||null;if(ini&&fim&&fim<ini)fim=ini;return {ini,fim}})}});DB.set("projetos",id,{atendidos:ats});fechar();gFicha(id,b.dataset.at);return}
   case "ficha":gFicha(id,b.dataset.at);return;
+  case "svnovo":if(ADMIN)gServ(null);return;
+  case "svedit":if(ADMIN)gServ(b.dataset.k);return;
+  case "svok":if(ADMIN)servSalva(b.dataset.k||null);return;
+  case "svdel":if(ADMIN)servExclui(b.dataset.k);return;
+  case "portok":if(ADMIN)portSalvaListas();return;
+  case "atpadrao":{const P=S.projetos[id];const a=atDe(P,b.dataset.at);const PH=a&&PLANOH[a.plano];if(!PH)return;const at=a.etapa||0;const ja=Object.values(S.cards).filter(c=>c&&!c.apagado&&c.pj===id&&c.at===a.id).map(c=>nzb(c.t));
+    const quem=respAt(id,a)||P.dono||MEU;const now=Date.now();let n=0;
+    PH.ativ.filter(x=>x[0]===at&&!ja.includes(nzb(x[1]))).forEach((x,i)=>{DB.set("cards",id+"-"+nid(),{t:x[1],res:"Etapa "+(at+1)+" · "+PAPEL[x[2]]+(x[3]?" · "+fhr(x[3])+" previstas":"")+" (Wiki)"+(x[4]?" · 2 técnicos":""),dono:quem,pj:id,at:a.id,...(x[3]?{esf:x[3]}:{}),estado:"prev",sprint:null,plan:true,pri:4,pv:2,ord:now+i,criado:now+i,criadoPor:QUEM,atualizado:now});n++});
+    toast(n+(n>1?" ações criadas":" ação criada")+" no backlog de "+P.nome+" › "+a.n);gFicha(id,a.id);return}
   case "fichapj":gFichaPj(id);return;
   case "reclist":VOLTA=null;gRecList(id||null);return;
   case "recnovo":gRec(null,id||null);return;
@@ -2117,8 +2319,8 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "pjimport":{const grupos={};Object.entries(S.cards).forEach(([cid,x])=>{if(x&&!x.apagado&&x.proj&&!x.pj)(grupos[x.proj]=grupos[x.proj]||[]).push([cid,x])});
     Object.entries(grupos).forEach(([nm,cs])=>{const cont={};cs.forEach(([,x])=>cont[x.dono]=(cont[x.dono]||0)+1);const dono=Object.entries(cont).sort((a,b)=>b[1]-a[1])[0][0];const pid="pj-"+nid();
       DB.set("projetos",pid,{nome:nm,tipo:"projeto",dono,cliente:null,etapas:[],marcos:[],etapa:0,ativo:true});cs.forEach(([cid])=>DB.set("cards",cid,{pj:pid}))});toast(Object.keys(grupos).length+" projetos criados");return}
-  case "puxar":gPuxar(b.dataset.p);return;
-  case "puxarok":if(precisa()){DB.set("cards",id,{ini:HOJE,atualizado:Date.now()});logMov(id,c,"prev","prev","puxada pra hoje");b.closest(".li").remove();if(!document.querySelector(".sheet .li"))fechar()}return;
+  case "puxar":PUXA=PUXA===b.dataset.p?null:b.dataset.p;render();return;
+  case "puxarok":if(precisa()){DB.set("cards",id,{ini:HOJE,atualizado:Date.now()});logMov(id,c,"prev","prev","puxada pra hoje");toast("Puxada pra hoje.");render()}return;
   case "novo":{const inp=b.closest(".foot").querySelector('[data-novo]');const t=inp&&inp.value.trim();if(!t)return;inp.value="";inp.blur();novoCard(alvo(inp,b.dataset.p),t);return}
   case "sortear":sortear();return;
   case "comecar":{const s=dstate();if(!s.pres.length){toast("Ninguém presente.");return}setDaily({fase:"vez",vez:0,q:0,t0:s.inicio?s.t0:Date.now(),acc:s.inicio?s.acc:0,inicio:s.inicio||Date.now()});return}
@@ -2160,7 +2362,7 @@ document.addEventListener("keydown",e=>{const t=e.target;
 /* busca da aba Projetos: refaz só a lista (o campo continua com o foco) */
 const pjAtualiza=()=>{const r=$("pjRes");if(r)r.innerHTML=pjResultado()};
 document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("[data-pjq]")){PJF.q=t.value;pjAtualiza()}});
-document.addEventListener("change",e=>{const t=e.target;if(!t.matches)return;if(t.matches("[data-pjdono]")){PJF.dono=t.value;pjAtualiza()}else if(t.matches("[data-pjpes]")){PJF.pes=t.value;pjAtualiza()}else if(t.matches("[data-pjsit]")){PJF.sit=t.value;pjAtualiza()}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.matches)return;if(t.matches("[data-pjdono]")){PJF.dono=t.value;pjAtualiza()}else if(t.matches("[data-pjpes]")){PJF.pes=t.value;pjAtualiza()}else if(t.matches("[data-pjcl]")){PJF.cl=t.value;pjAtualiza()}else if(t.matches("[data-pjsit]")){PJF.sit=t.value;pjAtualiza()}});
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("[data-pjcli]");if(!c)return;const v=c.dataset.pjcli;PJF.cli=PJF.cli.includes(v)?PJF.cli.filter(x=>x!==v):[...PJF.cli,v];const on=PJF.cli.includes(v);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on);pjAtualiza()});
 /* busca no backlog: filtra as linhas na hora, abre as etapas com resultado e esconde as sem */
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("[data-bkbusca]"))return;const q=t.value.trim().normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();const v=$("veu");let n=0;
@@ -2181,7 +2383,7 @@ document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.clo
 document.addEventListener("dragover",e=>{const col=e.target.closest&&e.target.closest(".col[data-c]");if(!col||!DRAG)return;e.preventDefault();document.querySelectorAll(".col.over").forEach(x=>x!==col&&x.classList.remove("over"));col.classList.add("over")});
 document.addEventListener("dragleave",e=>{const col=e.target.closest&&e.target.closest(".col");if(col&&!col.contains(e.relatedTarget))col.classList.remove("over")});
 document.addEventListener("drop",e=>{const col=e.target.closest&&e.target.closest(".col[data-c]");if(!col||!DRAG)return;e.preventDefault();col.classList.remove("over");const id=DRAG;DRAG=null;const c=S.cards[id];if(!c)return;
-  const k=col.dataset.c;if(c.estado===k)return;if(k==="trav"){gTravar(id);return}if(c.estado==="trav"&&k!=="trav"){mover(id,k,{},"destravado (arrastado)");return}mover(id,k)});
+  const k=col.dataset.c;if(c.estado===k)return;if(k==="trav"){gTravar(id);return}const ant=c.estado==="trav"?mover(id,k,{},"destravado (arrastado)"):mover(id,k);if(ant&&k==="conc")gHorasReais(id)});
 document.addEventListener("dragend",()=>{DRAG=null;document.querySelectorAll(".col.over").forEach(x=>x.classList.remove("over"))});
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["daily","eu","sprint","plan","rev","painel","proj"].includes(h)){TAB=h;render()}});
 setInterval(()=>{const el=$("pClk");if(!el||TAB!=="plan")return;const t=(sprint()||{}).ptimer||{};const r=(t.dur||1200)-((t.acc||0)+(t.t0?(Date.now()-t.t0)/1000:0));el.textContent=mmss(r);el.classList.toggle("over",r<0)},500);

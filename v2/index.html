@@ -77,6 +77,7 @@ select.alerta{border-color:var(--orange)!important;box-shadow:0 0 0 3px var(--or
 .lnk.pnome,.lnk.pacao{font:inherit;color:inherit;text-align:left;padding:0;border:0;background:none;cursor:pointer;border-bottom:1px dashed #9aa3b8}.lnk.pnome:hover,.lnk.pacao:hover{color:var(--blue2);border-bottom-color:var(--blue)}
 .ajgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(22em,1fr));gap:.7em}.ajp{border:1px solid var(--line);border-radius:10px;padding:.6em .8em;background:#fff}.ajh{display:flex;justify-content:space-between;align-items:baseline;gap:.6em}.ajv{font-weight:800;color:var(--muted);white-space:nowrap}.ajv.over{color:#dc2626}.ajp ul{margin:.4em 0 0;padding-left:1.1em;font-size:.9em;line-height:1.35}.ajp li{margin:.3em 0}.ajno>b{color:#b42318}
 .chips button.lido{border-color:#16a34a;color:#067647}.chips button.zero{border-style:dashed;color:#b42318}.chips button small{font-weight:600;opacity:.75}
+.levazio{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap;padding:.7em 1em;color:var(--muted)}
 .lehd{display:flex;justify-content:space-between;align-items:center;gap:.6em;flex-wrap:wrap;margin-bottom:.6em}.lealerta{border-color:#f5b5ae;background:#fff6f5;margin-bottom:.6em}.lebol{margin-top:.9em}
 .fchips{display:flex;flex-wrap:wrap;gap:.4em}.fchip{border:1px solid var(--line);border-radius:99px;padding:.2em .75em;background:#fff;font-size:.9em}
 .cfs{display:inline-block;font-size:.72em;font-weight:800;border-radius:99px;padding:.08em .6em;margin-left:.35em;vertical-align:middle}.cfs.ok{background:#dcfae6;color:#067647}.cfs.no{background:#fee4e2;color:#b42318}.cfs.vaz{background:var(--bg);color:var(--muted)}
@@ -1308,19 +1309,17 @@ function pAju(){const ult=c=>bl(c).slice(-1)[0]||"",pri=c=>bl(c)[0]||"";
     if(C.semLugar.length)it.push('<li><b>'+fh(hrs(C.semLugar))+'h sem lugar na grade:</b> '+C.semLugar.map(([cid,c])=>aBtn(cid,esc(c.t))).join(" · ")+'</li>');
     deps.forEach(d=>it.push('<li class="ajno"><b>Começa antes da outra terminar:</b> '+aBtn(d.cid,esc(d.c.t))+' depende de '+pBtn(d.o.dono,esc(nome(d.o.dono)))+': '+aBtn(d.oid,esc(d.o.t))+'</li>'));
     return '<div class="ajp"><div class="ajh">'+pBtn(p.id,'<b>'+esc(p.n)+'</b>')+'<span class="ajv'+(over>0?' over':'')+'">'+fh(C.pl)+'h de '+fh(C.meta)+'h</span></div><ul>'+it.join("")+'</ul></div>'};
-  const entre=[];cardsSprint().forEach(([cid,c])=>{const P2=c.pj&&S.projetos[c.pj];
-    if(c.com&&c.com.length)entre.push('<div class="it"><span>'+aBtn(cid,esc(c.t))+'<small>em dupla: '+[c.dono,...c.com].map(x=>pBtn(x,esc(nome(x)))).join(" + ")+'</small></span></div>');
-    else if(P2&&P2.dono&&P2.dono!==c.dono)entre.push('<div class="it"><span>'+aBtn(cid,esc(c.t))+'<small>'+pBtn(c.dono,esc(nome(c.dono)))+' no projeto de '+pBtn(P2.dono,esc(nome(P2.dono)))+'</small></span></div>')});
+  const entre=[];cardsSprint().forEach(([cid,c])=>{if(c.com&&c.com.length)entre.push('<div class="it"><span>'+aBtn(cid,esc(c.t))+'<small>em conjunto: '+[c.dono,...c.com].map(x=>pBtn(x,esc(nome(x)))).join(" + ")+'</small></span></div>')});
   vinc.filter(v=>!v.antes).forEach(v=>entre.push('<div class="it"><span>'+aBtn(v.cid,esc(v.c.t))+'<small>'+pBtn(v.c.dono,esc(nome(v.c.dono)))+(v.c.dep?' depende de ':' acompanha ')+pBtn(v.o.dono,esc(nome(v.o.dono)))+': '+aBtn(v.oid,esc(v.o.t))+'</small></span></div>'));
   const folga=P.filter(x=>x.C.folga>=8).sort((a,b)=>b.C.folga-a.C.folga);
   return '<p class="ct" style="margin:.2em 0 .6em">'+(comAj.length?'<b>'+comAj.length+'</b> '+(comAj.length===1?'pessoa precisa':'pessoas precisam')+' de ajuste':'Ninguém precisa de ajuste')+' · '+entre.length+' '+(entre.length===1?'ação':'ações')+' entre pessoas · '+folga.length+' com folga</p>'+
    '<div class="pbox"><h2>Ajustes por pessoa</h2>'+(comAj.length?'<div class="ajgrid">'+comAj.map(cartao).join("")+'</div>':'<div class="empty">Todos dentro do limite, tudo encaixado e nenhuma dependência fora de ordem.</div>')+'</div>'+
-   '<div class="grid2"><div class="pbox"><h2>Ações entre pessoas</h2>'+(entre.length?'<div class="lista">'+entre.join("")+'</div>':'<div class="empty">Nenhuma ação em dupla, no projeto de outra pessoa ou ligada a outra.</div>')+'</div>'+
+   '<div class="grid2"><div class="pbox"><h2>Ações entre pessoas</h2>'+(entre.length?'<div class="lista">'+entre.join("")+'</div>':'<div class="empty">Nenhuma ação em conjunto ou ligada a outra pessoa.</div>')+'</div>'+
    '<div class="pbox"><h2>Folga a preencher</h2><p class="hint" style="margin:0 0 .5em">Para melhoria contínua, capacitação ou para receber ações de quem passou do limite.</p>'+(folga.length?'<div class="fchips">'+folga.map(x=>'<span class="fchip">'+pBtn(x.p.id,esc(x.p.n))+' <b>'+x.C.folga+'h</b></span>').join("")+'</div>':'<div class="empty">Ninguém com 8h ou mais de folga.</div>')+'</div></div>'}
 /* passo 5: leitura e compromisso. Só membros leem (bolsistas entram na lista do responsável), com ✓ de quem já leu,
    horas nos botões, alertas do passo 4 na lista da pessoa e resumo da equipe antes de fechar. */
 function pLei(sp){const PS=S.pessoas;const B=bolsistas();const lidos=sp.plidos||{};
-  const quem=sp.pleitor&&PS.find(p=>p.id===sp.pleitor)?sp.pleitor:(PS[0]||{}).id;
+  const quem=sp.pleitor&&PS.find(p=>p.id===sp.pleitor)?sp.pleitor:null;
   const doP=id=>cardsSprint().filter(([,c])=>ehDe(c,id)).sort((x,y)=>String(bl(x[1])[0]||"z").localeCompare(String(bl(y[1])[0]||"z")));
   const bolsDe=id=>B.filter(b=>b.resp===id);
   const horasP=id=>hrs(doP(id))+bolsDe(id).reduce((t,b)=>t+hrs(doP(b.id)),0);
@@ -1328,20 +1327,21 @@ function pLei(sp){const PS=S.pessoas;const B=bolsistas();const lidos=sp.plidos||
   const item=(dono)=>([cid,c])=>'<div class="it"><span>'+aBtn(cid,'<b>'+esc(c.t)+'</b>')+(c.res?'<small>→ '+esc(c.res)+'</small>':'')+'<small>'+[qd(c),projNome(c),FASES[c.fase],(c.com||[]).length?"com "+[c.dono,...c.com].filter(x=>x!==dono).map(nome).join(", "):"",c.esf?c.esf+"h":"sem esforço"].filter(Boolean).map(esc).join(" · ")+'</small></span>'+(c.plan===false?'<span class="stt risco">fora da planning</span>':'')+'</div>';
   // alertas do passo 4 para quem está lendo (e para os bolsistas dele)
   const ult=c=>bl(c).slice(-1)[0]||"",pri=c=>bl(c)[0]||"";
-  const alertas=[quem,...bolsDe(quem).map(b=>b.id)].flatMap(id=>{const C=capS(id);const A=[];const pre=id===quem?"":esc(nome(id))+": ";
+  const alertas=(quem?[quem,...bolsDe(quem).map(b=>b.id)]:[]).flatMap(id=>{const C=capS(id);const A=[];const pre=id===quem?"":esc(nome(id))+": ";
     if(C.pl>C.meta)A.push('<li class="ajno">'+pre+'<b>+'+fh(C.pl-C.meta)+'h acima do limite</b> ('+fh(C.pl)+'h para '+fh(C.meta)+'h)</li>');
     if(C.semLugar.length)A.push('<li>'+pre+'<b>'+fh(hrs(C.semLugar))+'h sem lugar na grade:</b> '+C.semLugar.map(([cid,c])=>aBtn(cid,esc(c.t))).join(" · ")+'</li>');
     doP(id).forEach(([cid,c])=>{const o=c.dep&&S.cards[c.dep];if(o&&pri(c)&&ult(o)&&pri(c)<=ult(o))A.push('<li class="ajno">'+pre+'<b>Começa antes da outra terminar:</b> '+aBtn(cid,esc(c.t))+' depende de '+esc(nome(o.dono))+': '+aBtn(c.dep,esc(o.t))+'</li>')});return A});
-  const my=doP(quem);const bols=bolsDe(quem);
-  const prox=(()=>{const i=PS.findIndex(p=>p.id===quem);for(let k=1;k<=PS.length;k++){const p=PS[(i+k)%PS.length];if(!lidos[p.id]&&p.id!==quem)return p}return null})();
+  const my=quem?doP(quem):[];const bols=quem?bolsDe(quem):[];
+  const prox=(()=>{const i=quem?PS.findIndex(p=>p.id===quem):-1;for(let k=1;k<=PS.length;k++){const p=PS[(i+k)%PS.length];if(!lidos[p.id]&&p.id!==quem)return p}return null})();
   const nAc=cardsSprint().length,hTot=hrs(cardsSprint()),nLidos=PS.filter(p=>lidos[p.id]).length;
   const semPlano=[...PS.filter(p=>!doP(p.id).length).map(p=>p.n),...B.filter(b=>!doP(b.id).length).map(b=>b.n+" (bolsista)")];
   return '<div class="chips">'+PS.map(p=>{const h=horasP(p.id);return '<button class="'+(p.id===quem?"on":"")+(lidos[p.id]?" lido":"")+(h?"":" zero")+'" data-pl="'+esc(p.id)+'" title="'+(lidos[p.id]?"Já leu":"Ainda não leu")+'">'+(lidos[p.id]?"✓ ":"")+esc(p.n)+' <small>'+fh(h)+'h</small></button>'}).join("")+'</div>'+
+    (!quem?'<div class="pbox levazio"><span>Ninguém selecionado. Toque no nome de quem vai ler, ou comece a fila.</span>'+(ADMIN&&prox?'<button class="btn or" data-a="plprox">Começar: '+esc(prox.n)+' →</button>':'')+'</div>':
     '<div class="pbox"><div class="lehd"><h2 style="margin:0">'+esc(nome(quem))+' · '+fh(hrs(my))+'h em '+my.length+' '+(my.length===1?'ação':'ações')+'</h2>'+
       (ADMIN?'<div class="dacts" style="margin:0"><button class="btn sm" data-a="planraia" data-p="'+esc(quem)+'">Abrir a sprint de '+esc(nome(quem))+'</button><button class="btn sm'+(lidos[quem]?' pri':'')+'" data-a="pllido">'+(lidos[quem]?'✓ Leu':'Marcar como lido')+'</button>'+(prox?'<button class="btn or" data-a="plprox">Próxima: '+esc(prox.n)+' →</button>':'')+'</div>':'')+'</div>'+
       (alertas.length?'<div class="ajp lealerta"><ul>'+alertas.join("")+'</ul></div>':'')+
       (my.length?'<div class="lista">'+my.map(item(quem)).join("")+'</div>':'<div class="empty">Nada planejado.</div>')+
-      bols.filter(b=>doP(b.id).length).map(b=>{const L=doP(b.id);return '<div class="sub2 lebol">↳ '+esc(b.n)+' <em>bolsista</em> · '+fh(hrs(L))+'h em '+L.length+' '+(L.length===1?'ação':'ações')+(ADMIN?' <button class="btn sm" data-a="planraia" data-p="'+esc(b.id)+'">Abrir a sprint</button>':'')+'</div>'+(L.length?'<div class="lista">'+L.map(item(b.id)).join("")+'</div>':'<div class="empty">Nada planejado.</div>')}).join("")+(()=>{const z=bols.filter(b=>!doP(b.id).length);return z.length?'<p class="ct lebol"><b>Bolsistas sem nada planejado:</b> '+z.map(b=>pBtn(b.id,esc(b.n))).join(" · ")+'</p>':''})()+'</div>'+
+      bols.filter(b=>doP(b.id).length).map(b=>{const L=doP(b.id);return '<div class="sub2 lebol">↳ '+esc(b.n)+' <em>bolsista</em> · '+fh(hrs(L))+'h em '+L.length+' '+(L.length===1?'ação':'ações')+(ADMIN?' <button class="btn sm" data-a="planraia" data-p="'+esc(b.id)+'">Abrir a sprint</button>':'')+'</div>'+(L.length?'<div class="lista">'+L.map(item(b.id)).join("")+'</div>':'<div class="empty">Nada planejado.</div>')}).join("")+(()=>{const z=bols.filter(b=>!doP(b.id).length);return z.length?'<p class="ct lebol"><b>Bolsistas sem nada planejado:</b> '+z.map(b=>pBtn(b.id,esc(b.n))).join(" · ")+'</p>':''})()+'</div>')+
     '<div class="pbox leres"><h2>Antes de fechar</h2><div class="big2" style="margin:0"><div><b>'+nAc+'</b><span>ações na sprint</span></div><div><b>'+fh(hTot)+'h</b><span>planejadas no total</span></div><div><b>'+nLidos+' de '+PS.length+'</b><span>já leram</span></div><div><b>'+semPlano.length+'</b><span>sem nada planejado</span></div></div>'+
       (semPlano.length?'<p class="ct" style="margin:.6em 0 0"><b>Sem planejamento:</b> '+semPlano.map(esc).join(" · ")+'</p>':'')+'</div>'+
     (sp.fechado?'<div class="aviso">Compromisso fechado em '+new Intl.DateTimeFormat("pt-BR",{timeZone:TZ,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(sp.fechado))+' com '+Object.keys(sp.compromisso||{}).length+' ações. O que entrar depois conta como fora da planning.'+(ADMIN?' <button class="lnk" data-a="reabrircomp">Reabrir</button>':'')+'</div>':
@@ -2192,7 +2192,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     else{const fecha=d.sbtodos==="fecha";document.querySelectorAll("[data-sbtog]").forEach(x=>{if(x.dataset.sbtog.startsWith(d.p+"|"))SBC.col[x.dataset.sbtog]=fecha})}
     ["mais","conc"].forEach(g=>Object.keys(SBC[g]).forEach(k=>{if(!SBC[g][k])delete SBC[g][k]}));salvaSBC();render();return}
   const ps=e.target.closest("[data-ps]");if(ps&&ADMIN){DB.set("sprints",S.cfg.sprint,{pstep:+ps.dataset.ps});return}
-  const pl=e.target.closest("[data-pl]");if(pl){if(ADMIN)DB.set("sprints",S.cfg.sprint,{pleitor:pl.dataset.pl});return}
+  const pl=e.target.closest("[data-pl]");if(pl){if(ADMIN){const sp=sprint();DB.set("sprints",S.cfg.sprint,{pleitor:sp&&sp.pleitor===pl.dataset.pl?null:pl.dataset.pl})}return}
   if(e.target===$("veu")){fecharSuave();return}
   /* tocar no card (fora dos botões) abre as ações: no celular não dá pra arrastar entre colunas */
   {const cd=e.target.closest(".card[data-id]");if(cd&&!e.target.closest("button,a,input,select,textarea,label,.cal")){const cid=cd.dataset.id;if(S.cards[cid]&&podeMexer(S.cards[cid])){gMenu(cid);return}}}
@@ -2211,8 +2211,8 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "hrok":{const v=+String($("hrV").value).replace(",",".");if(!(v>=0)){$("hrErr").textContent="Use um número, por exemplo 2 ou 1,5.";return}DB.set("cards",id,{hreal:Math.round(v*100)/100,atualizado:Date.now()});fechar();toast("Horas registradas: "+fhr(v)+".");return}
   case "menu":if(precisa())gMenu(id);return;
   case "planraia":if(!ADMIN)return;PLVOLTA={passo:(sprint()||{}).pstep||0,meu:PLVOLTA?PLVOLTA.meu:MEU};MEU=b.dataset.p;EUMODO="sprint";TAB="eu";try{history.replaceState(null,"","#eu")}catch(er){}render();scrollTo(0,0);return;
-  case "pllido":{if(!ADMIN)return;const sp=sprint();if(!sp)return;const L={...(sp.plidos||{})};const q=sp.pleitor&&pessoa(sp.pleitor)?sp.pleitor:(S.pessoas[0]||{}).id;L[q]=!L[q];DB.set("sprints",S.cfg.sprint,{plidos:L});return}
-  case "plprox":{if(!ADMIN)return;const sp=sprint();if(!sp)return;const PS=S.pessoas;const L={...(sp.plidos||{})};const q=sp.pleitor&&pessoa(sp.pleitor)?sp.pleitor:(PS[0]||{}).id;L[q]=true;const i=PS.findIndex(p=>p.id===q);let nx=null;for(let k=1;k<=PS.length;k++){const p=PS[(i+k)%PS.length];if(!L[p.id]){nx=p.id;break}}DB.set("sprints",S.cfg.sprint,{plidos:L,...(nx?{pleitor:nx}:{})});scrollTo(0,0);return}
+  case "pllido":{if(!ADMIN)return;const sp=sprint();if(!sp)return;const L={...(sp.plidos||{})};const q=sp.pleitor&&pessoa(sp.pleitor)?sp.pleitor:null;if(!q)return;L[q]=!L[q];DB.set("sprints",S.cfg.sprint,{plidos:L});return}
+  case "plprox":{if(!ADMIN)return;const sp=sprint();if(!sp)return;const PS=S.pessoas;const L={...(sp.plidos||{})};const q=sp.pleitor&&pessoa(sp.pleitor)?sp.pleitor:null;if(q)L[q]=true;const i=q?PS.findIndex(p=>p.id===q):-1;let nx=null;for(let k=1;k<=PS.length;k++){const p=PS[(i+k)%PS.length];if(!L[p.id]){nx=p.id;break}}DB.set("sprints",S.cfg.sprint,{plidos:L,...(nx?{pleitor:nx}:{})});scrollTo(0,0);return}
   case "planvolta":if(PLVOLTA){MEU=PLVOLTA.meu;PLVOLTA=null}TAB="plan";try{history.replaceState(null,"","#plan")}catch(er){}render();scrollTo(0,0);return;
   case "trav":if(precisa())gTravar(id);return;
   case "travok":{const txt=$("tvTxt").value.trim(),aj=$("tvAj").value,k=$("tvK").value.trim();

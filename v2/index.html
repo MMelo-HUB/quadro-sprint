@@ -98,7 +98,8 @@ select.alerta{border-color:var(--orange)!important;box-shadow:0 0 0 3px var(--or
 .rtopo{position:sticky;top:var(--toph,56px);z-index:20;background:var(--bg,#f4f6fa);padding:.45em 0 .2em;margin-bottom:.6em;box-shadow:0 6px 8px -8px rgba(0,20,60,.35);display:flex;gap:.6em;align-items:center;flex-wrap:wrap}.rtopo .rnav{margin:0;flex-wrap:nowrap}.rtopo .rpassos{margin:0;flex:1 1 520px}
 .s-okd{background:#86efac}.rdtb{font-size:.55em;color:#15803d}.rdtt{display:flex;height:.6em;margin:.3em 0 .4em}.rdt{cursor:pointer;transition:box-shadow .15s,transform .15s;position:relative}.rdt:hover{box-shadow:0 4px 14px rgba(0,20,60,.15);transform:translateY(-1px)}.rdtv{display:block;margin-top:.3em;font-size:.72em;color:var(--blue,#2563eb);font-weight:700}
 .rdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.4em 1em;max-height:65vh;overflow:auto}.rdp .sub2{margin:.6em 0 .2em}
-.trilho i:last-of-type{border-radius:0 99px 99px 0}.tcel{position:relative;align-self:stretch;display:flex;align-items:center;min-width:0}.tcel .trilho{flex:1}
+.trilho i{position:relative;box-sizing:content-box;border-radius:0 99px 99px 0;flex-shrink:0}.trilho i+i{margin-left:-.65em;padding-left:.65em}
+.trilho i:nth-child(1){z-index:9}.trilho i:nth-child(2){z-index:8}.trilho i:nth-child(3){z-index:7}.trilho i:nth-child(4){z-index:6}.trilho i:nth-child(5){z-index:5}.trilho i:nth-child(6){z-index:4}.trilho i:nth-child(7){z-index:3}.trilho i:nth-child(8){z-index:2}.trilho i:nth-child(9){z-index:1}.tcel{position:relative;align-self:stretch;display:flex;align-items:center;min-width:0}.tcel .trilho{flex:1}
 .meta2{position:absolute;top:-.35em;bottom:-.35em;width:3px;margin-left:-1px;background:repeating-linear-gradient(to bottom,var(--ink) 0 5px,transparent 5px 9px);background-attachment:fixed;z-index:2;cursor:help}.barras .br:first-child .meta2{top:0}.barras .br:last-of-type .meta2{bottom:0}
 .tipf{position:fixed;z-index:1100;pointer-events:none;background:var(--ink,#0b1a33);color:#fff;font-size:.8em;font-weight:600;padding:.35em .65em;border-radius:7px;box-shadow:0 4px 14px rgba(0,20,60,.3);white-space:nowrap}
 .rok{color:#16a34a}.rresol{margin:.4em 0}.rresol summary{cursor:pointer;font-size:.85em;color:#16a34a;font-weight:700}.rmit{color:#067647}
@@ -1105,7 +1106,9 @@ const ABERTOS=new Set();
 let USO_R=1,USOAB=false;
 /* balão flutuante para qualquer elemento com data-tip */
 (function(){const tp=document.createElement("div");tp.className="tipf";tp.hidden=true;document.body.appendChild(tp);
-  document.addEventListener("mousemove",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(!el){tp.hidden=true;return}tp.textContent=el.dataset.tip;tp.hidden=false;
+  document.addEventListener("mousemove",e=>{let el=e.target.closest&&e.target.closest("[data-tip]");
+    if(!el&&e.target.closest){const s=e.target.closest(".trilho i,.trilho span[title],.trilho .meta");if(s){const w=parseFloat(s.style.width);s.dataset.tip=(s.getAttribute("title")||((document.querySelector('.leg i.'+[...s.classList].join('.'))||{}).parentElement||{}).textContent||"")+(w&&!/%/.test(s.getAttribute("title")||"")?" · "+Math.round(w)+"%":"");s.removeAttribute("title");el=s}}
+    if(!el||!el.dataset.tip){tp.hidden=true;return}tp.textContent=el.dataset.tip;tp.hidden=false;
     const w=tp.offsetWidth,h=tp.offsetHeight;tp.style.left=Math.min(innerWidth-w-8,e.clientX+12)+"px";tp.style.top=(e.clientY-h-12<4?e.clientY+16:e.clientY-h-12)+"px"});
   document.addEventListener("scroll",()=>{tp.hidden=true},true)})();
 document.addEventListener("toggle",e=>{if(e.target&&e.target.id==="usoDet")USOAB=e.target.open},true);
@@ -1492,12 +1495,12 @@ function drawRev(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?
     np:["Entrou fora da planning",np.length+" ações que surgiram durante a sprint"+(passada?"":" · reserva da equipe para imprevistos: "+reservaTot+"h")+".",np],
     mel:["Melhoria contínua e capacitação",mel.length+" ações.",mel]};
   const tile=(k,b,s)=>'<div class="rdt" data-a="rdet" data-k="'+k+'" role="button" tabindex="0" title="Ver as ações"><b>'+b+'</b><span>'+s+'</span><small class="rdtv">ver ações ›</small></div>';
-  h+='<div class="big2">'+tile("prev",pA+'%<small class="rdtb"> + '+pB+'%</small>','<span class="trilho rdtt"><i class="s-ok" style="width:'+(nA/totS*100)+'%"></i><i class="s-okd" style="width:'+(nB/totS*100)+'%"></i></span>das '+totS+' ações da sprint: '+pA+'% planejadas na planning e concluídas, +'+pB+'% criadas depois e concluídas')+
+  h+='<div class="big2">'+tile("prev",pA+'%<small class="rdtb"> + '+pB+'%</small>','<span class="trilho rdtt"><i class="s-ok" style="width:'+(nA/totS*100)+'%" data-tip="'+nA+' planejadas e concluídas · '+pA+'% das '+totS+' ações"></i><i class="s-okd" style="width:'+(nB/totS*100)+'%" data-tip="'+nB+' criadas depois e concluídas · '+pB+'% das '+totS+' ações"></i></span>das '+totS+' ações da sprint: '+pA+'% planejadas na planning e concluídas, +'+pB+'% criadas depois e concluídas')+
     tile("prod",fh(concH)+'h','produção: tudo o que foi concluído, inclusive o não planejado ('+concAll.length+' ações)')+
     tile("np",fh(hrsP(np))+'h','fora da planning ('+np.length+' '+(np.length===1?'ação':'ações')+')'+(passada?'':' · reserva da equipe: '+reservaTot+'h'))+
     tile("mel",fh(hrsP(mel))+'h','melhoria contínua e capacitação ('+mel.length+' ações)')+'</div>';
   const tot=plan.length||1;const segs=[["s-ok","conc","concluídas","concluída"],["s-and","and","em andamento","em andamento"],["s-trav","trav","travadas","travada"],["s-nunca","nunca","não iniciadas","não iniciada"],["s-no","tirada","tiradas da sprint","tirada da sprint"]];
-  h+='<div class="pbox"><h2>O que aconteceu com o planejado</h2><div class="trilho" style="height:1.8em">'+segs.map(([k,g])=>G[g].length?'<i class="'+k+'" style="width:'+(G[g].length/tot*100)+'%"></i>':'').join("")+'</div><div class="leg">'+segs.map(([k,g,l,l1])=>'<span><i class="'+k+'"></i>'+G[g].length+' '+(G[g].length===1?l1:l)+'</span>').join("")+'</div></div>';
+  h+='<div class="pbox"><h2>O que aconteceu com o planejado</h2><div class="trilho" style="height:1.8em">'+segs.map(([k,g,l,l1])=>G[g].length?'<i class="'+k+'" style="width:'+(G[g].length/tot*100)+'%" data-tip="'+G[g].length+' '+(G[g].length===1?l1:l)+' · '+Math.round(G[g].length/tot*100)+'% do planejado"></i>':'').join("")+'</div><div class="leg">'+segs.map(([k,g,l,l1])=>'<span><i class="'+k+'"></i>'+G[g].length+' '+(G[g].length===1?l1:l)+'</span>').join("")+'</div></div>';
   h+=revNumeros(sid,passada);
   if(!passada)h+='<details class="pbox" id="usoDet"'+(USOAB?' open':'')+'><summary><h2 style="display:inline">Uso do tempo de cada um</h2></summary>'+barrasUso("rev")+LEGUSO+'</details>';
   const pend=[...G.and,...G.trav,...G.nunca];

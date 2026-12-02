@@ -1516,13 +1516,14 @@ const revSid=()=>REVSID&&S.sprints[REVSID]?REVSID:S.cfg.sprint;
 function revConquistas(sid){const sp=S.sprints[sid];if(!sp)return "";const ate=sp.fim<HOJE?sp.fim:HOJE;
   const conc=Object.entries(S.cards).filter(([,c])=>c&&!c.apagado&&c.sprint===sid&&c.estado==="conc"&&!c.pai);
   const grupos={};conc.forEach(e=>{const k=e[1].pj||("c:"+(catDe(e[1])||"x"));(grupos[k]=grupos[k]||[]).push(e)});
-  const marcos=[];Object.entries(S.projetos).forEach(([pid,P])=>{if(!P||P.apagado)return;(P.marcos||[]).forEach(m=>{if(m.data>=sp.ini&&m.data<=ate)marcos.push({d:m.data,t:m.t,onde:P.nome})});
-    (P.atendidos||[]).forEach(a=>(a.marcos||[]).forEach(m=>{if(m.data>=sp.ini&&m.data<=ate)marcos.push({d:m.data,t:m.t,onde:P.nome+" › "+a.n})}))});
+  const marcos=[];Object.entries(S.projetos).forEach(([pid,P])=>{if(!P||P.apagado)return;(P.marcos||[]).forEach((m,i)=>{if(!m.oc&&m.data>=sp.ini&&m.data<=ate)marcos.push({d:m.data,t:m.t,onde:P.nome,pj:pid,at:"",i})});
+    (P.atendidos||[]).forEach(a=>(a.marcos||[]).forEach((m,i)=>{if(!m.oc&&m.data>=sp.ini&&m.data<=ate)marcos.push({d:m.data,t:m.t,onde:P.nome+" › "+a.n,pj:pid,at:a.id,i})}))});
   marcos.sort((a,b)=>a.d.localeCompare(b.d));
   const nmG=k=>k.startsWith("c:")?(CATS[k.slice(2)]?"Interno · "+CATS[k.slice(2)]:"Sem projeto"):((S.projetos[k]||{}).nome||"Sem projeto");
   const nConc=Object.values(S.cards).filter(c=>c&&!c.apagado&&c.sprint===sid&&c.estado==="conc").length;
   return '<div class="big2"><div><b>'+nConc+'</b><span>ações concluídas na sprint</span></div><div><b>'+marcos.length+'</b><span>marcos atingidos</span></div><div><b>'+Object.keys(grupos).length+'</b><span>projetos e frentes com entregas</span></div><div><b>'+conc.filter(([,c])=>c.res).length+'</b><span>entregas com resultado registrado</span></div></div>'+
-   (marcos.length?'<div class="pbox"><h2>Marcos atingidos</h2><div class="lista">'+marcos.map(m=>'<div class="it"><span class="vdia"><b>'+dm(m.d)+'</b><small>'+SEM[dow(m.d)]+'</small></span><span style="flex:1">'+esc(m.t)+'<small>'+esc(m.onde)+'</small></span></div>').join("")+'</div></div>':'')+
+   '<div class="pbox"><div class="ajh"><h2 style="margin:0">Marcos atingidos</h2>'+(ADMIN&&sid===S.cfg.sprint?'<button class="btn sm" data-a="mkadd">+ marco</button>':'')+'</div><p class="hint" style="margin:.2em 0 .5em">Acontecimentos importantes da sprint: contrato assinado, evento ou oficina realizados, prazo que venceu ou começou.</p>'+
+     (marcos.length?'<div class="lista">'+marcos.map(m=>{const ds='data-pj="'+m.pj+'" data-at="'+m.at+'" data-i="'+m.i+'"';return '<div class="it"><span class="vdia"><b>'+dm(m.d)+'</b><small>'+SEM[dow(m.d)]+'</small></span><span style="flex:1">'+(ADMIN?'<button class="lnk pacao" data-a="mkrev" '+ds+'>'+esc(m.t)+'</button>':esc(m.t))+'<small>'+esc(m.onde)+'</small></span>'+(ADMIN?'<button class="btn sm" data-a="mkoc" '+ds+' title="Não mostrar na Revisão (continua no cronograma do projeto)" aria-label="Tirar da Revisão">×</button>':'')+'</div>'}).join("")+'</div>':'<p class="empty">Nenhum marco registrado nesta sprint.</p>')+'</div>'+
    '<div class="pbox"><h2>Entregas por projeto</h2>'+(Object.keys(grupos).length?'<div class="cqgrid">'+Object.entries(grupos).sort((a,b)=>b[1].length-a[1].length).map(([k,L])=>'<div class="cqp"><div class="ajh"><b>'+esc(nmG(k))+'</b><span class="ajv">'+L.length+'</span></div><ul>'+L.slice(0,6).map(([cid,c])=>'<li>'+aBtn(cid,esc(c.t))+(c.res?'<small>→ '+esc(c.res)+'</small>':'')+'</li>').join("")+(L.length>6?'<li class="ct">e mais '+(L.length-6)+'</li>':'')+'</ul></div>').join("")+'</div>':'<div class="empty">Nenhuma ação concluída ainda.</div>')+'</div>'}
 /* passo 2 (complemento): tendência, estimado × real e qualidade do registro */
 function prevDe(sid){const sp=S.sprints[sid];if(!sp)return null;const snap=sp.compromisso;
@@ -2505,6 +2506,8 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     if(!$("veu").hidden)fechar();SEL=id;toast(TAB==="eu"?"Trazida pra sprint. Agora toque na grade pra encaixar.":"Trazida pra sprint. Encaixe na grade em Minha raia → Minha sprint.");return}
   case "novocomp":gComp(b.dataset.p);return;
   case "marcoed":gMarco(b.dataset.pj,b.dataset.at,b.dataset.i);return;
+  case "mkadd":case "mkrev":{if(b.dataset.a==="mkadd")gMarco("","","");else gMarco(b.dataset.pj,b.dataset.at,b.dataset.i);const lb=$("mcT")&&$("mcT").closest("label").querySelector("span");if(lb)lb.innerHTML='O que aconteceu<span class="req">*</span>';if($("mcT"))$("mcT").placeholder="Contrato assinado, evento realizado…";if(b.dataset.a==="mkadd"&&$("mcD"))$("mcD").value=HOJE;return}
+  case "mkoc":{const pj=b.dataset.pj,at=b.dataset.at,i=+b.dataset.i;salvaMarcos(pj,at,L=>{L[i]={...L[i],oc:true};return L});toast("Fora da Revisão (continua no cronograma do projeto).",0,()=>salvaMarcos(pj,at,L=>{L[i]={...L[i],oc:false};return L}));return}
   case "marcook":{let pj=b.dataset.pj,at=b.dataset.at;const i=b.dataset.i;if(!pj){const v=$("mcO").value;if(!v){$("mcErr").textContent="Escolha de onde é o marco.";return}[pj,at]=v.split("|")}
     const d=$("mcD").value,t=$("mcT").value.trim();if(!d||!t){$("mcErr").textContent="Preencha a data e o que vence.";return}
     salvaMarcos(pj,at,L=>{if(i!=="")L[+i]={...L[+i],data:d,t};else L.push({data:d,t});return L});fechar();toast(i!==""?"Marco corrigido":"Marco acrescentado");return}

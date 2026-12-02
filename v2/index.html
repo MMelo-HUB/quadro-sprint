@@ -1400,14 +1400,14 @@ function drawRev(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?
   const dest=c=>c.apagado||(c.tirada&&c.tirada.sprint===sid&&c.sprint!==sid)?"tirada":c.estado==="conc"?"conc":c.estado==="trav"?"trav":c.estado==="and"?"and":"nunca";
   const G={conc:[],and:[],trav:[],nunca:[],tirada:[]};plan.forEach(e=>G[dest(e[1])].push(e));
   const prev=plan.length?Math.round(G.conc.length/plan.length*100):0;
-  const np=all.filter(([,c])=>c.plan===false&&!catDe(c));const mel=all.filter(([,c])=>ehMel(c));const concH=hrs(all.filter(([,c])=>c.estado==="conc"));
+  const np=all.filter(([,c])=>c.plan===false&&!catDe(c));const mel=all.filter(([,c])=>ehMel(c));const hrsP=L=>todos().reduce((t,p)=>t+hrs(L.filter(([,c])=>ehDe(c,p.id))),0);const concH=hrsP(all.filter(([,c])=>c.estado==="conc"));
   const reservaTot=passada?0:todos().reduce((t,p)=>t+capS(p.id).reserva,0);
   const L=sprintsOrdem();const sel=L.length>1?'<label class="revsp">Ver <select data-revsp aria-label="Sprint da revisão">'+L.map(([id,x])=>'<option value="'+(id===atual?"":esc(id))+'"'+(id===sid?" selected":"")+'>'+esc((x.nome||nomeAuto(x.ini,x.fim))+(id===atual?" (atual)":""))+'</option>').join("")+'</select></label>':'';
   let h='<div class="ptop"><div><h1>Revisão da sprint</h1><div class="sub">'+esc(sp.nome||"")+' · '+fDia(sp.ini)+' a '+fDia(sp.fim)+(passada?' · <b>sprint encerrada: só leitura</b>':snap?'':' · <b>compromisso ainda não fechado: usando o que foi marcado como planejado</b>')+'</div></div>'+sel+'</div>';
   h+='<div class="big2"><div><b>'+prev+'%</b><span>previsibilidade: '+G.conc.length+' de '+plan.length+' ações do compromisso concluídas</span></div>'+
-    '<div><b>'+concH+'h</b><span>produção: tudo o que foi concluído, inclusive o não planejado</span></div>'+
-    '<div><b>'+hrs(np)+'h</b><span>fora da planning ('+np.length+' '+(np.length===1?'ação':'ações')+')'+(passada?'':' · reserva da equipe: '+reservaTot+'h')+'</span></div>'+
-    '<div><b>'+hrs(mel)+'h</b><span>melhoria contínua e capacitação ('+mel.length+' ações)</span></div></div>';
+    '<div><b>'+fh(concH)+'h</b><span>produção: tudo o que foi concluído, inclusive o não planejado (somando o tempo de cada pessoa)</span></div>'+
+    '<div><b>'+fh(hrsP(np))+'h</b><span>fora da planning ('+np.length+' '+(np.length===1?'ação':'ações')+')'+(passada?'':' · reserva da equipe: '+reservaTot+'h')+'</span></div>'+
+    '<div><b>'+fh(hrsP(mel))+'h</b><span>melhoria contínua e capacitação ('+mel.length+' ações)</span></div></div>';
   const tot=plan.length||1;const segs=[["s-ok","conc","concluídas","concluída"],["s-and","and","em andamento","em andamento"],["s-trav","trav","travadas","travada"],["s-nunca","nunca","não iniciadas","não iniciada"],["s-no","tirada","tiradas da sprint","tirada da sprint"]];
   h+='<div class="pbox"><h2>O que aconteceu com o planejado</h2><div class="trilho" style="height:1.8em">'+segs.map(([k,g])=>G[g].length?'<i class="'+k+'" style="width:'+(G[g].length/tot*100)+'%"></i>':'').join("")+'</div><div class="leg">'+segs.map(([k,g,l,l1])=>'<span><i class="'+k+'"></i>'+G[g].length+' '+(G[g].length===1?l1:l)+'</span>').join("")+'</div></div>';
   if(!passada)h+='<div class="pbox"><h2>Uso do tempo de cada um</h2>'+barrasUso("rev")+LEGUSO+'</div>';

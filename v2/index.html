@@ -1097,11 +1097,16 @@ function trilhoUso(p){const C=capS(p);const my=C.my;const h=f=>hrs(my.filter(([,
 const LEGUSO='<div class="leg"><span><i class="s-rit"></i>ritos da equipe</span><span><i class="s-comp"></i>compromissos de cada um (Minha raia)</span><span><i class="s-ok"></i>concluído</span><span><i class="s-and"></i>planejado em aberto</span><span><i class="s-trav"></i>travado</span><span><i class="s-mel"></i>melhoria ou capacitação</span><span><i class="s-np"></i>fora da planning</span><span><i style="background:var(--ink);width:3px"></i>limite de 80%</span><span><i style="background:var(--bg)"></i>reserva e tempo livre</span></div>';
 /* uso do tempo com os bolsistas recolhidos no responsável (somados) ou abertos (um por linha) */
 const ABERTOS=new Set();
+/* escala comum: cada barra mede o tempo em relação à capacidade da própria pessoa, e todas usam a mesma régua (R = maior uso/capacidade da tela), então a linha de 80% fica no mesmo lugar para todos */
+let USO_R=1,USOAB=false;
+document.addEventListener("toggle",e=>{if(e.target&&e.target.id==="usoDet")USOAB=e.target.open},true);
+const usoRazao=ids=>{const Ts=ids.map(trilhoUso);const total=Ts.reduce((t,T)=>t+T.C.total,0);const usado=Ts.reduce((t,T)=>t+T.seg.reduce((a,s)=>a+s[1],0),0);return total?usado/total:0};
 function usoSoma(ids){const Ts=ids.map(trilhoUso);const seg=Ts[0].seg.map((s,i)=>[s[0],Ts.reduce((t,T)=>t+T.seg[i][1],0),s[2]]);
-  const total=Ts.reduce((t,T)=>t+T.C.total,0),reserva=Ts.reduce((t,T)=>t+T.C.reserva,0),folga=Ts.reduce((t,T)=>t+T.C.folga,0);const tot=Math.max(total,seg.reduce((t,s)=>t+s[1],0))||1;
+  const total=Ts.reduce((t,T)=>t+T.C.total,0),reserva=Ts.reduce((t,T)=>t+T.C.reserva,0),folga=Ts.reduce((t,T)=>t+T.C.folga,0);const tot=(total*USO_R)||Math.max(1,seg.reduce((t,s)=>t+s[1],0));
   return {seg,total,folga,html:'<div class="trilho">'+seg.map(([k,v,l])=>v?'<i class="'+k+'" style="width:'+(v/tot*100)+'%" title="'+l+': '+v+'h"></i>':'').join("")+'<span class="meta" style="left:'+((total-reserva)/tot*100)+'%" title="limite de 80%"></span></div>'}}
 function barrasUso(modo){const v=U=>{const pl=U.seg.slice(1).reduce((t,s)=>t+s[1],0);return modo==="painel"?U.seg.slice(2).reduce((t,s)=>t+s[1],0)+'h em ações · '+U.folga+'h de folga':pl+'h de '+U.total+'h'};
   const linha=(r,U,bol)=>'<div class="br'+(bol?" bol":"")+'"><span class="nm">'+r+'</span>'+U.html+'<span class="v">'+v(U)+'</span></div>';let h="";
+  USO_R=Math.max(1,...S.pessoas.map(p=>usoRazao([p.id])),...bolsistas().map(b=>usoRazao([b.id])),...S.pessoas.map(p=>usoRazao([p.id,...bolsistas().filter(b=>b.resp===p.id).map(b=>b.id)])));
   const TEMBOL=S.pessoas.some(p=>bolsistas().some(b=>b.resp===p.id));S.pessoas.forEach(p=>{const bs=bolsistas().filter(b=>b.resp===p.id);
     if(!bs.length){h+=linha((TEMBOL?'<span class="tog esp"></span>':"")+esc(p.n),usoSoma([p.id]));return}
     const ab=ABERTOS.has(p.id);const tg='<button class="tog" data-tog="'+esc(p.id)+'" aria-expanded="'+ab+'" title="'+(ab?"Recolher os bolsistas":"Mostrar os bolsistas separados")+'">'+(ab?"▾":"▸")+'</button>';
@@ -1484,7 +1489,7 @@ function drawRev(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?
   const tot=plan.length||1;const segs=[["s-ok","conc","concluídas","concluída"],["s-and","and","em andamento","em andamento"],["s-trav","trav","travadas","travada"],["s-nunca","nunca","não iniciadas","não iniciada"],["s-no","tirada","tiradas da sprint","tirada da sprint"]];
   h+='<div class="pbox"><h2>O que aconteceu com o planejado</h2><div class="trilho" style="height:1.8em">'+segs.map(([k,g])=>G[g].length?'<i class="'+k+'" style="width:'+(G[g].length/tot*100)+'%"></i>':'').join("")+'</div><div class="leg">'+segs.map(([k,g,l,l1])=>'<span><i class="'+k+'"></i>'+G[g].length+' '+(G[g].length===1?l1:l)+'</span>').join("")+'</div></div>';
   h+=revNumeros(sid,passada);
-  if(!passada)h+='<details class="pbox"><summary><h2 style="display:inline">Uso do tempo de cada um</h2></summary>'+barrasUso("rev")+LEGUSO+'</details>';
+  if(!passada)h+='<details class="pbox" id="usoDet"'+(USOAB?' open':'')+'><summary><h2 style="display:inline">Uso do tempo de cada um</h2></summary>'+barrasUso("rev")+LEGUSO+'</details>';
   const pend=[...G.and,...G.trav,...G.nunca];
   h+=pendHtml(pend,sid,passada);
   if(G.tirada.length)h+='<div class="pbox"><h2>Tiradas da sprint ('+G.tirada.length+')</h2><div class="lista">'+G.tirada.map(([id,c])=>'<div class="it"><span>'+esc(c.t)+'<small>'+esc(nome(c.dono))+' · motivo: '+esc(motivoDe(id)||"sem justificativa")+'</small></span></div>').join("")+'</div></div>';

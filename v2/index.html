@@ -98,6 +98,9 @@ select.alerta{border-color:var(--orange)!important;box-shadow:0 0 0 3px var(--or
 .rtopo{position:sticky;top:var(--toph,56px);z-index:20;background:var(--bg,#f4f6fa);padding:.45em 0 .2em;margin-bottom:.6em;box-shadow:0 6px 8px -8px rgba(0,20,60,.35);display:flex;gap:.6em;align-items:center;flex-wrap:wrap}.rtopo .rnav{margin:0;flex-wrap:nowrap}.rtopo .rpassos{margin:0;flex:1 1 520px}
 .s-okd{background:#86efac}.rdtb{font-size:.55em;color:#15803d}.rdtt{display:flex;height:.6em;margin:.3em 0 .4em}.rdt{cursor:pointer;transition:box-shadow .15s,transform .15s;position:relative}.rdt:hover{box-shadow:0 4px 14px rgba(0,20,60,.15);transform:translateY(-1px)}.rdtv{display:block;margin-top:.3em;font-size:.72em;color:var(--blue,#2563eb);font-weight:700}
 .rdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.4em 1em;max-height:65vh;overflow:auto}.rdp .sub2{margin:.6em 0 .2em}
+.tcel{position:relative;align-self:stretch;display:flex;align-items:center;min-width:0}.tcel .trilho{flex:1}
+.meta2{position:absolute;top:-.3em;bottom:-.3em;width:3px;margin-left:-1px;background:var(--ink);z-index:2;cursor:help}.barras .br:first-child .meta2{top:0}.barras .br:last-of-type .meta2{bottom:0}
+.tipf{position:fixed;z-index:1100;pointer-events:none;background:var(--ink,#0b1a33);color:#fff;font-size:.8em;font-weight:600;padding:.35em .65em;border-radius:7px;box-shadow:0 4px 14px rgba(0,20,60,.3);white-space:nowrap}
 .rok{color:#16a34a}.rresol{margin:.4em 0}.rresol summary{cursor:pointer;font-size:.85em;color:#16a34a;font-weight:700}.rmit{color:#067647}
 .rrec{display:flex;align-items:center;gap:.6em}.rrec .trilho{flex:1;height:.9em}
 .cfgraf{display:flex;align-items:flex-end;gap:.35em;height:10em;padding:.4em 0}.cfm{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;gap:.15em}.cfb{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}.cfb i{display:block;width:40%;border-radius:4px 4px 0 0}.cfb i.ex{background:#1e3a8a}.cfb i.ok{background:#16a34a}.cfm small{font-size:.7em;color:var(--muted)}.cfm span{font-size:.7em;font-weight:800}
@@ -1099,12 +1102,18 @@ const LEGUSO='<div class="leg"><span><i class="s-rit"></i>ritos da equipe</span>
 const ABERTOS=new Set();
 /* escala comum: cada barra mede o tempo em relação à capacidade da própria pessoa, e todas usam a mesma régua (R = maior uso/capacidade da tela), então a linha de 80% fica no mesmo lugar para todos */
 let USO_R=1,USOAB=false;
+/* balão flutuante para qualquer elemento com data-tip */
+(function(){const tp=document.createElement("div");tp.className="tipf";tp.hidden=true;document.body.appendChild(tp);
+  document.addEventListener("mousemove",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(!el){tp.hidden=true;return}tp.textContent=el.dataset.tip;tp.hidden=false;
+    const w=tp.offsetWidth,h=tp.offsetHeight;tp.style.left=Math.min(innerWidth-w-8,e.clientX+12)+"px";tp.style.top=(e.clientY-h-12<4?e.clientY+16:e.clientY-h-12)+"px"});
+  document.addEventListener("scroll",()=>{tp.hidden=true},true)})();
 document.addEventListener("toggle",e=>{if(e.target&&e.target.id==="usoDet")USOAB=e.target.open},true);
 const usoRazao=ids=>{const Ts=ids.map(trilhoUso);const total=Ts.reduce((t,T)=>t+T.C.total,0);const usado=Ts.reduce((t,T)=>t+T.seg.reduce((a,s)=>a+s[1],0),0);return total?usado/total:0};
 function usoSoma(ids){const Ts=ids.map(trilhoUso);const seg=Ts[0].seg.map((s,i)=>[s[0],Ts.reduce((t,T)=>t+T.seg[i][1],0),s[2]]);
   const total=Ts.reduce((t,T)=>t+T.C.total,0),reserva=Ts.reduce((t,T)=>t+T.C.reserva,0),folga=Ts.reduce((t,T)=>t+T.C.folga,0);const tot=(total*USO_R)||Math.max(1,seg.reduce((t,s)=>t+s[1],0));
-  return {seg,total,folga,html:'<div class="trilho">'+seg.map(([k,v,l])=>v?'<i class="'+k+'" style="width:'+(v/tot*100)+'%" title="'+l+': '+v+'h"></i>':'').join("")+'<span class="meta" style="left:'+((total-reserva)/tot*100)+'%" title="limite de 80%"></span></div>'}}
-function barrasUso(modo){const v=U=>{const pl=U.seg.slice(1).reduce((t,s)=>t+s[1],0);return modo==="painel"?U.seg.slice(2).reduce((t,s)=>t+s[1],0)+'h em ações · '+U.folga+'h de folga':pl+'h de '+U.total+'h'};
+  const pc=v=>total?Math.round(v/total*100):0;
+  return {seg,total,folga,html:'<div class="tcel"><div class="trilho">'+seg.map(([k,v,l])=>v?'<i class="'+k+'" style="width:'+(v/tot*100)+'%" data-tip="'+esc(l)+': '+fh(v)+'h · '+pc(v)+'% das '+fh(total)+'h"></i>':'').join("")+'</div><span class="meta2" style="left:'+((total-reserva)/tot*100)+'%" data-tip="limite de 80%: '+fh(total-reserva)+'h de '+fh(total)+'h"></span></div>'}}
+function barrasUso(modo){const v=U=>{const pl=U.seg.slice(1).reduce((t,s)=>t+s[1],0);return modo==="painel"?U.seg.slice(2).reduce((t,s)=>t+s[1],0)+'h em ações · '+U.folga+'h de folga':fh(pl)+'h previstas para '+fh(U.total)+'h'};
   const linha=(r,U,bol)=>'<div class="br'+(bol?" bol":"")+'"><span class="nm">'+r+'</span>'+U.html+'<span class="v">'+v(U)+'</span></div>';let h="";
   USO_R=Math.max(1,...S.pessoas.map(p=>usoRazao([p.id])),...bolsistas().map(b=>usoRazao([b.id])),...S.pessoas.map(p=>usoRazao([p.id,...bolsistas().filter(b=>b.resp===p.id).map(b=>b.id)])));
   const TEMBOL=S.pessoas.some(p=>bolsistas().some(b=>b.resp===p.id));S.pessoas.forEach(p=>{const bs=bolsistas().filter(b=>b.resp===p.id);

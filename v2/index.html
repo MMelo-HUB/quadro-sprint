@@ -104,6 +104,8 @@ select.alerta{border-color:var(--orange)!important;box-shadow:0 0 0 3px var(--or
 .tcel{position:relative;align-self:stretch;display:flex;align-items:center;min-width:0}.tcel .trilho{flex:1}
 .meta2{position:absolute;top:-.35em;bottom:-.35em;width:3px;margin-left:-1px;background:repeating-linear-gradient(to bottom,var(--ink) 0 5px,transparent 5px 9px);background-attachment:fixed;z-index:2;cursor:help}.barras .br:first-child .meta2{top:0}.barras .br:last-of-type .meta2{bottom:0}
 .tipf{position:fixed;z-index:1100;pointer-events:none;background:var(--ink,#0b1a33);color:#fff;font-size:.8em;font-weight:600;padding:.35em .65em;border-radius:7px;box-shadow:0 4px 14px rgba(0,20,60,.3);white-space:nowrap}
+.rpassos button.emb{opacity:.5;background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(120,130,150,.07) 8px 16px)}.embs{display:inline-block;margin-left:.35em;font-style:normal;font-size:.68em;font-weight:800;text-transform:uppercase;letter-spacing:.03em;background:#fde68a;color:#78350f;border-radius:99px;padding:.05em .5em;vertical-align:middle}
+.emba{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:10px;padding:.7em 1em;margin-bottom:.8em}.embc{opacity:.35;filter:grayscale(.7);pointer-events:none;user-select:none}
 .rok{color:#16a34a}.rresol{margin:.4em 0}.rresol summary{cursor:pointer;font-size:.85em;color:#16a34a;font-weight:700}.rmit{color:#067647}
 .rrec{display:flex;align-items:center;gap:.6em}.rrec .trilho{flex:1;height:.9em}
 .cfgraf{display:flex;align-items:flex-end;gap:.35em;height:10em;padding:.4em 0}.cfm{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;gap:.15em}.cfb{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}.cfb i{display:block;width:40%;border-radius:4px 4px 0 0}.cfb i.ex{background:#1e3a8a}.cfb i.ok{background:#16a34a}.cfm small{font-size:.7em;color:var(--muted)}.cfm span{font-size:.7em;font-weight:800}
@@ -1513,12 +1515,14 @@ function drawRev(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?
   if(G.tirada.length)h+='<div class="pbox"><h2>Tiradas da sprint ('+G.tirada.length+')</h2><div class="lista">'+G.tirada.map(([id,c])=>'<div class="it"><span>'+esc(c.t)+'<small>'+esc(nome(c.dono))+' · motivo: '+esc(motivoDe(id)||"sem justificativa")+'</small></span></div>').join("")+'</div></div>';
   const st=Math.min(RPASSOS.length-1,Math.max(0,sp.rstep||0));
   const nav='<div class="rnav">'+(ADMIN?'<button class="btn" data-a="rant">← Voltar</button>'+(st<RPASSOS.length-1?'<button class="btn or big" data-a="rprox">Próximo passo →</button>':''):'')+'</div>';
-  const bar='<div class="passos rpassos" style="--n:'+RPASSOS.length+'">'+RPASSOS.map((x,i)=>'<button class="'+(i===st?"on":i<st?"ok":"")+'" data-rs="'+i+'"'+(ADMIN?'':' disabled')+'><b>'+(i+1)+'</b><span>'+x[0]+'</span></button>').join("")+'</div>';
-  const corpo={conq:()=>revConquistas(sid),num:()=>h,cont:()=>revContratos(sid),radar:()=>revRadar(),comb:()=>revComb(sid),retro:()=>drawRetro(sid,passada)}[RPASSOS[st][1]]();
+  const bar='<div class="passos rpassos" style="--n:'+RPASSOS.length+'">'+RPASSOS.map((x,i)=>'<button class="'+(i===st?"on":i<st?"ok":"")+(REMB.has(x[1])?" emb":"")+'" data-rs="'+i+'"'+(ADMIN?'':' disabled')+(REMB.has(x[1])?' title="Ainda sem dados no quadro: em breve"':'')+'><b>'+(i+1)+'</b><span>'+x[0]+(REMB.has(x[1])?' <em class="embs">em breve</em>':'')+'</span></button>').join("")+'</div>';
+  const corpo={conq:()=>revConquistas(sid),num:()=>h,cont:()=>revContratos(sid),radar:()=>'<div class="emba"><b>Em breve.</b> Produção por linha, conformidade, funil de vendas e ações do EPA ainda não têm dados completos no quadro. Passam a funcionar a partir das próximas revisões.</div><div class="embc">'+revRadar()+'</div>',comb:()=>revComb(sid),retro:()=>drawRetro(sid,passada)}[RPASSOS[st][1]]();
   return hd+'<div class="rtopo">'+bar+nav+'</div>'+corpo}
 /* passos da Revisão. Contratos fica fora por enquanto (dados ainda sendo confirmados com os responsáveis); pra voltar, inclua ["Contratos","cont"] depois de "Sprint em números". */
 const RPASSOS=[["Conquistas","conq"],["Sprint em números","num"],["Radar da Setorial","radar"],["Combinados","comb"],["Retrospectiva","retro"]];
 const DUR_REV=45*60;
+/* passos ainda sem dados: aparecem apagados com o selo "em breve" e o Voltar/Próximo pula por eles */
+const REMB=new Set(["radar"]);const rPula=(st,dir)=>{let n=st+dir;while(n>0&&n<RPASSOS.length-1&&REMB.has(RPASSOS[n][1]))n+=dir;return Math.max(0,Math.min(RPASSOS.length-1,n))};
 const revSid=()=>REVSID&&S.sprints[REVSID]?REVSID:S.cfg.sprint;
 /* passo 1: conquistas da sprint (entregas concluídas e marcos atingidos) */
 function revConquistas(sid){const sp=S.sprints[sid];if(!sp)return "";const ate=sp.fim<HOJE?sp.fim:HOJE;
@@ -2442,8 +2446,8 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "edcanc":if(VOLTA){const v=VOLTA;VOLTA=null;v()}else fechar();return;
   case "bkver":gBkVer(id,b.dataset.bk);return;
   case "bkat":gBacklog(id,undefined,b.dataset.at);return;
-  case "rant":{const sid=revSid();const sp=S.sprints[sid];if(sp)DB.set("sprints",sid,{rstep:Math.max(0,(sp.rstep||0)-1)});return}
-  case "rprox":{const sid=revSid();const sp=S.sprints[sid];if(sp)DB.set("sprints",sid,{rstep:Math.min(RPASSOS.length-1,(sp.rstep||0)+1)});scrollTo({top:0});return}
+  case "rant":{const sid=revSid();const sp=S.sprints[sid];if(sp)DB.set("sprints",sid,{rstep:rPula((sp.rstep||0),-1)});return}
+  case "rprox":{const sid=revSid();const sp=S.sprints[sid];if(sp)DB.set("sprints",sid,{rstep:rPula((sp.rstep||0),1)});scrollTo({top:0});return}
   case "rtimer":{const sid=revSid();const t=(S.sprints[sid]||{}).rtimer||{};DB.set("sprints",sid,{rtimer:t.t0?{acc:(t.acc||0)+(Date.now()-t.t0)/1000,t0:null}:{acc:t.acc||0,t0:Date.now()}});return}
   case "rtzero":DB.set("sprints",revSid(),{rtimer:{acc:0,t0:null}});return;
   case "rcsel":RCONT=b.dataset.k;render();scrollTo({top:0});return;

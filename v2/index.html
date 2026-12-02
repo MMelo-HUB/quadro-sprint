@@ -964,7 +964,8 @@ function drawEu(){
   if(!MEU||!S.pessoas.find(p=>p.id===MEU))return '<div class="eu"><div class="euh"><h1>Quem é você?</h1></div><div class="pick">'+S.pessoas.map(p=>'<button data-eu="'+esc(p.id)+'">'+esc(p.n)+'</button>').join("")+'</div></div>';
   const s=dstate();let av="";
   if(s.fase==="vez"){const v=s.pres[s.vez];av=v===MEU?'<div class="aviso sua">É a sua vez · '+PERG[s.q][0]+'</div>':'<div class="aviso">Daily acontecendo · vez de '+esc(nome(v))+'</div>'}
-  return (PLVOLTA?'<div class="plvolta"><span><b>Planning · passo '+(PLVOLTA.passo+1)+'</b> · editando a sprint de '+esc(nome(MEU))+'</span><button class="btn pri" data-a="planvolta">← Voltar para a Planning</button></div>':'')+'<div class="eu"><div class="euh"><div><div class="d">'+SEMX[dow(HOJE)]+' '+dm(HOJE)+(sprint()?' · '+esc(sprint().nome||""):'')+'</div><h1>'+esc(nome(MEU))+'</h1></div>'+
+  const RITO={rev:"Revisão",plan:"Planning",daily:"Daily",painel:"Painel"};const rito=PLVOLTA?(RITO[PLVOLTA.tab]||"Planning"):"";
+  return (PLVOLTA?'<div class="plvolta"><span><b>'+rito+(PLVOLTA.tab==="rev"||PLVOLTA.tab==="plan"||!PLVOLTA.tab?' · passo '+(PLVOLTA.passo+1):'')+'</b> · editando a sprint de '+esc(nome(MEU))+'</span><button class="btn pri" data-a="planvolta">← Voltar para '+(rito==="Painel"?"o ":"a ")+rito+'</button></div>':'')+'<div class="eu"><div class="euh"><div><div class="d">'+SEMX[dow(HOJE)]+' '+dm(HOJE)+(sprint()?' · '+esc(sprint().nome||""):'')+'</div><h1>'+esc(nome(MEU))+'</h1></div>'+
     '<div style="display:flex;gap:.5em;align-items:center;flex-wrap:wrap"><span class="seg"><button class="'+(EUMODO==="hoje"?"on":"")+'" data-eumodo="hoje">Hoje</button><button class="'+(EUMODO==="sprint"?"on":"")+'" data-eumodo="sprint">Minha sprint</button></span>'+(FIXO&&!ADMIN?'':'<button class="btn sm" data-eu="">Trocar pessoa</button>')+'</div></div>'+av+
     (!sprint()?'<div class="empty">Nenhuma sprint cadastrada.</div>':EUMODO==="sprint"?verSprintDe():kanban(MEU,null)+bolsKanban(MEU,null))+'</div>'}
 let EUVER=null;
@@ -2404,10 +2405,10 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "prioset":if(precisa()){const v=+b.dataset.v||4;DB.set("cards",id,{pri:v,pv:2,atualizado:Date.now()});PRSEL=null;render();toast("Prioridade: "+PRIS[v-1][1]+".")}return;
   case "hrok":{const v=+String($("hrV").value).replace(",",".");if(!(v>=0)){$("hrErr").textContent="Use um número, por exemplo 2 ou 1,5.";return}DB.set("cards",id,{hreal:Math.round(v*100)/100,atualizado:Date.now()});fechar();toast("Horas registradas: "+fhr(v)+".");return}
   case "menu":if(precisa())gMenu(id);return;
-  case "planraia":if(!ADMIN)return;PLVOLTA={passo:(sprint()||{}).pstep||0,meu:PLVOLTA?PLVOLTA.meu:MEU};MEU=b.dataset.p;EUMODO="sprint";TAB="eu";try{history.replaceState(null,"","#eu")}catch(er){}render();scrollTo(0,0);return;
+  case "planraia":if(!ADMIN)return;{const de=PLVOLTA?PLVOLTA.tab:TAB;const sp=S.sprints[revSid()]||sprint()||{};PLVOLTA={tab:de,passo:de==="rev"?(sp.rstep||0):(sprint()||{}).pstep||0,meu:PLVOLTA?PLVOLTA.meu:MEU,sy:scrollY}}MEU=b.dataset.p;EUMODO="sprint";TAB="eu";try{history.replaceState(null,"","#eu")}catch(er){}render();scrollTo(0,0);return;
   case "pllido":{if(!ADMIN)return;const sp=sprint();if(!sp)return;const L={...(sp.plidos||{})};const q=sp.pleitor&&pessoa(sp.pleitor)?sp.pleitor:null;if(!q)return;L[q]=!L[q];DB.set("sprints",S.cfg.sprint,{plidos:L});return}
   case "plprox":{if(!ADMIN)return;const sp=sprint();if(!sp)return;const PS=S.pessoas;const L={...(sp.plidos||{})};const q=sp.pleitor&&pessoa(sp.pleitor)?sp.pleitor:null;if(q)L[q]=true;const i=q?PS.findIndex(p=>p.id===q):-1;let nx=null;for(let k=1;k<=PS.length;k++){const p=PS[(i+k)%PS.length];if(!L[p.id]){nx=p.id;break}}DB.set("sprints",S.cfg.sprint,{plidos:L,...(nx?{pleitor:nx}:{})});scrollTo(0,0);return}
-  case "planvolta":if(PLVOLTA){MEU=PLVOLTA.meu;PLVOLTA=null}TAB="plan";try{history.replaceState(null,"","#plan")}catch(er){}render();scrollTo(0,0);return;
+  case "planvolta":{const pv=PLVOLTA||{};if(PLVOLTA){MEU=PLVOLTA.meu;PLVOLTA=null}TAB=pv.tab||"plan";try{history.replaceState(null,"","#"+TAB)}catch(er){}render();scrollTo(0,pv.sy||0);return}
   case "trav":if(precisa())gTravar(id);return;
   case "travok":{const txt=$("tvTxt").value.trim(),aj=$("tvAj").value,k=$("tvK").value.trim();
     if(!txt){$("tvErr").textContent="Escreva o que está travando.";$("tvTxt").focus();return}

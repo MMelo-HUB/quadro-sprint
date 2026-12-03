@@ -107,7 +107,7 @@ select.alerta{border-color:var(--orange)!important;box-shadow:0 0 0 3px var(--or
 .per{margin:.35em 0 .1em}.perl{font-size:.78em;margin-bottom:.25em}.perd{display:flex;flex-wrap:wrap;gap:3px}
 .pd{border:1px solid var(--line,#d5dbe5);background:#fff;border-radius:6px;min-width:2.1em;padding:.05em .2em;font:inherit;font-size:.72em;font-weight:700;line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center}.pd small{font-size:.75em;font-weight:600;color:var(--muted)}
 .pd.ok{background:#16a34a;border-color:#16a34a;color:#fff}.pd.ok small{color:#dcfce7}.pd.falta{border-color:#fca5a5;color:#b91c1c;background:#fff5f5}.pd.hj{border:2px solid var(--blue,#2563eb)}.pd.fut{color:var(--muted)}.pd:disabled{cursor:default}
-.pd.pula{text-decoration:line-through;color:var(--muted);background:repeating-linear-gradient(135deg,#f1f5f9 0 4px,#fff 4px 8px);border-style:dashed}.pd.ok.dif{background:#15803d;box-shadow:inset 0 -3px 0 #fbbf24}.permais{color:#b45309}.tempoja{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:.5em .7em;color:#166534}.rcbox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5em .7em;margin:.1em 0 .5em}.rclin{display:flex;flex-wrap:wrap;align-items:center;gap:.5em;margin:.35em 0;font-size:.92em}.rclin>span:first-child{font-weight:700;color:var(--muted);min-width:7.5em}.rclin input[type=number]{width:4.5em}.rcdias{display:flex;gap:.3em}.rcdias label{position:relative;width:2.1em;height:2.1em;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:1px solid var(--line);cursor:pointer;font-weight:700;font-size:.85em}.rcdias label:has(input:checked){background:var(--blue);border-color:var(--blue);color:#fff}.rcdias input{position:absolute;opacity:0;pointer-events:none}.rcfim{align-items:flex-start}.rcfim>span:first-child{padding-top:.3em}.rcops{display:flex;flex-direction:column;gap:.35em}.rcfim label{display:flex;align-items:center;gap:.4em}.rcfim input[type=date]{width:auto}.rcres{margin:.3em 0 .5em;font-size:.88em;color:var(--ok);font-weight:600}.tempook{margin:.3em 0 0;font-size:.85em;font-weight:700;color:#15803d;min-height:1.2em}.tempook.no{color:var(--no)}.perh{margin-top:.35em}.perh.on{background:#16a34a;color:#fff;border-color:#16a34a}.tag.pertag{background:#e0f2fe;color:#075985}.perprev{background:#f0f9ff;border-radius:8px;padding:.5em .7em;font-size:.9em}
+.pd.pula{text-decoration:line-through;color:var(--muted);background:repeating-linear-gradient(135deg,#f1f5f9 0 4px,#fff 4px 8px);border-style:dashed}.pd.ok.dif{background:#15803d;box-shadow:inset 0 -3px 0 #fbbf24}.permais{color:#b45309}.tempoja{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:.5em .7em;color:#166534}.rcbox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5em .7em;margin:.1em 0 .5em}.rclin{display:flex;flex-wrap:wrap;align-items:center;gap:.5em;margin:.35em 0;font-size:.92em}.rclin>span:first-child{font-weight:700;color:var(--muted);min-width:7.5em}.rclin input[type=number]{width:4.5em}.rcdias{display:flex;gap:.3em}.rcdias label{position:relative;width:2.1em;height:2.1em;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:1px solid var(--line);cursor:pointer;font-weight:700;font-size:.85em}.rcdias label:has(input:checked){background:var(--blue);border-color:var(--blue);color:#fff}.rcdias input{position:absolute;opacity:0;pointer-events:none}.rcfim{align-items:flex-start}.rcfim>span:first-child{padding-top:.3em}.rcops{display:flex;flex-direction:column;gap:.35em}.rcfim label{display:flex;align-items:center;gap:.4em}.rcfim input[type=date]{width:auto}.rcres{margin:.3em 0 .5em;font-size:.88em;color:var(--ok);font-weight:600}.rtrep{text-align:left;white-space:normal;max-width:17em;font-weight:600}.tempook{margin:.3em 0 0;font-size:.85em;font-weight:700;color:#15803d;min-height:1.2em}.tempook.no{color:var(--no)}.perh{margin-top:.35em}.perh.on{background:#16a34a;color:#fff;border-color:#16a34a}.tag.pertag{background:#e0f2fe;color:#075985}.perprev{background:#f0f9ff;border-radius:8px;padding:.5em .7em;font-size:.9em}
 .rpassos button.emb{opacity:.5;background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(120,130,150,.07) 8px 16px)}.embs{display:inline-block;margin-left:.35em;font-style:normal;font-size:.68em;font-weight:800;text-transform:uppercase;letter-spacing:.03em;background:#fde68a;color:#78350f;border-radius:99px;padding:.05em .5em;vertical-align:middle}
 .emba{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:10px;padding:.7em 1em;margin-bottom:.8em}.embc{opacity:.35;filter:grayscale(.7);pointer-events:none;user-select:none}
 @media(min-width:900px){.passos.p6{grid-template-columns:repeat(6,minmax(0,1fr))}}.pan{color:#b45309!important;font:inherit!important;font-weight:800!important;font-size:1em!important}
@@ -1135,25 +1135,30 @@ const fh=n=>String(n).replace(".",",");
 const RITOS0=[{n:"Daily",q:"dia",dow:1,oc:"u",hora:"11:30",min:15,quem:"daily"},{n:"Planning",q:"sprint",dow:5,oc:"1",hora:"10:30",min:90,quem:"todos"},{n:"Revisão e Retrospectiva",q:"sprint",dow:3,oc:"u",hora:"16:00",min:60,quem:"todos"}];
 const DOWTX={1:"segunda",2:"terça",3:"quarta",4:"quinta",5:"sexta"};
 /* ritos antigos (só texto) ganham dia da semana a partir do texto */
-const ritoOk=r=>{if(r.dow)return r;const t=String(r.dia||"").toLowerCase();const d=+(Object.entries(DOWTX).find(([,v])=>t.includes(v))||[1])[0];return {...r,q:r.q==="dia"?"dia":"sprint",dow:d,oc:"u"}};
+const ritoOk=r=>{if(r.dow||r.q==="rr")return r;const t=String(r.dia||"").toLowerCase();const d=+(Object.entries(DOWTX).find(([,v])=>t.includes(v))||[1])[0];return {...r,q:r.q==="dia"?"dia":"sprint",dow:d,oc:"u"}};
 const expd=()=>({m:(S.cfg.exp&&S.cfg.exp.m)||"08:00",t:(S.cfg.exp&&S.cfg.exp.t)||"13:00",n:(S.cfg.exp&&S.cfg.exp.n)||"18:00"});
 const hmin=x=>{const [h,m]=String(x||"").split(":").map(Number);return (h||0)*60+(m||0)};
 const slotMin=pt=>{const E=expd();return hmin([E.m,E.t,E.n][turnoDe(pt)])+(pt%SPT)*30};
 const slotHora=pt=>{const m=slotMin(pt);return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
 /* ritosBase = o padrão de todas as sprints; ritos = o que vale na sprint atual (Planning e Revisão podem ter data própria em sp.agenda) */
 const ritosBase=()=>(Array.isArray(S.cfg.ritos)?S.cfg.ritos:RITOS0).map(ritoOk);
+const ritosDe=sp=>sp&&Array.isArray(sp.ritos)?sp.ritos.map(ritoOk):ritosBase();
+/* grava o padrão novo; antes, as sprints que já terminaram e ainda não guardaram os seus ritos ficam com os de até agora */
+function salvaRitos(R,extra){const velho=Array.isArray(S.cfg.ritos)?S.cfg.ritos:RITOS0;let n=0;
+  Object.entries(S.sprints).forEach(([sid,sp])=>{if(sp&&!sp.apagado&&!sp.futura&&sp.fim&&sp.fim<HOJE&&!Array.isArray(sp.ritos)){DB.set("sprints",sid,{ritos:velho});n++}});
+  DB.set("cfg","geral",{ritos:R,...(extra||{})});return n}
 const ritoNaSp=(r,sp)=>{const o=r.q==="sprint"&&sp&&sp.agenda&&sp.agenda[r.n];return o&&o.d?{...r,q:"datas",datas:[o.d],hora:o.hora||r.hora,min:+o.min||r.min,so:true}:r};
-const ritos=()=>{const sp=sprint();return ritosBase().map(r=>ritoNaSp(r,sp))};
+const ritos=()=>{const sp=sprint();return ritosDe(sp).map(r=>ritoNaSp(r,sp))};
 /* Planning, Revisão e outros ritos "uma vez por sprint" de uma sprint qualquer: quando é, e qual seria o padrão */
-const agendaDe=sp=>ritosBase().filter(r=>r.q==="sprint"&&r.n).map(r=>{const x=ritoNaSp(r,sp);const pd=ritoDias(r,sp)[0]||"";return {n:r.n,d:x.so?x.datas[0]:pd,hora:x.hora||"",min:+x.min||0,so:!!x.so,pd,ph:r.hora||"",pm:+r.min||0}});
+const agendaDe=sp=>ritosDe(sp).filter(r=>r.q==="sprint"&&r.n).map(r=>{const x=ritoNaSp(r,sp);const pd=ritoDias(r,sp)[0]||"";return {n:r.n,d:x.so?x.datas[0]:pd,hora:x.hora||"",min:+x.min||0,so:!!x.so,pd,ph:r.hora||"",pm:+r.min||0}});
 /* em que dias da sprint o rito acontece */
 /* "03/12, 14/01/2027" -> ["2026-12-03","2027-01-14"]; sem ano = a próxima ocorrência a partir de 60 dias atrás */
 function lerDatas(txt){const lim=addDias(HOJE,-60);return [...new Set(String(txt||"").split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);if(!m)return null;
   const dd=String(+m[1]).padStart(2,"0"),mm=String(+m[2]).padStart(2,"0");if(m[3])return (m[3].length===2?"20"+m[3]:m[3])+"-"+mm+"-"+dd;let a=+HOJE.slice(0,4);let d=a+"-"+mm+"-"+dd;if(d<lim)d=(a+1)+"-"+mm+"-"+dd;return d}).filter(Boolean))].sort()}
 const txtDatas=L=>(L||[]).map(d=>dm(d)+(d.slice(0,4)!==HOJE.slice(0,4)?"/"+d.slice(0,4):"")).join(", ");
 const OCX={"1":"1ª","2":"2ª","3":"3ª","4":"4ª",u:"última"};
-const ritoQuando=r=>(r.q==="datas"?"Datas marcadas: "+(txtDatas(r.datas)||"nenhuma"):r.q==="dia"?"Todo dia útil":r.q==="sem"?"Toda "+DOWTX[r.dow]:r.q==="mes"?OCX[r.oc||"1"]+" "+DOWTX[r.dow]+" do mês":OCX[r.oc||"u"]+" "+DOWTX[r.dow]+" da sprint");
-function ritoDias(r,sp0){const ds=sp0?diasUteis(sp0.ini,sp0.fim):diasSp();if(r.q==="dia")return ds;if(r.q==="datas")return ds.filter(d=>(r.datas||[]).includes(d));const L=ds.filter(d=>dow(d)===+r.dow);if(r.q==="sem")return L;
+const ritoQuando=r=>(r.q==="rr"?recTxt(r.rr)+((r.rr||{}).fim&&r.rr.fim!=="nunca"?" · "+recFimTxt(r.rr):""):r.q==="datas"?"Datas marcadas: "+(txtDatas(r.datas)||"nenhuma"):r.q==="dia"?"Todo dia útil":r.q==="sem"?"Toda "+DOWTX[r.dow]:r.q==="mes"?OCX[r.oc||"1"]+" "+DOWTX[r.dow]+" do mês":OCX[r.oc||"u"]+" "+DOWTX[r.dow]+" da sprint");
+function ritoDias(r,sp0){const ds=sp0?diasUteis(sp0.ini,sp0.fim):diasSp();if(r.q==="rr")return ds.filter(d=>caiEm(r.rr||{},d));if(r.q==="dia")return ds;if(r.q==="datas")return ds.filter(d=>(r.datas||[]).includes(d));const L=ds.filter(d=>dow(d)===+r.dow);if(r.q==="sem")return L;
   if(r.q==="mes")return L.filter(d=>r.oc==="u"?addDias(d,7).slice(5,7)!==d.slice(5,7):Math.ceil(+d.slice(8,10)/7)===+(r.oc||1));if(!L.length)return [];const n=r.oc==="u"?L.length:+(r.oc||1);return [L[Math.min(n,L.length)-1]]}
 /* que partes do dia (0-3 manhã, 4-7 tarde) o rito ocupa, pelo horário e pelo início de cada turno */
 function ritoPartes(r,marca){const hm=x=>{const [h,m]=String(x||"").split(":").map(Number);return (h||0)*60+(m||0)};if(!r.hora)return [];const E=expd();const ini=hm(r.hora),fim=ini+Math.max(1,+r.min||0);const L=[];
@@ -1607,7 +1612,7 @@ function fotoSprint(sid,em){const sp=S.sprints[sid]||{},comp=sp.compromisso||{};
   const uso={};const real=S.cards;S.cards=cards;try{todos().forEach(p=>{const T=trilhoUso(p.id);const seg={};T.seg.forEach(([k,v])=>{if(v)seg[k]=v});uso[p.id]={total:T.C.total,reserva:T.C.reserva,folga:T.C.folga,seg}})}finally{S.cards=real}
   return {em,por:QUEM||"",cards,uso}}
 /* datas da próxima: começa no dia da Planning e termina no mesmo dia da semana em que esta termina, na semana seguinte */
-function proxDatas(sp){const r=ritosBase().find(x=>/planning/i.test(x.n||""));const d0=r&&+r.dow>0?+r.dow:5;let ini=addDias(sp.fim,1);while(dow(ini)!==d0)ini=addDias(ini,1);let fim=addDias(ini,9);while(dow(fim)!==dow(sp.fim))fim=addDias(fim,1);return {ini,fim}}
+function proxDatas(sp){const r=ritosBase().find(x=>/planning/i.test(x.n||""));const d0=r&&+r.dow>0?+r.dow:r&&r.rr&&(r.rr.dias||[])[0]||5;let ini=addDias(sp.fim,1);while(dow(ini)!==d0)ini=addDias(ini,1);let fim=addDias(ini,9);while(dow(fim)!==dow(sp.fim))fim=addDias(fim,1);return {ini,fim}}
 const diaReal=()=>Q.get("dia")?HOJE:isoDia(new Date());
 const preVirada=()=>semVista(preVirada0);const preVirada0=()=>{const sp=sprint();return !!(sp&&spFutura()&&(sp.foto||diaReal()>sp.fim))};
 /* a sprint acabou e a próxima está configurada: congela os números dela antes de a equipe reorganizar as ações */
@@ -2214,13 +2219,22 @@ function recPresets(i){const w=dow(i),dd=+i.slice(8),fem=recFem(w),nd=recDiaN(w)
 function recPreRegra(k,i){return ({dia:{freq:"dia",cada:1},uteis:{freq:"sem",cada:1,dias:[1,2,3,4,5]},sem:{freq:"sem",cada:1,dias:[dow(i)]},mesdia:{freq:"mes",cada:1,mesModo:"dia"},mespos:{freq:"mes",cada:1,mesModo:"pos"},mesult:{freq:"mes",cada:1,mesModo:"ult"},ano:{freq:"ano",cada:1}})[k]||null}
 const recChave=r=>[r.freq,+r.cada||1,r.freq==="sem"?(r.dias||[]).slice().sort().join(""):"",r.freq==="mes"?(r.mesModo||"dia"):""].join("|");
 function recPreDe(x){const i=x.ini||HOJE;const k=recPresets(i).map(([k])=>k).find(k=>k!=="custom"&&recChave(recPreRegra(k,i))===recChave(x));return k||"custom"}
-let REC_ULT=null;
+let REC_ULT=null,REC_OPT={};
+/* rito antigo -> estado do formulário */
+function ritoEstado(r){const b={v:2,ini:"2026-01-05",freq:"sem",cada:1,dias:[+r.dow||5],fim:"nunca",dow:+r.dow||5,oc:r.oc||"u",datasTxt:txtDatas(r.datas)};
+  if(r.q==="sprint"||r.q==="datas"){const d0=(sprint()&&ritoDias(r)[0])||HOJE;return {...b,ini:d0,dias:[dow(d0)],pre:r.q}}let x;
+  if(r.q==="rr")x=recNorm(r.rr);else if(r.q==="dia")x={...b,dias:[1,2,3,4,5]};else if(r.q==="sem")x={...b,ini:addDias("2026-01-04",+r.dow),dias:[+r.dow]};
+  else if(r.q==="mes")x={...b,freq:"mes",dias:[],ini:r.oc==="u"?addDias("2026-01-25",+r.dow):addDias("2026-01-04",+r.dow+7*((+r.oc||1)-1)),mesModo:r.oc==="u"?"ult":"pos"};else x=b;
+  x={...b,...x};return {...x,pre:recPreDe(x)}}
 function recMesOpts(i){const w=dow(i),nd=recDiaN(w),fem=recFem(w),art=fem?"Na ":"No ";const o=[["dia","Todo dia "+(+i.slice(8))]];if(recNth(i)<=4)o.push(["pos",art+recOrd(i)+" "+nd]);if(recUlt(i))o.push(["ult",art+(fem?"última ":"último ")+nd]);return o}
-function recResumo(st){let h=esc(recTxt(st))+" · "+esc(recFimTxt(st));const sp=S.sprints[S.cfg.sprint];
+function recResumo(st){if(st.pre==="sprint"||st.pre==="datas"){const r=st.pre==="sprint"?{q:"sprint",dow:+st.dow||5,oc:st.oc||"u"}:{q:"datas",datas:lerDatas(st.datasTxt)};const ds=sprint()?ritoDias(r):[];return esc(ritoQuando(r))+'<br>Nesta sprint: '+(ds.length?esc(ds.map(d=>SEM[dow(d)]+" "+dm(d)).join(", ")):"nenhuma ocorrência")}
+  let h=esc(recTxt(st))+" · "+esc(recFimTxt(st));const sp=S.sprints[S.cfg.sprint];
   if(sp){const ds=diasUteis(sp.ini,sp.fim).filter(d=>caiEm(st,d));h+='<br>Nesta sprint: '+(ds.length?esc(ds.map(d=>SEM[dow(d)]+" "+dm(d)).join(", ")):"nenhuma ocorrência")}
   const fds=st.freq==="dia"||(st.freq==="sem"&&(st.dias||[]).some(d=>d===0||d===6))||(st.freq!=="sem"&&st.ini&&!util(st.ini));if(fds)h+='<br><span class="ct">Sábados, domingos e feriados não entram na grade.</span>';return h}
-function recWrapHtml(st){const i=st.ini||HOJE;REC_ULT=st;const lb=(t,obr)=>'<span>'+t+(obr?'<span class="req">*</span>':'')+'</span>';
-  let h='<div class="row"><label class="f">'+lb("Começa em",1)+'<input id="rcI" type="date" value="'+esc(i)+'"></label><label class="f">Repete<select id="rcP">'+recPresets(i).map(([k,l])=>'<option value="'+k+'"'+(k===st.pre?" selected":"")+'>'+esc(l)+'</option>').join("")+'</select></label></div>';
+function recWrapHtml(st,o){if(o)REC_OPT=o;const rito=!!REC_OPT.rito;const i=st.ini||HOJE;REC_ULT=st;const esp=rito&&(st.pre==="sprint"||st.pre==="datas");const lb=(t,obr)=>'<span>'+t+(obr?'<span class="req">*</span>':'')+'</span>';
+  let h='<div class="row"><label class="f"'+(esp?' style="visibility:hidden"':'')+'>'+lb("Começa em",1)+'<input id="rcI" type="date" value="'+esc(i)+'"></label><label class="f">Repete<select id="rcP">'+recPresets(i).flatMap(x=>rito&&x[0]==="custom"?[["sprint","Uma vez por sprint…"],["datas","Em datas marcadas…"],x]:[x]).map(([k,l])=>'<option value="'+k+'"'+(k===st.pre?" selected":"")+'>'+esc(l)+'</option>').join("")+'</select></label></div>';
+  if(esp){h+='<div class="rcbox">'+(st.pre==="sprint"?'<div class="rclin"><span>Quando</span><select id="rcOc">'+opts(Object.entries(OCX),st.oc||"u")+'</select><select id="rcDw">'+opts(Object.entries(DOWTX),String(st.dow||5))+'</select><span>da sprint</span></div>':
+      '<div class="rclin"><span>Datas</span><input id="rcDt" value="'+esc(st.datasTxt||"")+'" placeholder="03/12, 14/01/2027" style="flex:1" title="Datas separadas por vírgula (dd/mm)"></div>')+'</div>';return h+'<p class="rcres" id="rcRes">'+recResumo(st)+'</p>'}
   if(st.pre==="custom"){h+='<div class="rcbox"><div class="rclin"><span>Repetir a cada</span><input id="rcN" type="number" min="1" max="99" value="'+(+st.cada||1)+'"><select id="rcU">'+opts([["dia","dia(s)"],["sem","semana(s)"],["mes","mês(es)"],["ano","ano(s)"]],st.freq)+'</select></div>';
     if(st.freq==="sem")h+='<div class="rclin"><span>Repetir</span><div class="rcdias">'+[1,2,3,4,5,6,0].map(d=>'<label title="'+SEMX[d]+'"><input type="checkbox" data-rcd value="'+d+'"'+((st.dias||[]).includes(d)?" checked":"")+'>'+"DSTQQSS"[d]+'</label>').join("")+'</div></div>';
     if(st.freq==="mes")h+='<div class="rclin"><span>No mês</span><select id="rcMM">'+opts(recMesOpts(i),st.mesModo||"dia")+'</select></div>';
@@ -2229,14 +2243,19 @@ function recWrapHtml(st){const i=st.ini||HOJE;REC_ULT=st;const lb=(t,obr)=>'<spa
   h+='<div class="rclin rcfim"><span>Termina</span><div class="rcops"><label>'+rd("nunca")+' Nunca</label><label>'+rd("data")+' Em <input id="rcA" type="date" value="'+esc(st.ate||"")+'"'+(fim==="data"?"":" disabled")+'></label><label>'+rd("qtd")+' Após <input id="rcQ" type="number" min="1" max="500" value="'+(+st.qtd||10)+'"'+(fim==="qtd"?"":" disabled")+'> ocorrências</label></div></div>';
   return h+'<p class="rcres" id="rcRes">'+recResumo(st)+'</p>'}
 function recLe(){const i=$("rcI").value||HOJE,pre=$("rcP").value,U=REC_ULT||{};let b;
+  if(pre==="sprint"||pre==="datas")return {...U,v:2,ini:i,pre,dow:$("rcDw")?+$("rcDw").value:(+U.dow||5),oc:$("rcOc")?$("rcOc").value:(U.oc||"u"),datasTxt:$("rcDt")?$("rcDt").value:(U.datasTxt||"")};
   if(pre==="custom"){if($("rcU")){const fq=$("rcU").value;b={freq:fq,cada:Math.max(1,Math.min(99,parseInt($("rcN").value)||1)),
       dias:fq!=="sem"?[]:document.querySelector("[data-rcd]")?[...document.querySelectorAll("[data-rcd]:checked")].map(x=>+x.value):((U.dias||[]).length?U.dias:[dow(i)]),
       mesModo:fq!=="mes"?null:$("rcMM")?$("rcMM").value:"dia"}}
     else b={freq:U.freq||"sem",cada:+U.cada||1,dias:U.dias||[],mesModo:U.mesModo||null}}
   else b=recPreRegra(pre,i)||{freq:"sem",cada:1,dias:[dow(i)]};
-  const fim=(document.querySelector('[name=rcFim]:checked')||{}).value||"nunca";
-  return {v:2,ini:i,pre,freq:b.freq,cada:+b.cada||1,dias:b.freq==="sem"?(b.dias||[]):[],mesModo:b.freq==="mes"?(b.mesModo||"dia"):null,fim,ate:$("rcA").value||"",qtd:parseInt($("rcQ").value)||null}}
+  const fim=(document.querySelector('[name=rcFim]:checked')||{}).value||U.fim||"nunca";
+  return {...(U.dow!=null?{dow:U.dow,oc:U.oc||"u"}:{}),...(U.datasTxt!=null?{datasTxt:U.datasTxt}:{}),v:2,ini:i,pre,freq:b.freq,cada:+b.cada||1,dias:b.freq==="sem"?(b.dias||[]):[],mesModo:b.freq==="mes"?(b.mesModo||"dia"):null,fim,ate:$("rcA")?$("rcA").value||"":(U.ate||""),qtd:$("rcQ")?parseInt($("rcQ").value)||null:(U.qtd||null)}}
 document.addEventListener("change",e=>{const w=document.getElementById("rcWrap");if(w&&w.contains(e.target))w.innerHTML=recWrapHtml(recLe())},true);
+/* repetição de um rito: mesmo formulário das recorrentes, mais "uma vez por sprint" e "datas marcadas" */
+function gRitoRep(i){const r=lerRitos()[i];if(!r)return;
+  abrir('<h2>Repetição · '+esc(r.n||"rito")+'</h2><div id="rcWrap">'+recWrapHtml(ritoEstado(r),{rito:true})+'</div><p class="ct" id="rcErr" style="color:var(--no)"></p><p class="hint" style="margin:.3em 0 0">Vale para a sprint atual e as próximas. As sprints que já terminaram guardam os ritos que valeram nelas.</p>'+
+   '<div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="ritorepok" data-i="'+i+'">Salvar repetição</button></div>')}
 document.addEventListener("input",e=>{const w=document.getElementById("rcWrap");if(w&&w.contains(e.target)&&e.target.type==="number"){const o=$("rcRes");if(o)o.innerHTML=recResumo(recLe())}},true);
 function caiEmV1(r,d){if(d<r.ini||d>r.ate)return false;
   if(r.freq==="mes"){let t=d.slice(0,8)+r.ini.slice(8);while(!util(t))t=addDias(t,1);return d===t}
@@ -2310,7 +2329,7 @@ function gRec(rid,pj,pre){pre=pre||{};const r=rid?S.rec[rid]:{t:pre.t||"",freq:"
    '<label class="f"><span>Atividade<span class="req">*</span></span><input id="rcT" value="'+esc(r.t||"")+'" placeholder="Reunião de acompanhamento com o cliente"></label>'+
    '<label class="f">Frente<select id="rcFr">'+frenteOpts(fr)+'</select></label>'+
    '<div class="f" style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase"><span>Participantes<span class="req">*</span></span></div>'+todosChk("data-rcp",r.part||[],null)+
-   '<div id="rcWrap">'+(()=>{const x=recNorm(r);return recWrapHtml({...x,pre:recPreDe(x)})})()+'</div>'+
+   '<div id="rcWrap">'+(()=>{const x=recNorm(r);return recWrapHtml({...x,pre:recPreDe(x)},{})})()+'</div>'+
    '<div class="row"><label class="f">Turno<select id="rcTu">'+opts([["0","Manhã"],["4","Tarde"],["8","Noite"]],String(r.tu))+'</select></label><label class="f">Começa na parte do turno<select id="rcPi">'+opts([[0,"1ª"],[1,"2ª"],[2,"3ª"],[3,"4ª"]],r.pi||0)+'</select></label></div>'+
    '<label class="f">Duração<select id="rcD">'+opts([[1,"1h"],[2,"2h"],[3,"3h"],[4,"4h · turno inteiro"]],r.dur)+'</select></label>'+
    '<p class="ct" id="rcErr" style="color:var(--no)"></p><div class="bts">'+(rid?'<button class="btn esq no" data-a="recdel" data-id="'+rid+'">Excluir</button>':'')+(rid&&r.ativo!==false?'<button class="btn" data-a="recfimconf" data-id="'+rid+'">Encerrar hoje</button>':'')+'<button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="recok" data-id="'+(rid||"")+'">Salvar</button></div>')}
@@ -2448,16 +2467,13 @@ function drawSprint2(sp){let h="";
    const quando=r=>ritoQuando(r).toLowerCase();
    const proxs=r=>{const x=RS[R.indexOf(r)]||r;return sp?ritoDias(x).map(d=>dm(d)).join(", ")+(x.so?" (só nesta)":""):""};
    h+='<div class="box"><h2>Ritos da equipe (padrão de todas as sprints)</h2><p class="hint" style="margin:0 0 .7em">Para remarcar a Planning ou a Revisão de <b>uma</b> sprint só, use "Editar" na sprint, aqui em cima: o padrão não muda. Os ritos ocupam a grade de cada participante em Minha raia → Minha sprint (ninguém consegue encaixar ação por cima) e descontam da capacidade. A daily vale só pra quem participa da daily.</p>'+
-    '<table class="capt rit"><thead><tr><th>Rito</th><th>Frequência</th><th>Dia (ou datas)</th><th>Qual</th><th>Horário</th><th>Duração (min)</th><th>Quem</th><th>Nesta sprint</th>'+(ADMIN?'<th></th>':'')+'</tr></thead><tbody>'+
+    '<table class="capt rit"><thead><tr><th>Rito</th><th>Repetição</th><th>Horário</th><th>Duração (min)</th><th>Quem</th><th>Nesta sprint</th>'+(ADMIN?'<th></th>':'')+'</tr></thead><tbody>'+
     R.map((r,i)=>{const nd=ritoDias(r).length;const tot=(+r.min||0)*nd;const tx=tot>=60?Math.floor(tot/60)+"h"+(tot%60?String(tot%60).padStart(2,"0"):""):tot+"min";const pts=ritoPartes(r);
       const mks=ritoPartes(r,true);const onde=!r.hora?"sem horário: não aparece na grade":pts.length?turnoNome(pts[0])+", bloqueia "+hx(pts.length)+" da grade a partir de "+slotHora(pts[0]):"lembrete dentro da meia hora das "+slotHora(mks[0])+" (não bloqueia)";
-      return ADMIN?'<tr><td><input data-rt="'+i+':n" value="'+esc(r.n)+'"></td><td><select data-rt="'+i+':q">'+opts(Object.entries(fq),r.q)+'</select></td>'+
-        '<td><select data-rt="'+i+':dow"'+(r.q==="dia"?' disabled':'')+(r.q==="datas"?' hidden':'')+'>'+opts(Object.entries(DOWTX).map(([k,v])=>[k,v]),String(r.dow))+'</select>'+
-         '<input data-rt="'+i+':datas" value="'+esc(txtDatas(r.datas))+'" placeholder="03/12, 14/01"'+(r.q==="datas"?'':' hidden')+' title="Datas separadas por vírgula (dd/mm). Ano só se não for o próximo dessa data."></td>'+
-        '<td><select data-rt="'+i+':oc"'+(r.q!=="sprint"&&r.q!=="mes"?' disabled':'')+(r.q==="datas"?' hidden':'')+'>'+opts(Object.entries(ocx).map(([k,v])=>[k,v+(r.q==="mes"?" do mês":" da sprint")]),r.oc||"u")+'</select></td>'+
+      return ADMIN?'<tr><td><input data-rt="'+i+':n" value="'+esc(r.n)+'"></td><td><button class="btn sm rtrep" data-a="ritorep" data-i="'+i+'" title="Mudar a repetição">'+esc(ritoQuando(r))+'</button></td>'+
         '<td><input type="time" data-rt="'+i+':hora" value="'+esc(r.hora||"")+'"></td><td><input type="number" min="5" step="5" data-rt="'+i+':min" value="'+(+r.min||0)+'" style="width:5em"></td>'+
         '<td><select data-rt="'+i+':quem">'+opts([["daily","Quem participa da daily"],["todos","Todos os membros"]],r.quem)+'</select></td><td>'+tx+'<small class="ct" style="display:block">'+esc(proxs(r)?(nd>3?nd+" dias":proxs(r)):"")+' · '+onde+'</small></td><td><button class="btn sm" data-a="ritodel" data-i="'+i+'" title="Tirar">✕</button></td></tr>'
-        :'<tr><td><b>'+esc(r.n)+'</b></td><td>'+fq[r.q]+'</td><td colspan="2">'+quando(r)+'</td><td>'+esc(r.hora||"—")+'</td><td>'+(+r.min||0)+'</td><td>'+(r.quem==="daily"?"Quem participa da daily":"Todos os membros")+'</td><td>'+tx+'<small class="ct" style="display:block">'+esc(nd>3?nd+" dias":proxs(r))+'</small></td></tr>'}).join("")+'</tbody></table>'+
+        :'<tr><td><b>'+esc(r.n)+'</b></td><td>'+esc(ritoQuando(r))+'</td><td>'+esc(r.hora||"—")+'</td><td>'+(+r.min||0)+'</td><td>'+(r.quem==="daily"?"Quem participa da daily":"Todos os membros")+'</td><td>'+tx+'<small class="ct" style="display:block">'+esc(nd>3?nd+" dias":proxs(r))+'</small></td></tr>'}).join("")+'</tbody></table>'+
     '<div class="row" style="align-items:end;margin-top:.6em;gap:1em"><label class="f" style="flex:0 0 11em">A manhã começa às<input type="time" data-exp="m" value="'+E.m+'"'+(ADMIN?'':' disabled')+'></label><label class="f" style="flex:0 0 11em">A tarde começa às<input type="time" data-exp="t" value="'+E.t+'"'+(ADMIN?'':' disabled')+'></label><label class="f" style="flex:0 0 11em">A noite começa às<input type="time" data-exp="n" value="'+E.n+'"'+(ADMIN?'':' disabled')+'></label>'+
     '<p class="hint" style="flex:2;margin:0">A grade tem 8 partes de 30 min em cada turno. Esses horários marcam onde começa cada turno e em que meia hora cada rito cai (ex.: daily às 11:30 cai na última meia hora da manhã).</p></div>'+
     (ADMIN?'<div class="dacts"><button class="btn" data-a="ritonovo">+ rito</button><button class="btn pri" data-a="ritosok">Salvar ritos</button></div>':'')+'</div>'}
@@ -2803,9 +2819,17 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     aplicaTrecho(id,d,p0,T.n,n);TRECHO={...T,n};gMenu(id);toast(a==="trmais"?"Bloco com "+hx(n):"Bloco com "+hx(n)+" · 30min voltou pra encaixar");return}
   case "tiragrade":{if(!precisa())return;salvaBlocos(id,[]);fechar();toast("Tirada da grade: volta pro Sprint Backlog, sem lugar na grade");return}
   case "irsprint":fechar();TAB="sprint";try{history.replaceState(null,"","#sprint")}catch(er){}render();return;
-  case "ritonovo":{const R=lerRitos();R.push({n:"",q:"sprint",dow:5,oc:"u",hora:"",min:60,quem:"todos"});DB.set("cfg","geral",{ritos:R});return}
-  case "ritodel":{const R=lerRitos();const R0=R.slice();const x=R.splice(+b.dataset.i,1)[0];DB.set("cfg","geral",{ritos:R});toast("Rito tirado"+(x&&x.n?": "+x.n:"")+".",0,()=>DB.set("cfg","geral",{ritos:R0}));return}
-  case "ritosok":{const ex={};document.querySelectorAll("[data-exp]").forEach(el=>ex[el.dataset.exp]=el.value||({m:"08:00",t:"13:00",n:"18:00"}[el.dataset.exp]));DB.set("cfg","geral",{ritos:lerRitos().filter(r=>r.n),exp:ex});const nl=liberaRitos();if(nl){toast(nl+"h de ações estavam no horário de um rito e voltaram pra encaixar");return}toast("Ritos salvos");return}
+  case "ritonovo":{const R=lerRitos();R.push({n:"",q:"sprint",dow:5,oc:"u",hora:"",min:60,quem:"todos"});salvaRitos(R);return}
+  case "ritodel":{const R=lerRitos();const R0=R.slice();const x=R.splice(+b.dataset.i,1)[0];salvaRitos(R);toast("Rito tirado"+(x&&x.n?": "+x.n:"")+".",0,()=>DB.set("cfg","geral",{ritos:R0}));return}
+  case "ritorep":{const v=$("veu");gRitoRep(+b.dataset.i);return}
+  case "ritorepok":{const st=recLe();let g;
+    if(st.pre==="sprint")g={q:"sprint",dow:+st.dow||5,oc:st.oc||"u"};
+    else if(st.pre==="datas"){const ds=lerDatas(st.datasTxt);if(!ds.length){$("rcErr").textContent="Informe pelo menos uma data (dd/mm).";return}g={q:"datas",datas:ds}}
+    else{const falta=st.freq==="sem"&&!st.dias.length?"os dias da semana":st.fim==="data"&&(!st.ate||st.ate<st.ini)?"a data de término (depois do início)":st.fim==="qtd"&&!(st.qtd>=1)?"quantas vezes":"";if(falta){$("rcErr").textContent="Falta preencher "+falta+".";return}
+      g={q:"rr",rr:{v:2,ini:st.ini,freq:st.freq,cada:st.cada,dias:st.dias,mesModo:st.mesModo,fim:st.fim,ate:st.fim==="data"?st.ate:null,qtd:st.fim==="qtd"?st.qtd:null}}}
+    const R=lerRitos();const i=+b.dataset.i;if(!R[i])return;["q","dow","oc","datas","rr"].forEach(k=>delete R[i][k]);Object.assign(R[i],g);
+    fechar();salvaRitos(R);const nl=liberaRitos();toast("Repetição salva"+(nl?" · "+nl+"h de ações estavam no horário do rito e voltaram pra encaixar":""));return}
+  case "ritosok":{const ex={};document.querySelectorAll("[data-exp]").forEach(el=>ex[el.dataset.exp]=el.value||({m:"08:00",t:"13:00",n:"18:00"}[el.dataset.exp]));salvaRitos(lerRitos().filter(r=>r.n),{exp:ex});const nl=liberaRitos();if(nl){toast(nl+"h de ações estavam no horário de um rito e voltaram pra encaixar");return}toast("Ritos salvos");return}
   case "prioadd":{const sp=sprint();const pr=priosDe(sp).slice();let it;
     if(b.dataset.t)it={t:b.dataset.t,pj:b.dataset.pj||null,d:b.dataset.d||null};else{const t=$("prT").value.trim();if(!t){$("prT").focus();return}it={t,pj:$("prPj").value||null}}
     pr.push(it);DB.set("sprints",S.cfg.sprint,{prios:pr});return}
@@ -2929,7 +2953,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "recnovo":gRec(null,id||null);return;
   case "recraia":gRec(null,null,{part:b.dataset.p});return;
   case "recedit":if(b.dataset.bk){const pj=b.dataset.bk;VOLTA=()=>gBacklog(pj)}gRec(id,null);if(VOLTA){const c=document.querySelector('.sheet .bts [data-a=fechar]');if(c)c.dataset.a="edcanc"}return;
-  case "recok":{const t=$("rcT").value.trim(),part=[...document.querySelectorAll("[data-rcp]:checked")].map(x=>x.value),R=recLe();delete R.pre;
+  case "recok":{const t=$("rcT").value.trim(),part=[...document.querySelectorAll("[data-rcp]:checked")].map(x=>x.value),R=recLe();["pre","dow","oc","datasTxt"].forEach(k=>delete R[k]);
     const falta=!t?"o nome da atividade":!part.length?"quem participa":!R.ini?"quando começa":R.freq==="sem"&&!R.dias.length?"os dias da semana":R.fim==="data"&&(!R.ate||R.ate<R.ini)?"a data de término (depois do início)":R.fim==="qtd"&&!(R.qtd>=1)?"quantas vezes":"";
     if(falta){$("rcErr").textContent="Falta preencher "+falta+".";return}
     if(R.fim!=="data")R.ate=null;if(R.fim!=="qtd")R.qtd=null;

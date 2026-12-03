@@ -768,6 +768,11 @@ const DB={
     return fs.collection(COL[c]).doc(id).set(data,{merge:true}).catch(falha)},
   add(c,data){return DB.set(c,nid(),data)}
 };
+/* +/− 30 min: soma no servidor (duas pessoas somando ao mesmo tempo não perdem nenhuma soma); zerando, grava o valor */
+function horasMais(id,h,nv){const now=Date.now();
+  if(DEMO||nv<=0){DB.set("cards",id,{hreal:nv||null,hrealEm:now,atualizado:now});return}
+  try{S.cards={...S.cards,[id]:{...S.cards[id],hreal:nv,hrealEm:now,atualizado:now}}}catch(e){}
+  return fs.collection(COL.cards).doc(id).set({hreal:firebase.firestore.FieldValue.increment(h),hrealEm:now,atualizado:now},{merge:true}).catch(falha)}
 function falha(e){console.error(e);const k=e&&e.code;
   if(k==="permission-denied")toast("Você não tem permissão pra essa mudança. Fale com um organizador.",5000);
   else if(k==="unavailable"||!navigator.onLine)toast("Sem conexão. A mudança vai assim que a internet voltar.",5000);
@@ -854,9 +859,9 @@ function cardHtml(id,c,col,lane,mud){
   else if(col!=="prev"||hr){const pc=es?Math.round(100*hr/es):0;horas='<div class="hrs'+(es&&hr>es?' acima':'')+'">'+(pode?'<button class="hpm" data-a="hmais" data-id="'+id+'" data-h="-0.5" title="Tirar 30 min"'+(hr>0?'':' disabled')+' aria-label="Tirar 30 minutos">−</button>':'')+(es?'<span class="hbar" title="'+pc+'% das horas planejadas"><i style="width:'+Math.min(100,pc)+'%"></i></span>':'')+(pode?'<button class="hpm" data-a="hmais" data-id="'+id+'" data-h="0.5" title="Somar 30 min" aria-label="Somar 30 minutos">+</button>':'')+
     '<'+(pode?'button class="hnum" data-a="hedit" data-id="'+id+'" title="Digitar as horas"':'span')+'><b>'+fhr(hr)+'</b>'+(es?' de '+fhr(es):' usadas')+(es&&hr>es?' · +'+fhr(hr-es)+' acima':'')+'</'+(pode?'button':'span')+'></div>'}
   /* remarcar em 1 toque: dias da sprint a partir de amanhã, ou sem data */
-  let cal="";if(RESCH===id&&pode&&col!=="conc"){const sp=sprint();const dias=sp?diasUteis(sp.ini,sp.fim):[];
-    cal='<div class="cal"><div class="calt">Quando vai ser feita?</div><div class="dias">'+dias.map(d=>{const ok=d>HOJE;return '<button data-a="remd" data-id="'+id+'" data-dia="'+d+'"'+(ok?'':' disabled')+' class="'+(d===c.fim?'dfim ':'')+(d===c.ini?'datual':'')+'" title="'+(ok?"Remarcar pra "+fDia(d)+(d===c.fim?" (dia do prazo)":""):"Dia já passou")+'"><small>'+SEM[dow(d)]+'</small>'+d.slice(8,10)+'</button>'}).join("")+'</div>'+
-      (dias.some(d=>d>HOJE)?'':'<span class="ct">A sprint acaba hoje.</span>')+(c.fim?'<span class="ct">Prazo: '+fDia(c.fim)+'. Se o novo dia passar do prazo, o prazo acompanha.</span>':'')+'<button class="semdata" data-a="remd" data-id="'+id+'" data-dia="">Sem data: volta para a planning</button></div>'}
+  let cal="";if(RESCH===id&&pode&&col!=="conc"){const sp=sprint();const DR=diasRemarcar();const dias=(sp&&HOJE<=sp.fim?diasUteis(sp.ini,sp.fim):[]).concat(DR.nx);
+    cal='<div class="cal"><div class="calt">Quando vai ser feita?'+(DR.nx.length?' <small class="ct">(a partir de '+dm(DR.nx[0])+': próxima sprint)</small>':'')+'</div><div class="dias">'+dias.map(d=>{const ok=d>HOJE;return '<button data-a="remd" data-id="'+id+'" data-dia="'+d+'"'+(ok?'':' disabled')+' class="'+(d===c.fim?'dfim ':'')+(d===c.ini?'datual':'')+'" title="'+(ok?"Remarcar pra "+fDia(d)+(d===c.fim?" (dia do prazo)":""):"Dia já passou")+'"><small>'+SEM[dow(d)]+'</small>'+d.slice(8,10)+'</button>'}).join("")+'</div>'+
+      (dias.some(d=>d>HOJE)?'':'<span class="ct">'+semDiasTxt()+'</span>')+(c.fim?'<span class="ct">Prazo: '+fDia(c.fim)+'. Se o novo dia passar do prazo, o prazo acompanha.</span>':'')+'<button class="semdata" data-a="remd" data-id="'+id+'" data-dia="">Sem data: volta para a planning</button></div>'}
   const acts=pode?'<div class="ca">'+(col!=="conc"?'<button class="ico'+(RESCH===id?' on':'')+'" data-a="remq" data-id="'+id+'" title="Remarcar pra outro dia" aria-label="Remarcar">'+ICO.cal+'</button><button class="ico'+(priDe(c)<4?' prio p'+priDe(c):'')+(PRSEL===id?' on':'')+'" data-a="prio" data-id="'+id+'" title="Prioridade: '+PRIS[priDe(c)-1][1]+'" aria-label="Prioridade">'+ICO.estrela+'</button>':'')+'<span style="flex:1"></span><button class="ico" data-a="menu" data-id="'+id+'" title="Editar e mais opções" aria-label="Editar e mais opções">'+ICO.lapis+'</button></div>':"";
   return '<div class="card'+(FLASH.has(id)?" flash":"")+'" data-c="'+col+'" data-id="'+id+'"'+(pode?' draggable="true"':'')+'><div class="t">'+esc(c.t)+'</div>'+
     (c.res?'<div class="res">→ '+esc(c.res)+'</div>':'')+
@@ -956,9 +961,9 @@ function drawFim(s){const trav=cardsSprint().filter(([,c])=>c.estado==="trav").s
     (ADMIN?'<div class="dacts"><button class="btn" data-a="voltardaily">← Voltar pra daily</button><button class="btn pri" data-a="resumo">Copiar resumo</button></div>':'')+'</div>'}
 /* bolha do timer: 15 min da daily inteira, arrastável e redimensionável */
 /* a mesma bolha serve à Revisão: 45 min da reunião inteira, aparece na aba Revisão e, enquanto estiver correndo, em qualquer aba */
-const rtim=()=>(S.sprints[revSid()]||{}).rtimer||{};
+const rtim=()=>(S.sprints[revSid()]||{}).rtimer||{};let bAjusta=null;
 function bModo(){if(!PRONTO||!ADMIN)return null;if(TAB==="daily"&&dstate().fase==="vez")return "daily";if(S.sprints[revSid()]&&(TAB==="rev"||rtim().t0))return "rev";return null}
-function tick(){const tp=document.querySelector(".top");if(tp){const v=tp.offsetHeight+"px";if(document.documentElement.style.getPropertyValue("--toph")!==v)document.documentElement.style.setProperty("--toph",v)}const b=$("bolha");const modo=bModo();const mostra=!!modo;b.hidden=!mostra;document.body.classList.toggle("combolha",mostra);if(!mostra)return;
+function tick(){const tp=document.querySelector(".top");if(tp){const v=tp.offsetHeight+"px";if(document.documentElement.style.getPropertyValue("--toph")!==v)document.documentElement.style.setProperty("--toph",v)}const b=$("bolha");const modo=bModo();const mostra=!!modo;const era=b.hidden;b.hidden=!mostra;document.body.classList.toggle("combolha",mostra);if(!mostra)return;if(era&&bAjusta)bAjusta();
   let r,dur,on,acc;if(modo==="daily"){const s=dstate();dur=DUR_DAILY;r=dur-decorrido(s);on=!!s.t0;acc=s.acc}else{const t=rtim();dur=DUR_REV;r=dur-((t.acc||0)+(t.t0?(Date.now()-t.t0)/1000:0));on=!!t.t0;acc=t.acc}
   b.dataset.m=modo;b.setAttribute("aria-label",modo==="daily"?"Tempo da daily":"Tempo da revisão e retrospectiva");
   $("bClk").textContent=mmss(r);$("bArc").style.strokeDashoffset=r<0?0:(100*(1-r/dur)).toFixed(2);
@@ -967,16 +972,19 @@ function revTimer(zera){const sid=revSid();if(!sid)return;const t=rtim();DB.set(
 setInterval(tick,500);
 (function(){const el=$("bolha");let st=null;
   const load=()=>{try{return JSON.parse(localStorage.getItem("q2-bolha")||"null")}catch(e){return null}};
-  const save=()=>{try{localStorage.setItem("q2-bolha",JSON.stringify({x:el.offsetLeft,y:el.offsetTop,s:el.offsetWidth}))}catch(e){}};
-  const place=(x,y,s)=>{s=Math.max(90,Math.min(440,s||el.offsetWidth||170));el.style.setProperty("--ts",s+"px");
+  /* posição guardada em proporção da tela (0 = encostado à esquerda/topo, 1 = à direita/embaixo): no notebook, na TV ou no tablet fica no mesmo canto, sem sair da tela */
+  const save=()=>{const s=el.offsetWidth;try{localStorage.setItem("q2-bolha",JSON.stringify({fx:el.offsetLeft/Math.max(1,innerWidth-s),fy:el.offsetTop/Math.max(1,innerHeight-s),s}))}catch(e){}};
+  const place=(x,y,s)=>{s=Math.max(90,Math.min(440,Math.min(innerWidth,innerHeight)*.6,s||el.offsetWidth||170));el.style.setProperty("--ts",s+"px");
     x=Math.max(0,Math.min(innerWidth-s,x));y=Math.max(0,Math.min(innerHeight-s,y));el.style.left=x+"px";el.style.top=y+"px";el.style.bottom="auto"};
-  const p=load();if(p)place(p.x,p.y,p.s);
+  const ajusta=()=>{const p=load();if(!p)return;const s=Math.max(90,Math.min(440,Math.min(innerWidth,innerHeight)*.6,p.s||170));
+    if(p.fx!=null)place(p.fx*(innerWidth-s),p.fy*(innerHeight-s),s)};/* formato antigo (pixels de outra tela): fica no canto padrão */
+  ajusta();bAjusta=ajusta;
   el.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const rs=e.target===$("bRs");
     st={rs,x:e.clientX,y:e.clientY,l:el.offsetLeft,t:el.offsetTop,s:el.offsetWidth};el.setPointerCapture(e.pointerId);el.classList.add("drag");e.preventDefault()});
   el.addEventListener("pointermove",e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(st.rs)place(st.l,st.t,st.s+Math.max(dx,dy));else place(st.l+dx,st.t+dy,st.s)});
   const end=()=>{if(!st)return;st=null;el.classList.remove("drag");save()};
   el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
-  addEventListener("resize",()=>{if(el.style.left)place(el.offsetLeft,el.offsetTop,el.offsetWidth)});
+  addEventListener("resize",ajusta);
   $("bGo").onclick=()=>{if(bModo()==="rev"){revTimer(false);setTimeout(tick,50);return}const s=dstate();if(s.t0)setDaily({acc:decorrido(s),t0:null});else setDaily({t0:Date.now()})};
   $("bZero").onclick=()=>{if(bModo()==="rev"){if(confirm("Zerar o tempo da reunião?"))revTimer(true);setTimeout(tick,50);return}setDaily({acc:0,t0:null})};
 })();
@@ -1263,7 +1271,7 @@ function encaixa(id,k){const c=S.cards[id];if(!c)return;if(!podeMexer(c)){toast(
   salvaBlocos(id,nb);RECEM={id,t:Date.now()};const falta=rest+sobra;if(falta<=0)SEL=null;else toast((rest>0?"Não coube tudo aí: faltam ":"Faltam ")+hx(falta)+". Toque ou arraste pra outro lugar da grade.")}
 /* move o trecho (n partes a partir de "de") pra começar em "para"; o que não couber volta pra "falta encaixar" */
 function moveTrecho(id,de,n,para){const c=S.cards[id];if(!c||!podeMexer(c))return;const [d0,p0]=pk(de);const run=new Set(Array.from({length:n},(_,j)=>kk(d0,p0+j)));
-  const base=bl(c).filter(b=>!run.has(b));if(!para){salvaBlocos(id,base);toast("Tirada da grade: volta pro Sprint Backlog, sem lugar na grade");return}
+  const antes=[...bl(c)];const base=antes.filter(b=>!run.has(b));if(!para){salvaBlocos(id,base);toast("Tirada da grade: volta pro Sprint Backlog, sem lugar na grade",0,()=>salvaBlocos(id,antes));return}
   const parts=[c.dono,...(c.com||[])].filter(Boolean);const m={};parts.forEach(x=>Object.assign(m,ocup(x)));Object.keys(m).forEach(b=>{if(m[b].id===id)delete m[b]});base.forEach(b=>m[b]={id:"outro"});
   const [d,pt0]=pk(para);let pt=pt0;const fimT=fimTurno(pt);const nb=[...base];let rest=n;
   while(rest>0&&pt<fimT&&!m[kk(d,pt)]&&todosTrabalham(parts,pt)){nb.push(kk(d,pt));pt++;rest--}
@@ -1280,15 +1288,17 @@ let ARRASTOU=false;
   document.addEventListener("pointermove",e=>{if(!D)return;if(!D.on){if(Math.hypot(e.clientX-D.x,e.clientY-D.y)<6)return;D.on=true;
       const g=D.td.cloneNode(true);g.className+=" ghost";const r=D.td.getBoundingClientRect();g.style.width=r.width+"px";g.style.height=r.height+"px";D.g=document.createElement("div");D.g.className="ghostw";D.g.appendChild(g);document.body.appendChild(D.g);D.td.classList.add("arrastando");D.dy=e.clientY-r.top;D.dx=e.clientX-r.left}
     e.preventDefault();D.g.style.left=(e.clientX-D.dx)+"px";D.g.style.top=(e.clientY-D.dy)+"px";
-    D.g.style.display="none";const a=alvo(e.clientX,e.clientY-D.dy+D.pt/2);D.g.style.display="";D.fora=a.fora;D.para=a.k||null;
-    document.body.classList.toggle("tirando",!!a.fora);
+    D.g.style.display="none";const a=alvo(e.clientX,e.clientY-D.dy+D.pt/2);const sob=document.elementFromPoint(e.clientX,e.clientY);D.g.style.display="";
+    /* só tira da grade se o próprio ponteiro saiu dela (antes, o topo do bloco passando do rito/cabeçalho já tirava) */
+    D.fora=!(sob&&sob.closest(".grade"));D.para=a.k||null;
+    document.body.classList.toggle("tirando",!!D.fora);
     /* moldura de onde a ação vai cair (passos de 30 min) */
     if(D.para!==D.pv){D.pv=D.para;document.querySelectorAll(".grade .dropbox").forEach(x=>x.remove());
       if(D.para){const [pd,ps]=pk(D.para);const tc=document.querySelector('.grade .tc[data-k="'+kk(pd,turnoDe(ps)*SPT)+'"]');
         if(tc){const s0=ps%SPT,n=Math.min(D.n,SPT-s0);const b=document.createElement("div");b.className="dropbox";b.style.cssText="--s:"+s0+";--n:"+n+";"+geoMeia(s0,n);const sp=document.createElement("span");sp.textContent=slotHora(ps);b.appendChild(sp);tc.appendChild(b)}}}});
   const fim=e=>{if(!D)return;const d=D;D=null;document.querySelectorAll(".grade .dropbox").forEach(x=>x.remove());document.querySelectorAll(".grade .drop,.grade .dropno,.grade .arrastando").forEach(t=>t.classList.remove("drop","dropno","arrastando"));document.body.classList.remove("tirando");
     if(!d.on)return;ARRASTOU=true;setTimeout(()=>ARRASTOU=false,50);d.g.remove();
-    if(d.fora){moveTrecho(d.id,d.de,d.n,null);return}if(!d.para)return;
+    if(d.fora){moveTrecho(d.id,d.de,d.n,null);return}if(!d.para){toast("Não cabe aí: solte num horário livre da grade.");return}
     moveTrecho(d.id,d.de,d.n,d.para)};
   document.addEventListener("pointerup",fim);document.addEventListener("pointercancel",fim)})();
 /* quanto um bloco pode crescer: até o fim do turno, sem invadir, usando o que falta encaixar */
@@ -2602,9 +2612,13 @@ function gDest(id){const c=S.cards[id];
    '<label class="f">Agora a ação está<select id="dvP"><option value="and">Em andamento</option><option value="conc">Concluída</option><option value="prev">Prevista</option></select></label></div>'+
    '<label class="f">O que destravou?<input id="dvX" placeholder="O cliente confirmou por telefone"></label>'+
    '<div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="destok" data-id="'+id+'">Salvar</button></div>')}
-function gRemarcar(id){const c=S.cards[id];const sp=sprint();const fut=diasUteis(addDias(HOJE,1),sp.fim);
+/* dias pra remarcar: o resto da sprint; no último dia ou entre sprints, também os da próxima (escolher um deles já leva a ação pra ela) */
+function diasRemarcar(){const sp=sprint();const r=sp?diasUteis(addDias(HOJE,1),sp.fim):[];const F=sp&&HOJE>=sp.fim?spFutura():null;
+  const nx=F?diasUteis(F[1].ini>HOJE?F[1].ini:addDias(HOJE,1),F[1].fim):[];return {r,nx}}
+const semDiasTxt=()=>{const sp=sprint();return sp&&HOJE>sp.fim?"A sprint terminou. Configure a próxima (aba Sprint) pra remarcar pra ela.":"A sprint acaba hoje."};
+function gRemarcar(id){const c=S.cards[id];const DR=diasRemarcar();const fut=DR.r.concat(DR.nx);
   abrir('<h2>Remarcar</h2><p class="ct">'+esc(c.t)+'</p><label class="f"><span>Por quê?<span class="req">*</span></span><input id="remM" placeholder="Aguardando os dados do cliente"></label><p class="ct" id="remErr" style="color:var(--no)"></p><p class="ct">Quando vai ser feita?</p><div class="dias">'+fut.map(d=>'<button data-a="remok" data-id="'+id+'" data-dia="'+d+'" class="'+(c.fim===d?"fim":"")+'"><small>'+SEM[dow(d)]+'</small>'+dm(d)+'</button>').join("")+'</div>'+
-   (fut.length?'':'<p class="ct">A sprint acaba hoje.</p>')+(c.fim?'<p class="ct">Prazo atual: '+fDia(c.fim)+'. Se o novo dia passar do prazo, o prazo acompanha.</p>':'')+
+   (fut.length?(DR.nx.length?'<p class="ct">A partir de '+dm(DR.nx[0])+' são dias da próxima sprint: a ação já vai pra ela.</p>':''):'<p class="ct">'+semDiasTxt()+'</p>')+(c.fim?'<p class="ct">Prazo atual: '+fDia(c.fim)+'. Se o novo dia passar do prazo, o prazo acompanha.</p>':'')+
    '<div class="bts"><button class="btn esq" data-a="remok" data-id="'+id+'" data-dia="">Sem data (volta pro resto da sprint)</button><button class="btn" data-a="fechar">Cancelar</button></div>')}
 function gPessoas(id){const c=S.cards[id];
   abrir('<h2>Pessoas</h2><p class="ct">'+esc(c.t)+'</p><label class="f">Responsável<select id="psD">'+pessoasOpt(c.dono)+'</select></label>'+
@@ -2644,8 +2658,24 @@ function resumoTexto(){const s=dstate();const L=["Daily "+fDia(HOJE)+(sprint()?"
 
 /* ================= render ================= */
 let PEND=false;
+/* quando chega mudança de outra pessoa, a tela é redesenhada: o que alguém estava digitando (e o foco/cursor) volta pro lugar */
+const CAMPOS="input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea,select";
+function chaveCampo(el){if(el.id)return "#"+el.id;const d=Object.entries(el.dataset||{}).map(([k,v])=>k+"="+v).join("&");return el.tagName+"|"+(el.name||"")+"|"+d+"|"+(el.placeholder||"")}
+function camposApp(){const vis={};return [...$("app").querySelectorAll(CAMPOS)].map(el=>{const k0=chaveCampo(el);return [k0+"~"+(vis[k0]=(vis[k0]||0)+1),el]})}
+/* campos do bloco onde a pessoa acabou de clicar num botão (ex.: "Adicionar"): o texto foi enviado, não deve voltar */
+let ENVIADO={t:0,k:new Set()};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#app [data-a]");if(!b)return;let bx=b.parentElement;while(bx&&bx!==$("app")&&!bx.querySelector(CAMPOS))bx=bx.parentElement;
+  if(!bx||bx===$("app"))return;ENVIADO={t:Date.now(),k:new Set(camposApp().filter(([,el])=>bx.contains(el)).map(([k])=>k))}},true);
+function guardaDigitado(){const R={v:{},foco:null};const env=Date.now()-ENVIADO.t<3000?ENVIADO.k:new Set();
+  camposApp().forEach(([k,el])=>{if(env.has(k))return;
+    const mudou=el.tagName==="SELECT"?[...el.options].some(o=>o.selected!==o.defaultSelected):el.value!==el.defaultValue;if(mudou)R.v[k]=el.value;
+    if(el===document.activeElement)R.foco={k,s:el.selectionStart,e:el.selectionEnd}});return R}
+function devolveDigitado(R){if(!R||(!R.foco&&!Object.keys(R.v).length))return;
+  camposApp().forEach(([k,el])=>{if(k in R.v&&el.value!==R.v[k])el.value=R.v[k];
+    if(R.foco&&R.foco.k===k){try{el.focus({preventScroll:true});if(R.foco.s!=null&&el.setSelectionRange)el.setSelectionRange(R.foco.s,R.foco.e)}catch(e){}}})}
 function render(){if(!PRONTO)return;calcVista();portCfg();detectaMudancas();const a=document.activeElement;
-  if(a&&$("app").contains(a)&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&a.value){PEND=true;return}PEND=false;
+  if(a&&$("app").contains(a)&&((a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&a.value)){PEND=true;return}PEND=false;
+  const DIG=guardaDigitado();
   if(TAB==="sprint"&&!ADMIN)TAB=LEITURA?"painel":"eu";if(TAB==="painel"&&!ADMIN&&!LEITURA)TAB="eu";
   const semRaia=LEITURA||(!!MEU&&!pessoa(MEU)&&Object.values(S.pessoasX).some(x=>x&&x.tipo==="membro"));if(TAB==="eu"&&semRaia)TAB=LEITURA?"painel":"plan";calcVista();
   document.body.classList.toggle("leitura",LEITURA);document.body.classList.toggle("semraia",!!semRaia);
@@ -2653,7 +2683,7 @@ function render(){if(!PRONTO)return;calcVista();portCfg();detectaMudancas();cons
   const sp=sprint();$("hSprint").textContent=sp?(dm(sp.ini)+" a "+dm(sp.fim)):"";
   const V={eu:drawEu,sprint:drawSprint,plan:drawPlan,rev:drawRev,painel:drawPainel,proj:drawProj}[TAB]||drawDaily;
   const gw0=document.querySelector("#app .gw");const gx=gw0?gw0.scrollLeft:null;
-  const y=scrollY;$("app").innerHTML=V();scrollTo(0,y);
+  const y=scrollY;$("app").innerHTML=V();devolveDigitado(DIG);scrollTo(0,y);
   /* grade mais larga que a tela (celular): mantém a rolagem lateral entre atualizações; na primeira vez, abre no dia de hoje */
   const gw=document.querySelector("#app .gw");if(gw&&gw.scrollWidth>gw.clientWidth){if(gx!==null)gw.scrollLeft=gx;else{const th=gw.querySelector("th.hoje"),t0=gw.querySelector("th.t");if(th)gw.scrollLeft=Math.max(0,th.offsetLeft-(t0?t0.offsetWidth:0)-6)}}
   qrMostra();tick()}
@@ -2693,10 +2723,11 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "and":case "conc":case "prev":if(precisa()){if(a==="conc"&&!c.per){if(!$("veu").hidden)fechar();gHorasReais(id,false,true);return}const de=c.estado;const ant=mover(id,a);if(!$("veu").hidden)fechar();
     if(ant&&de!==a)toast(a==="conc"?"Concluída.":a==="and"?(de==="conc"?"Reaberta.":"Iniciada."):"Voltou pra previsto.",0,()=>desfazer(id,ant))}return;
   case "remq":if(precisa()){RESCH=RESCH===id?null:id;PRSEL=null;render()}return;
-  case "remd":if(precisa()){const d=b.dataset.dia||null;const ant={ini:c.ini||null,remarc:c.remarc||null,blocos:c.blocos||null,estado:c.estado,fim:c.fim||null};const p={ini:d,remarc:(c.remarc||0)+1,atualizado:Date.now(),blocos:bl(c).filter(x=>d&&x>=d)};if(c.estado==="and")p.estado="prev";if(d&&c.fim&&c.fim<d)p.fim=d;
-    DB.set("cards",id,p);logMov(id,c,c.estado,"prev",d?"remarcada pra "+fDia(d):"voltou pra sprint sem data");RESCH=null;render();toast(d?"Remarcada pra "+fDia(d)+".":"Voltou pro resto da sprint.",0,()=>{DB.set("cards",id,{...ant,atualizado:Date.now()});toast("Desfeito.")})}return;
+  case "remd":if(precisa()){const d=b.dataset.dia||null;const ant={ini:c.ini||null,remarc:c.remarc||null,blocos:c.blocos||null,estado:c.estado,fim:c.fim||null,destino:c.destino||null};const p={ini:d,remarc:(c.remarc||0)+1,atualizado:Date.now(),blocos:bl(c).filter(x=>d&&x>=d)};if(c.estado==="and")p.estado="prev";if(d&&c.fim&&c.fim<d)p.fim=d;
+    const sx=sprint();if(d&&sx&&d>sx.fim){p.destino="prox";p.descMot=null}
+    DB.set("cards",id,p);logMov(id,c,c.estado,"prev",d?"remarcada pra "+fDia(d)+(p.destino?" (próxima sprint)":""):"voltou pra sprint sem data");RESCH=null;render();toast(d?"Remarcada pra "+fDia(d)+".":"Voltou pro resto da sprint.",0,()=>{DB.set("cards",id,{...ant,atualizado:Date.now()});toast("Desfeito.")})}return;
   case "hedit":if(precisa())gHorasReais(id,true);return;
-  case "hmais":if(precisa()){const h=+b.dataset.h||0;const nv=Math.max(0,Math.round(((+c.hreal||0)+h)*100)/100);DB.set("cards",id,{hreal:nv,hrealEm:Date.now(),atualizado:Date.now()});toast(fhr(nv)+" registradas"+(c.esf?" de "+fhr(+c.esf):"")+".",0,()=>{DB.set("cards",id,{hreal:(+c.hreal||0)||null,atualizado:Date.now()});toast("Desfeito.")})}return;
+  case "hmais":if(precisa()){const h=+b.dataset.h||0;const nv=Math.max(0,Math.round(((+c.hreal||0)+h)*100)/100);horasMais(id,h,nv);toast(fhr(nv)+" registradas"+(c.esf?" de "+fhr(+c.esf):"")+".",0,()=>{const v=S.cards[id]||{};horasMais(id,-h,Math.max(0,Math.round(((+v.hreal||0)-h)*100)/100));toast("Desfeito.")})}return;
   case "prio":if(precisa()){PRSEL=PRSEL===id?null:id;RESCH=null;render()}return;
   case "prioset":if(precisa()){const v=+b.dataset.v||4;DB.set("cards",id,{pri:v,pv:2,atualizado:Date.now()});PRSEL=null;render();toast("Prioridade: "+PRIS[v-1][1]+".")}return;
   case "hrok":{const mais=!!b.dataset.conc&&(+c.hreal||0)>0;const lido=lerTempo($("hrV").value,"h",mais);const mm=mais&&lido!=null?Math.round((+c.hreal||0)*60)+lido:lido;if(!mm&&!(mais&&lido===0)){$("hrErr").textContent=$("hrV").value.trim()?"Não entendi o tempo. Exemplos: 2h, 1h30, 45 min, 1,5.":"Informe o tempo que levou.";$("hrV").focus();return}const v=Math.round(mm/60*100)/100;
@@ -2721,7 +2752,8 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "remarcar":if(precisa())gRemarcar(id);return;
   case "remok":{const mo=$("remM").value.trim();if(!mo){$("remErr").textContent="Escreva o motivo antes de remarcar.";$("remM").focus();return}
     const d=b.dataset.dia||null;const p={ini:d,remarc:(c.remarc||0)+1,atualizado:Date.now(),blocos:bl(c).filter(x=>d&&x>=d)};if(c.estado==="and")p.estado="prev";if(d&&c.fim&&c.fim<d)p.fim=d;
-    DB.set("cards",id,p);logMov(id,c,c.estado,"prev",(d?"remarcada pra "+fDia(d):"voltou pra sprint sem data")+": "+mo);fechar();toast(d?"Remarcada pra "+fDia(d):"Voltou pro resto da sprint");return}
+    const sx=sprint();if(d&&sx&&d>sx.fim){p.destino="prox";p.descMot=null}
+    DB.set("cards",id,p);logMov(id,c,c.estado,"prev",(d?"remarcada pra "+fDia(d)+(p.destino?" (próxima sprint)":""):"voltou pra sprint sem data")+": "+mo);fechar();toast(d?"Remarcada pra "+fDia(d):"Voltou pro resto da sprint");return}
   case "pessoas":if(precisa())gPessoas(id);return;
   case "pessoasok":{const d=$("psD").value;const com=[...document.querySelectorAll("[data-com]:checked")].map(x=>x.value).filter(x=>x!==d);DB.set("cards",id,{dono:d,com,atualizado:Date.now()});
     if(d!==c.dono)logMov(id,c,c.estado,c.estado,"passou de "+nome(c.dono)+" pra "+nome(d));fechar();return}
@@ -2803,11 +2835,16 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     if(!$("veu").hidden)fechar();SEL=id;toast(TAB==="eu"?"Trazida pra sprint. Agora toque na grade pra encaixar.":"Trazida pra sprint. Encaixe na grade em Minha raia → Minha sprint.");return}
   case "novocomp":gComp(b.dataset.p);return;
   case "marcoed":gMarco(b.dataset.pj,b.dataset.at,b.dataset.i);return;
-  case "mkadd":case "mkrev":{if(b.dataset.a==="mkadd")gMarco("","","");else gMarco(b.dataset.pj,b.dataset.at,b.dataset.i);const lb=$("mcT")&&$("mcT").closest("label").querySelector("span");if(lb)lb.innerHTML='O que aconteceu<span class="req">*</span>';if($("mcT"))$("mcT").placeholder="Contrato assinado, evento realizado…";if(b.dataset.a==="mkadd"&&$("mcD"))$("mcD").value=HOJE;return}
+  case "mkadd":case "mkrev":{if(b.dataset.a==="mkadd")gMarco("","","");else gMarco(b.dataset.pj,b.dataset.at,b.dataset.i);const lb=$("mcT")&&$("mcT").closest("label").querySelector("span");if(lb)lb.innerHTML='O que aconteceu<span class="req">*</span>';if($("mcT"))$("mcT").placeholder="Contrato assinado, evento realizado…";const spm=S.sprints[S.cfg.sprint];gMarco.rev=spm||null;
+    /* data sugerida dentro da sprint da Revisão (entre sprints, hoje cai fora e o marco sumia da lista) */
+    if(b.dataset.a==="mkadd"&&$("mcD"))$("mcD").value=spm&&(HOJE<spm.ini||HOJE>spm.fim)?(HOJE>spm.fim?spm.fim:spm.ini):HOJE;
+    if($("mcO"))$("mcO").addEventListener("change",()=>{$("mcErr").textContent=""});return}
   case "mkoc":{const pj=b.dataset.pj,at=b.dataset.at,i=+b.dataset.i;salvaMarcos(pj,at,L=>{L[i]={...L[i],oc:true};return L});toast("Fora da Revisão (continua no cronograma do projeto).",0,()=>salvaMarcos(pj,at,L=>{L[i]={...L[i],oc:false};return L}));return}
   case "marcook":{let pj=b.dataset.pj,at=b.dataset.at;const i=b.dataset.i;if(!pj){const v=$("mcO").value;if(!v){$("mcErr").textContent="Escolha de onde é o marco.";return}[pj,at]=v.split("|")}
     const d=$("mcD").value,t=$("mcT").value.trim();if(!d||!t){$("mcErr").textContent="Preencha a data e o que vence.";return}
-    salvaMarcos(pj,at,L=>{if(i!=="")L[+i]={...L[+i],data:d,t};else L.push({data:d,t});return L});fechar();toast(i!==""?"Marco corrigido":"Marco acrescentado");return}
+    salvaMarcos(pj,at,L=>{if(i!=="")L[+i]={...L[+i],data:d,t};else L.push({data:d,t});return L});fechar();
+    const rv=gMarco.rev;gMarco.rev=null;const foraRev=rv&&(d<rv.ini||d>(rv.fim<HOJE?rv.fim:HOJE));
+    toast((i!==""?"Marco corrigido":"Marco acrescentado")+(foraRev?" · a data ("+dm(d)+") fica fora do período desta Revisão, então ele não aparece aqui":""),foraRev?5000:0);return}
   case "marcodel":{let it=null;const pj=b.dataset.pj,at=b.dataset.at;salvaMarcos(pj,at,L=>{it=L.splice(+b.dataset.i,1)[0];return L});fechar();toast("Marco apagado.",0,it?()=>salvaMarcos(pj,at,L=>{L.push(it);return L}):null);return}
   case "dividir":{if(!precisa()||!TRECHO||TRECHO.id!==id)return;const T=TRECHO;const [d]=pk(T.k);
     abrir('<h2>Dividir trecho</h2><p class="ct">'+esc(c.t)+' · '+fDia(d)+' · '+hx(T.n)+' seguidas</p><p>Quanto fica aqui? O resto volta pra "falta encaixar" e você arrasta pra outro lugar.</p><div class="dacts" style="justify-content:flex-start">'+

@@ -108,7 +108,7 @@ select.alerta{border-color:var(--orange)!important;box-shadow:0 0 0 3px var(--or
 .emba{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:10px;padding:.7em 1em;margin-bottom:.8em}.embc{opacity:.35;filter:grayscale(.7);pointer-events:none;user-select:none}
 @media(min-width:900px){.passos.p6{grid-template-columns:repeat(6,minmax(0,1fr))}}.pan{color:#b45309!important;font:inherit!important;font-weight:800!important;font-size:1em!important}
 .spgrid{max-width:1200px;margin:0 auto 1em;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1em}.spdet td:first-child{width:11em;color:var(--muted)}.spgrid .spbox{max-width:none;width:auto;margin:0}.spbox .dacts{margin-top:.7em}.hsw{overflow-x:auto}.hsp td{vertical-align:top}.hsp tr.atual td{background:var(--blueL)}.hso{max-width:18em;font-size:.88em}.hsb{white-space:nowrap}.hsb .btn+.btn{margin-left:.35em}
-.sfr{align-items:end;flex-wrap:wrap}.sfr .sfp{font-size:.8em;padding-bottom:.9em}.antb button.on{background:#16a34a!important;color:#fff!important;font-weight:700}.antb button.off.lev{background:#fff;color:var(--blue2)}.pdr.dec .pdt>.pacao,.pdr.dec .pdt>small{opacity:.7}.avpre{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap}.tag.dst{background:#dcfce7;color:#166534}.antc{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.1em .8em .5em}.antg{grid-template-columns:repeat(auto-fill,minmax(430px,1fr))}.antb button{font-size:.8em;padding:.4em .7em}.antb .lev{background:var(--blue2);color:#fff;font-weight:700}.antb .no{color:var(--no)}
+.sfr{align-items:end;flex-wrap:wrap}.sfr .sfp{font-size:.8em;padding-bottom:.9em}.antb button.on{background:#16a34a!important;color:#fff!important;font-weight:700}.antb button.off.lev{background:#fff;color:var(--blue2)}.pdr.dec .pdt>.pacao,.pdr.dec .pdt>small{opacity:.7}.avb{display:flex;gap:.5em;flex-wrap:wrap}.avpas{background:#fef3c7;color:#78350f}.avpre{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap}.tag.dst{background:#dcfce7;color:#166534}.antc{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.1em .8em .5em}.antg{grid-template-columns:repeat(auto-fill,minmax(430px,1fr))}.antb button{font-size:.8em;padding:.4em .7em}.antb .lev{background:var(--blue2);color:#fff;font-weight:700}.antb .no{color:var(--no)}
 @media(max-width:700px){.antg{grid-template-columns:1fr}.antb{flex-wrap:wrap}}
 .rok{color:#16a34a}.rresol{margin:.4em 0}.rresol summary{cursor:pointer;font-size:.85em;color:#16a34a;font-weight:700}.rmit{color:#067647}
 .rrec{display:flex;align-items:center;gap:.6em}.rrec .trilho{flex:1;height:.9em}
@@ -682,6 +682,14 @@ const INI_HOJE=new Date(HOJE+"T00:00:00-03:00").getTime();
 
 /* ================= estado ================= */
 const S={pessoas:[],cards:{},mov:{},sprints:{},daily:null,cfg:{},projetos:{},comp:{},retro:{},pessoasX:{},rec:{}};
+/* vista da Minha raia: entre o fim de uma sprint e o começo da próxima (já configurada), ela trabalha na próxima.
+   VISID é recalculado a cada desenho da tela; o banco continua apontando para a sprint atual (CFG). Fora da Minha raia, VISID é nulo. */
+let CFG=S.cfg,VISID=null,VOFF=0,EUPASS=false;const emVista=()=>!VOFF&&!!VISID;const semVista=fn=>{VOFF++;try{return fn()}finally{VOFF--}};
+Object.defineProperty(S,"cfg",{get(){return emVista()?{...CFG,sprint:VISID}:CFG},set(v){CFG=v},enumerable:true});
+const calcVista=()=>{VISID=TAB==="eu"&&!EUPASS?semVista(()=>preVirada()?spFutura()[0]:null):null};
+const naVista=d=>{const N=S.sprints[VISID]||{};return !!d&&!!N.ini&&d>=N.ini&&d<=N.fim};
+/* ação marcada "Levar para a próxima": na vista já aparece dentro dela, sem o dia que era da outra sprint */
+const vCard=c=>({...c,ini:naVista(c.ini)?c.ini:null,blocos:bl(c),plan:true,just:null});
 let LEITURA=false;
 let TAB="daily",ADMIN=false,MEMBRO=false,QUEM="",MEU=null,FIXO=false,PRONTO=false,QRURL=null;
 try{TAB=(location.hash.slice(1)||localStorage.getItem("q2-tab")||"daily")}catch(e){}
@@ -719,7 +727,7 @@ const partesDia=p=>{const x=pessoa(p);return x&&x.bol?Math.max(1,Math.min(8,Math
 const TURNOS=["Manhã","Tarde","Noite"];const SPT=8;const NPT=24;const turnoDe=pt=>Math.floor(pt/SPT);const fimTurno=pt=>(turnoDe(pt)+1)*SPT;const turnoNome=pt=>TURNOS[turnoDe(pt)].toLowerCase();const turnoNomeH=h=>TURNOS[Math.floor(h/4)].toLowerCase();
 const kk=(d,s)=>d+"@"+String(s).padStart(2,"0");const pk=k=>{const i=k.indexOf("@");return i>0?[k.slice(0,i),+k.slice(i+1)]:[k.split("#")[0],2*(+k.split("#")[1]||0)]};
 const BLM=new WeakMap();function blN(a){if(!Array.isArray(a)||!a.length)return [];if(BLM.has(a))return BLM.get(a);const o=new Set();a.forEach(b=>{b=String(b);if(b.includes("@"))o.add(b);else{const [d,p]=b.split("#");o.add(kk(d,2*(+p)));o.add(kk(d,2*(+p)+1))}});const r=[...o].sort();BLM.set(a,r);return r}
-const bl=x=>blN(x&&x.blocos);const hx=n=>n===1?"30min":fh(n/2)+"h";
+const bl=x=>{const b=blN(x&&x.blocos);return emVista()&&b.length?b.filter(k=>naVista(k.slice(0,10))):b};const hx=n=>n===1?"30min":fh(n/2)+"h";
 /* horas de trabalho da pessoa: começa na parte hini (0 = 1ª hora da manhã) e segue pelas horas do dia, atravessando turnos */
 const iniDe=p=>{const x=pessoa(p);return Math.max(0,Math.min(NPT-1,+(x&&x.hini)||0))};
 /* sem horário fixo: todos os turnos ficam disponíveis pra todo mundo */const trabalha=(p,pt)=>true;
@@ -752,7 +760,7 @@ const DB={
     if(DEMO){const o=DEMOST[c]||(DEMOST[c]={});o[id]={...(o[id]||{}),...data};Object.keys(o[id]).forEach(k=>{if(o[id][k]===null)delete o[id][k]});saveDemo();aplicarDemo();return Promise.resolve()}
     // mostra a mudança na hora (o servidor confirma em seguida pelo onSnapshot)
     try{const mapa={cards:"cards",projetos:"projetos",rec:"rec",comp:"comp",retro:"retro",pessoas:"pessoasX",sprints:"sprints",mov:"mov"}[c];const mesc=(o)=>{const n={...(o||{}),...data};Object.keys(n).forEach(k=>{if(n[k]===null)delete n[k]});return n};
-      if(mapa&&S[mapa]){S[mapa]={...S[mapa],[id]:mesc(S[mapa][id])}}else if(c==="cfg"&&id==="geral"){S.cfg=mesc(S.cfg)}else if(c==="daily"&&id===HOJE){S.daily=mesc(S.daily)}}catch(e){console.error(e)}
+      if(mapa&&S[mapa]){S[mapa]={...S[mapa],[id]:mesc(S[mapa][id])}}else if(c==="cfg"&&id==="geral"){semVista(()=>{S.cfg=mesc(S.cfg)})}else if(c==="daily"&&id===HOJE){S.daily=mesc(S.daily)}}catch(e){console.error(e)}
     return fs.collection(COL[c]).doc(id).set(data,{merge:true}).catch(falha)},
   add(c,data){return DB.set(c,nid(),data)}
 };
@@ -770,7 +778,7 @@ addEventListener("storage",e=>{if(DEMO&&e.key===DKEY){try{DEMOST=JSON.parse(e.ne
 const COLS=[["prev","Previsto pra hoje"],["and","Em andamento"],["trav","Travado"],["conc","Concluído"]];
 const EST={prev:"previsto",and:"em andamento",trav:"travado",conc:"concluído"};
 const PERG=[["O que fiz desde a última daily?",["and","conc"]],["O que vou fazer até a próxima?",["prev","and"]],["O que está travado?",["trav"]]];
-function cardsSprint(){const sp=S.cfg.sprint;return Object.entries(S.cards).filter(([,c])=>c&&!c.apagado&&c.sprint===sp)}
+function cardsSprint(){if(emVista()){const at=CFG.sprint;return Object.entries(S.cards).filter(([,c])=>c&&!c.apagado&&(c.sprint===VISID||(c.sprint===at&&c.destino==="prox"))).map(([id,c])=>c.sprint===VISID?[id,c]:[id,vCard(c)])}const sp=S.cfg.sprint;return Object.entries(S.cards).filter(([,c])=>c&&!c.apagado&&c.sprint===sp)}
 const ehDe=(c,p)=>c.dono===p||(c.com||[]).includes(p);
 const podeMexer=c=>ADMIN||(!!MEU&&[c.dono,...(c.com||[])].some(x=>x&&podeRaia(x)));
 const ordC=(a,b)=>((+a[1].pri||2)-(+b[1].pri||2))||String(a[1].fim||"9").localeCompare(String(b[1].fim||"9"))||((a[1].criado||0)-(b[1].criado||0));
@@ -778,7 +786,7 @@ function raia(p){const my=cardsSprint().filter(([,c])=>ehDe(c,p));
   const k={prev:[],and:[],trav:[],conc:[]};let antes=0;const resto=[];
   my.forEach(e=>{const c=e[1];
     if(c.estado==="conc"){if((c.concEm||0)>=REF)k.conc.push(e);else antes++}
-    else if(c.estado==="prev"){if(c.ini&&c.ini<=HOJE)k.prev.push(e);else resto.push(e)}
+    else if(c.estado==="prev"){if(emVista()||(c.ini&&c.ini<=HOJE))k.prev.push(e);else resto.push(e)}
     else if(k[c.estado])k[c.estado].push(e)});
   Object.values(k).forEach(a=>a.sort(ordC));resto.sort((a,b)=>String(a[1].ini||"9").localeCompare(String(b[1].ini||"9"))||ordC(a,b));
   return {k,antes,resto,my}}
@@ -797,8 +805,8 @@ function mover(id,para,extra,motivo){const c=S.cards[id];if(!c)return;if(!podeMe
   return ant}
 function desfazer(id,ant){const c=S.cards[id];if(!c)return;const de=c.estado;DB.set("cards",id,{...ant,atualizado:Date.now()});if(ant.estado&&ant.estado!==de)logMov(id,c,de,ant.estado,"desfeito");toast("Desfeito.")}
 function novoCard(p,t,extra){const sp=S.cfg.sprint;if(!sp){toast("Cadastre a sprint primeiro.");return}const id=p+"-"+nid();const now=Date.now();
-  const c={t,dono:p,estado:"prev",ini:HOJE,sprint:sp,plan:false,pri:4,pv:2,criado:now,criadoPor:QUEM,atualizado:now,...(extra||{})};
-  DB.set("cards",id,c);logMov(id,c,"novo","prev",extra&&extra.pai?"pra destravar outra":"fora da planning");return id}
+  const c={t,dono:p,estado:"prev",ini:emVista()?null:HOJE,sprint:sp,plan:emVista(),pri:4,pv:2,criado:now,criadoPor:QUEM,atualizado:now,...(extra||{})};
+  DB.set("cards",id,c);logMov(id,c,"novo","prev",extra&&extra.pai?"pra destravar outra":emVista()?"planejada":"fora da planning");return id}
 /* "fiz algo que não estava no quadro": nasce concluído, fora da planning */
 function registraFeito(p,t){const sp=S.cfg.sprint;if(!sp){toast("Cadastre a sprint primeiro.");return}const id=p+"-"+nid();const now=Date.now();
   const c={t,dono:p,estado:"conc",concEm:now,ini:HOJE,sprint:sp,plan:false,pri:4,pv:2,criado:now,criadoPor:QUEM,atualizado:now};
@@ -824,7 +832,7 @@ function cardHtml(id,c,col,lane,mud){
   if(col!=="conc"&&c.fim){if(c.fim===HOJE)tg.push('<span class="tag due">prazo hoje</span>');else if(c.fim<HOJE)tg.push('<span class="tag late">prazo vencido</span>')}
   if(col==="prev"&&c.ini&&c.ini<HOJE)tg.push('<span class="tag late">era pra '+fDia(c.ini)+'</span>');
   if(c.remarc)tg.push('<span class="tag due">remarcada'+(c.remarc>1?" "+c.remarc+"x":"")+'</span>');
-  if(c.destino&&col!=="conc"&&preVirada())tg.push('<span class="tag dst">'+({prox:"vai pra próxima sprint",back:"vai pro backlog",canc:"vai ser descartada"}[c.destino]||"")+'</span>');
+  if(c.destino&&col!=="conc"&&!emVista()&&preVirada())tg.push('<span class="tag dst">'+({prox:"vai pra próxima sprint",back:"vai pro backlog",canc:"vai ser descartada"}[c.destino]||"")+'</span>');
   if(c.plan===false)tg.push('<span class="tag np">'+(c.pai?"pra destravar":"fora da planning")+'</span>');
   /* envolvidos: todos participam da mesma ação (reunião, evento, alinhamento); as horas valem igual para cada um */
   const env=[c.dono,...(c.com||[])].filter(Boolean);const pplH=env.length>1?'<div class="envs" title="Quem participa">'+env.map(p=>'<span class="env'+(p===c.dono?' dono':'')+'">'+esc(nomeCurto(p))+'</span>').join("")+'</div>':'';
@@ -878,11 +886,11 @@ function kanban(p,acesas){const multi=Array.isArray(p);const R=multi?raiaN(p):ra
     let foot="";
     if(k==="prev"&&pode)foot='<div class="foot">'+(R.resto.length?'<button class="puxar'+(PUXA===pv?' on':'')+'" data-a="puxar" data-p="'+esc(pv)+'" aria-expanded="'+(PUXA===pv)+'">'+(PUXA===pv?'− fechar a lista':'+ puxar da sprint ('+R.resto.length+')')+'</button>'+
     (PUXA===pv?'<div class="puxl"><span class="ct">Planejado pra outros dias ou sem data. "Puxar" traz pro Previsto de hoje.</span>'+puxGrupos(R.resto)+'</div>':''):'')+quem+
-      '<div class="novo"><input data-novo="'+esc(pv)+'" placeholder="Nova ação fora da planning" aria-label="Nova ação fora da planning"><button data-a="novo" data-p="'+esc(pv)+'" aria-label="Adicionar">+</button></div></div>';
+      '<div class="novo"><input data-novo="'+esc(pv)+'" placeholder="'+(emVista()?"Nova ação para a próxima sprint":"Nova ação fora da planning")+'" aria-label="Nova ação"><button data-a="novo" data-p="'+esc(pv)+'" aria-label="Adicionar">+</button></div></div>';
     if(k==="conc")foot='<div class="foot">'+(R.antes?'<div class="more">+ '+R.antes+' concluída'+(R.antes>1?"s":"")+' antes, nesta sprint</div>':'')+
       (pode?quem+'<div class="novo"><input data-feito="'+esc(pv)+'" placeholder="Fiz algo que não estava no quadro" aria-label="Registrar algo feito fora do quadro"><button data-a="feito" data-p="'+esc(pv)+'" aria-label="Registrar">+</button></div>':'')+'</div>';
-    return '<section class="col '+cls+'" data-c="'+k+'" data-lane="'+esc(pv)+'"><h3>'+l+' <i>'+arr.length+'</i></h3>'+
-      (arr.length?arr.map(([id,c])=>cardHtml(id,c,k,lane,mud)).join(""):'<div class="empty">'+(k==="prev"?"Nada previsto pra hoje.":k==="trav"?"Nenhuma trava.":k==="conc"?"Nada desde a última daily.":"Nada em andamento.")+'</div>')+foot+'</section>'}).join("")+'</div>'}
+    return '<section class="col '+cls+'" data-c="'+k+'" data-lane="'+esc(pv)+'"><h3>'+(k==="prev"&&emVista()?"Previsto pra sprint":l)+' <i>'+arr.length+'</i></h3>'+
+      (arr.length?arr.map(([id,c])=>cardHtml(id,c,k,lane,mud)).join(""):'<div class="empty">'+(k==="prev"?(emVista()?"Nada ainda. Decida as ações em aberto na Planning ou crie uma nova.":"Nada previsto pra hoje."):k==="trav"?"Nenhuma trava.":k==="conc"?"Nada desde a última daily.":"Nada em andamento.")+'</div>')+foot+'</section>'}).join("")+'</div>'}
 
 /* ================= daily ================= */
 function seeded(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}
@@ -971,14 +979,18 @@ setInterval(tick,500);
 })();
 
 /* ================= minha raia ================= */
-function drawEu(){return avisoPre(MEU)+drawEu0()}
+function drawEu(){return avisoEu()+drawEu0()}
+/* aviso da Minha raia: diz qual sprint está na tela e deixa voltar para a que terminou (o que ainda está sendo feito hoje) */
+function avisoEu(){if(!preVirada())return "";const F=spFutura()[1],A=semVista(sprint);const n=aDecidir().filter(([,c])=>MEU&&ehDe(c,MEU)).length;const qd=F.ini===addDias(diaReal(),1)?"amanhã":"em "+fDia(F.ini);
+  if(EUPASS)return '<div class="aviso avpre avpas"><span>Você está vendo a sprint que terminou (<b>'+dm(A.ini)+' a '+dm(A.fim)+'</b>): o que ainda está em aberto nela.</span><button class="btn pri" data-a="eupass">Voltar para a próxima sprint</button></div>';
+  return '<div class="aviso avpre"><span>Aqui já é a <b>'+esc(spNome(F))+'</b>, que começa '+qd+'. Encaixe suas ações na grade e registre compromissos.'+(n?' <b>'+n+'</b> '+(n===1?'ação em aberto ainda espera':'ações em aberto ainda esperam')+' sua decisão na Planning: só entram aqui depois de "Levar".':'')+'</span><span class="avb">'+(n?'<button class="btn pri" data-tab="plan">Decidir</button>':'')+'<button class="btn" data-a="eupass">Ver a sprint que terminou</button></span></div>'}
 function drawEu0(){
   if(!MEU||!S.pessoas.find(p=>p.id===MEU))return '<div class="eu"><div class="euh"><h1>Quem é você?</h1></div><div class="pick">'+S.pessoas.map(p=>'<button data-eu="'+esc(p.id)+'">'+esc(p.n)+'</button>').join("")+'</div></div>';
   const s=dstate();let av="";
   if(s.fase==="vez"){const v=s.pres[s.vez];av=v===MEU?'<div class="aviso sua">É a sua vez · '+PERG[s.q][0]+'</div>':'<div class="aviso">Daily acontecendo · vez de '+esc(nome(v))+'</div>'}
   const RITO={rev:"Revisão",plan:"Planning",daily:"Daily",painel:"Painel"};const rito=PLVOLTA?(RITO[PLVOLTA.tab]||"Planning"):"";
   return (PLVOLTA?'<div class="plvolta"><span><b>'+rito+(PLVOLTA.tab==="rev"||PLVOLTA.tab==="plan"||!PLVOLTA.tab?' · passo '+(PLVOLTA.passo+1):'')+'</b> · editando a sprint de '+esc(nome(MEU))+'</span><button class="btn pri" data-a="planvolta">← Voltar para '+(rito==="Painel"?"o ":"a ")+rito+'</button></div>':'')+'<div class="eu"><div class="euh"><div><div class="d">'+SEMX[dow(HOJE)]+' '+dm(HOJE)+(sprint()?' · '+esc(sprint().nome||""):'')+'</div><h1>'+esc(nome(MEU))+'</h1></div>'+
-    '<div style="display:flex;gap:.5em;align-items:center;flex-wrap:wrap"><span class="seg"><button class="'+(EUMODO==="hoje"?"on":"")+'" data-eumodo="hoje">Hoje</button><button class="'+(EUMODO==="sprint"?"on":"")+'" data-eumodo="sprint">Minha sprint</button></span>'+(FIXO&&!ADMIN?'':'<button class="btn sm" data-eu="">Trocar pessoa</button>')+'</div></div>'+av+
+    '<div style="display:flex;gap:.5em;align-items:center;flex-wrap:wrap"><span class="seg"><button class="'+(EUMODO==="hoje"?"on":"")+'" data-eumodo="hoje">'+(emVista()?"Kanban":"Hoje")+'</button><button class="'+(EUMODO==="sprint"?"on":"")+'" data-eumodo="sprint">Minha sprint</button></span>'+(FIXO&&!ADMIN?'':'<button class="btn sm" data-eu="">Trocar pessoa</button>')+'</div></div>'+av+
     (!sprint()?'<div class="empty">Nenhuma sprint cadastrada.</div>':EUMODO==="sprint"?verSprintDe():kanban(MEU,null)+bolsKanban(MEU,null))+'</div>'}
 let EUVER=null;
 function verSprintDe(){const bs=bolsistas().filter(b=>b.resp===MEU);if(!bs.find(b=>b.id===EUVER))EUVER=MEU;
@@ -1477,7 +1489,7 @@ function sprintAnterior(){const sp=sprint();if(!sp)return null;const L=Object.en
 /* sprint mostrada na Revisão: a atual, ou uma anterior escolhida no seletor (só leitura) */
 let REVSID=null;
 /* sprint futura: configurada na aba Sprint, mas ainda não começou */
-const spFutura=()=>Object.entries(S.sprints).filter(([id,x])=>x&&x.futura&&!x.apagado&&id!==S.cfg.sprint).sort((a,b)=>a[1].ini.localeCompare(b[1].ini))[0]||null;
+const spFutura=()=>semVista(spFutura0);const spFutura0=()=>Object.entries(S.sprints).filter(([id,x])=>x&&x.futura&&!x.apagado&&id!==S.cfg.sprint).sort((a,b)=>a[1].ini.localeCompare(b[1].ini))[0]||null;
 const spNome=sp=>sp?(sp.nome||nomeAuto(sp.ini,sp.fim)):"";
 const spTemAcoes=sid=>!!((S.sprints[sid]||{}).foto)||Object.values(S.cards).some(c=>c&&!c.apagado&&c.sprint===sid);
 /* números de uma sprint: os digitados (sprint registrada à mão) ou os das ações */
@@ -1539,12 +1551,14 @@ function fotoSprint(sid,em){const sp=S.sprints[sid]||{},comp=sp.compromisso||{};
 /* datas da próxima: começa no dia da Planning e termina no mesmo dia da semana em que esta termina, na semana seguinte */
 function proxDatas(sp){const r=ritosBase().find(x=>/planning/i.test(x.n||""));const d0=r&&+r.dow>0?+r.dow:5;let ini=addDias(sp.fim,1);while(dow(ini)!==d0)ini=addDias(ini,1);let fim=addDias(ini,9);while(dow(fim)!==dow(sp.fim))fim=addDias(fim,1);return {ini,fim}}
 const diaReal=()=>Q.get("dia")?HOJE:isoDia(new Date());
-const preVirada=()=>{const sp=sprint();return !!(sp&&spFutura()&&(sp.foto||diaReal()>sp.fim))};
+const preVirada=()=>semVista(preVirada0);const preVirada0=()=>{const sp=sprint();return !!(sp&&spFutura()&&(sp.foto||diaReal()>sp.fim))};
 /* a sprint acabou e a próxima está configurada: congela os números dela antes de a equipe reorganizar as ações */
-function congela(){const sid=S.cfg.sprint,sp=sprint();if(!ADMIN||!sp||sp.foto||!spFutura()||diaReal()<=sp.fim)return false;DB.set("sprints",sid,{foto:fotoSprint(sid,Date.now())});return true}
+function congela(){return semVista(congela0)}
+function congela0(){const sid=S.cfg.sprint,sp=sprint();if(!ADMIN||!sp||sp.foto||!spFutura()||diaReal()<=sp.fim)return false;DB.set("sprints",sid,{foto:fotoSprint(sid,Date.now())});return true}
 /* tudo o que muda na virada, numa lista só (gravada de uma vez: ou vai tudo, ou não vai nada).
    Cada ação em aberto segue a decisão marcada; sem decisão, fica na sprint que terminou, esperando o passo "Da anterior" da Planning */
-function viradaOps(nsid){const sid=S.cfg.sprint,sp=S.sprints[sid],now=Date.now();const ops=[];const n={prox:0,back:0,canc:0,abertas:0};
+function viradaOps(nsid){return semVista(()=>viradaOps0(nsid))}
+function viradaOps0(nsid){const sid=S.cfg.sprint,sp=S.sprints[sid],now=Date.now();const ops=[];const n={prox:0,back:0,canc:0,abertas:0};
   const F=sp.foto&&sp.foto.cards?null:fotoSprint(sid,now);const fc=(F||sp.foto).cards;
   ops.push(["sprints",sid,{...(F?{foto:F}:{}),rtimer:{acc:0,t0:null},nome:/^\s*sprint atual\s*$/i.test(sp.nome||"")?nomeAuto(sp.ini,sp.fim):spNome(sp)}],["sprints",nsid,{futura:null,pstep:0,rstep:0}]);
   const mv=(id,c,para,motivo)=>ops.push(["mov",nid(),{card:id,t:c.t||"",dono:c.dono||"",de:c.estado||"",para,ts:now,dia:diaReal(),por:QUEM,motivo}]);
@@ -1560,12 +1574,12 @@ function viradaOps(nsid){const sid=S.cfg.sprint,sp=S.sprints[sid],now=Date.now()
 const backPatch=()=>({sprint:null,estado:"prev",trava:null,blocos:[],ini:null,destino:null,descMot:null,just:null,atualizado:Date.now()});
 /* ação da sprint anterior entrando na nova: mantém o estado; dia e lugar na grade só ficam se já forem da sprint nova */
 const antPatch=(c,nsid,x)=>{const N=S.sprints[nsid]||{};const ok=d=>!!d&&!!N.ini&&d>=N.ini&&d<=N.fim;return {sprint:nsid,blocos:bl(c).filter(b=>ok(pk(b)[0])),ini:ok(c.ini)?c.ini:null,destino:null,descMot:null,just:null,veio:c.sprint||null,atualizado:Date.now(),...x}};
-const pendAnt=()=>{const at=S.cfg.sprint;if(!at)return [];if(preVirada())return cardsSprint().filter(([,c])=>c.estado!=="conc"&&!c.rec);return Object.entries(S.cards).filter(([,c])=>c&&!c.apagado&&!c.rec&&c.sprint&&c.sprint!==at&&c.estado!=="conc"&&S.sprints[c.sprint]&&!S.sprints[c.sprint].futura)};
+const pendAnt=()=>semVista(pendAnt0);const pendAnt0=()=>{const at=S.cfg.sprint;if(!at)return [];if(preVirada())return cardsSprint().filter(([,c])=>c.estado!=="conc"&&!c.rec);return Object.entries(S.cards).filter(([,c])=>c&&!c.apagado&&!c.rec&&c.sprint&&c.sprint!==at&&c.estado!=="conc"&&S.sprints[c.sprint]&&!S.sprints[c.sprint].futura)};
 const aDecidir=()=>{const pre=preVirada();return pendAnt().filter(([,c])=>!pre||!c.destino)};
 /* começo programado: no dia, o primeiro organizador com o quadro aberto faz a virada; a trava na gravação impede que aconteça duas vezes */
 let VIRANDO=false;
-async function rotinaSprint(){if(!PRONTO||!ADMIN||VIRANDO||!CARR.cards||!CARR.mov||!CARR.pessoas||!CARR.sprints)return;const sp=sprint(),F=spFutura();if(!sp||!F)return;if(diaReal()>sp.fim&&!sp.foto){VIRANDO=true;try{congela()}finally{setTimeout(()=>{VIRANDO=false},5000)}return}
-  if(diaReal()<F[1].ini)return;if(!$("veu").hidden)return;VIRANDO=true;try{const V=viradaOps(F[0]);await gravaJunto(V.ops,S.cfg.sprint);REVSID=null;geraRec(F[0],F[1]);toast("Começou: "+spNome(F[1])+".",7000);if(diaReal()!==HOJE)setTimeout(()=>location.reload(),3000);else render()}catch(e){if(e&&e.message!=="ja")console.error(e)}finally{setTimeout(()=>{VIRANDO=false},20000)}}
+async function rotinaSprint(){if(!PRONTO||!ADMIN||VIRANDO||!CARR.cards||!CARR.mov||!CARR.pessoas||!CARR.sprints)return;const sp=semVista(sprint),F=spFutura();if(!sp||!F)return;if(diaReal()>sp.fim&&!sp.foto){VIRANDO=true;try{congela()}finally{setTimeout(()=>{VIRANDO=false},5000)}return}
+  if(diaReal()<F[1].ini)return;if(!$("veu").hidden)return;VIRANDO=true;try{const V=viradaOps(F[0]);await gravaJunto(V.ops,CFG.sprint);REVSID=null;geraRec(F[0],F[1]);toast("Começou: "+spNome(F[1])+".",7000);if(diaReal()!==HOJE)setTimeout(()=>location.reload(),3000);else render()}catch(e){if(e&&e.message!=="ja")console.error(e)}finally{setTimeout(()=>{VIRANDO=false},20000)}}
 const CARR={};setInterval(()=>{if(DEMO)["cards","mov","pessoas","sprints"].forEach(k=>CARR[k]=1);rotinaSprint()},6000);
 /* aviso para todos enquanto a próxima não começa */
 function avisoPre(p){if(!preVirada())return "";const F=spFutura()[1];const L=aDecidir().filter(([,c])=>!p||ehDe(c,p));const am=F.ini===addDias(diaReal(),1);return '<div class="aviso avpre"><span><b>'+esc(spNome(F))+'</b> começa '+(am?'amanhã':'em '+fDia(F.ini))+'. '+(L.length?(p?'Você tem ':'Faltam ')+'<b>'+L.length+'</b> '+(L.length===1?'ação':'ações')+' em aberto para decidir.':(p?'Suas ações em aberto já têm destino.':'Todas as ações em aberto já têm destino.'))+'</span><button class="btn'+(L.length?' pri':'')+'" data-tab="plan">'+(L.length?'Organizar':'Ver')+'</button></div>'}
@@ -2490,10 +2504,10 @@ function resumoTexto(){const s=dstate();const L=["Daily "+fDia(HOJE)+(sprint()?"
 
 /* ================= render ================= */
 let PEND=false;
-function render(){if(!PRONTO)return;portCfg();detectaMudancas();const a=document.activeElement;
+function render(){if(!PRONTO)return;calcVista();portCfg();detectaMudancas();const a=document.activeElement;
   if(a&&$("app").contains(a)&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&a.value){PEND=true;return}PEND=false;
   if(TAB==="sprint"&&!ADMIN)TAB=LEITURA?"painel":"eu";if(TAB==="painel"&&!ADMIN&&!LEITURA)TAB="eu";
-  const semRaia=LEITURA||(!!MEU&&!pessoa(MEU)&&Object.values(S.pessoasX).some(x=>x&&x.tipo==="membro"));if(TAB==="eu"&&semRaia)TAB=LEITURA?"painel":"plan";
+  const semRaia=LEITURA||(!!MEU&&!pessoa(MEU)&&Object.values(S.pessoasX).some(x=>x&&x.tipo==="membro"));if(TAB==="eu"&&semRaia)TAB=LEITURA?"painel":"plan";calcVista();
   document.body.classList.toggle("leitura",LEITURA);document.body.classList.toggle("semraia",!!semRaia);
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===TAB));
   const sp=sprint();$("hSprint").textContent=sp?(dm(sp.ini)+" a "+dm(sp.fim)):"";
@@ -2707,6 +2721,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     DB.set("sprints",S.cfg.sprint,{fechado:Date.now(),compromisso:snap});toast("Compromisso fechado com "+Object.keys(snap).length+" ações");return}
   case "destino":{if(!precisa())return;const v=b.dataset.v;if(v==="back"){DB.set("cards",id,{sprint:null,estado:"prev",blocos:[],destino:"back",atualizado:Date.now()});logMov(id,c,c.estado,"backlog","revisão: volta pro backlog")}
     else if(v==="canc")gMotivo(id,"cancok","Cancelar a ação","Cancelar a ação","A ação sai da sprint e do backlog: não vai ser feita.");else{DB.set("cards",id,{destino:"prox",atualizado:Date.now()});logMov(id,c,c.estado,c.estado,"revisão: vai pra próxima sprint")}return}
+  case "eupass":EUPASS=!EUPASS;render();scrollTo(0,0);return;
   case "pendf":PENDF=b.dataset.v;render();return;
   case "rdet":gRevDet(b.dataset.k);return;
   case "justif":{if(!c||!(ADMIN||podeMexer(c)))return;gMotivo(id,"justok","O que aconteceu","Salvar","Uma linha para ajudar a replanejar: o que mudou, o que faltou, de quem depende.");const lb=$("moT")&&$("moT").closest("label").querySelector("span");if(lb)lb.textContent="Em poucas palavras";const j=justDe(id,c);if(j&&$("moT"))$("moT").value=j.replace(/^travada: /,"");return}

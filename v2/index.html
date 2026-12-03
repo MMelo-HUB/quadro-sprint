@@ -106,6 +106,10 @@ select.alerta{border-color:var(--orange)!important;box-shadow:0 0 0 3px var(--or
 .tipf{position:fixed;z-index:1100;pointer-events:none;background:var(--ink,#0b1a33);color:#fff;font-size:.8em;font-weight:600;padding:.35em .65em;border-radius:7px;box-shadow:0 4px 14px rgba(0,20,60,.3);white-space:nowrap}
 .rpassos button.emb{opacity:.5;background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(120,130,150,.07) 8px 16px)}.embs{display:inline-block;margin-left:.35em;font-style:normal;font-size:.68em;font-weight:800;text-transform:uppercase;letter-spacing:.03em;background:#fde68a;color:#78350f;border-radius:99px;padding:.05em .5em;vertical-align:middle}
 .emba{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:10px;padding:.7em 1em;margin-bottom:.8em}.embc{opacity:.35;filter:grayscale(.7);pointer-events:none;user-select:none}
+@media(min-width:900px){.passos.p6{grid-template-columns:repeat(6,minmax(0,1fr))}}.pan{color:#b45309!important;font:inherit!important;font-weight:800!important;font-size:1em!important}
+.spgrid{max-width:1200px;margin:0 auto 1em;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1em}.spdet td:first-child{width:11em;color:var(--muted)}.spgrid .spbox{max-width:none;width:auto;margin:0}.spbox .dacts{margin-top:.7em}.hsw{overflow-x:auto}.hsp td{vertical-align:top}.hsp tr.atual td{background:var(--blueL)}.hso{max-width:18em;font-size:.88em}.hsb{white-space:nowrap}.hsb .btn+.btn{margin-left:.35em}
+.sfr{align-items:end;flex-wrap:wrap}.sfr .sfp{font-size:.8em;padding-bottom:.9em}.antb button.on{background:#16a34a!important;color:#fff!important;font-weight:700}.antb button.off.lev{background:#fff;color:var(--blue2)}.pdr.dec .pdt>.pacao,.pdr.dec .pdt>small{opacity:.7}.avpre{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap}.tag.dst{background:#dcfce7;color:#166534}.antc{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.1em .8em .5em}.antg{grid-template-columns:repeat(auto-fill,minmax(430px,1fr))}.antb button{font-size:.8em;padding:.4em .7em}.antb .lev{background:var(--blue2);color:#fff;font-weight:700}.antb .no{color:var(--no)}
+@media(max-width:700px){.antg{grid-template-columns:1fr}.antb{flex-wrap:wrap}}
 .rok{color:#16a34a}.rresol{margin:.4em 0}.rresol summary{cursor:pointer;font-size:.85em;color:#16a34a;font-weight:700}.rmit{color:#067647}
 .rrec{display:flex;align-items:center;gap:.6em}.rrec .trilho{flex:1;height:.9em}
 .cfgraf{display:flex;align-items:flex-end;gap:.35em;height:10em;padding:.4em 0}.cfm{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;gap:.15em}.cfb{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}.cfb i{display:block;width:40%;border-radius:4px 4px 0 0}.cfb i.ex{background:#1e3a8a}.cfb i.ok{background:#16a34a}.cfm small{font-size:.7em;color:var(--muted)}.cfm span{font-size:.7em;font-weight:800}
@@ -820,6 +824,7 @@ function cardHtml(id,c,col,lane,mud){
   if(col!=="conc"&&c.fim){if(c.fim===HOJE)tg.push('<span class="tag due">prazo hoje</span>');else if(c.fim<HOJE)tg.push('<span class="tag late">prazo vencido</span>')}
   if(col==="prev"&&c.ini&&c.ini<HOJE)tg.push('<span class="tag late">era pra '+fDia(c.ini)+'</span>');
   if(c.remarc)tg.push('<span class="tag due">remarcada'+(c.remarc>1?" "+c.remarc+"x":"")+'</span>');
+  if(c.destino&&col!=="conc"&&preVirada())tg.push('<span class="tag dst">'+({prox:"vai pra próxima sprint",back:"vai pro backlog",canc:"vai ser descartada"}[c.destino]||"")+'</span>');
   if(c.plan===false)tg.push('<span class="tag np">'+(c.pai?"pra destravar":"fora da planning")+'</span>');
   /* envolvidos: todos participam da mesma ação (reunião, evento, alinhamento); as horas valem igual para cada um */
   const env=[c.dono,...(c.com||[])].filter(Boolean);const pplH=env.length>1?'<div class="envs" title="Quem participa">'+env.map(p=>'<span class="env'+(p===c.dono?' dono':'')+'">'+esc(nomeCurto(p))+'</span>').join("")+'</div>':'';
@@ -891,7 +896,8 @@ function setDaily(p){if(!ADMIN)return;const s=dstate();DB.set("daily",HOJE,{fase
 const decorrido=s=>s.acc+(s.t0?(Date.now()-s.t0)/1000:0);
 const mmss=x=>{const a=Math.abs(Math.round(x));return (x<0?"+":"")+Math.floor(a/60)+":"+String(a%60).padStart(2,"0")};
 let GIRA=null;
-function drawDaily(){const sp=sprint();
+function drawDaily(){return avisoPre()+drawDaily0()}
+function drawDaily0(){const sp=sprint();
   if(!sp)return '<div class="abre"><h1>Daily</h1><p class="sub">Nenhuma sprint cadastrada.</p>'+(ADMIN?'<div><button class="btn pri big" data-tab="sprint">Cadastrar a sprint</button></div>':'')+'</div>';
   const s=dstate();
   if(s.fase==="vez")return drawVez(s);
@@ -965,7 +971,8 @@ setInterval(tick,500);
 })();
 
 /* ================= minha raia ================= */
-function drawEu(){
+function drawEu(){return avisoPre(MEU)+drawEu0()}
+function drawEu0(){
   if(!MEU||!S.pessoas.find(p=>p.id===MEU))return '<div class="eu"><div class="euh"><h1>Quem é você?</h1></div><div class="pick">'+S.pessoas.map(p=>'<button data-eu="'+esc(p.id)+'">'+esc(p.n)+'</button>').join("")+'</div></div>';
   const s=dstate();let av="";
   if(s.fase==="vez"){const v=s.pres[s.vez];av=v===MEU?'<div class="aviso sua">É a sua vez · '+PERG[s.q][0]+'</div>':'<div class="aviso">Daily acontecendo · vez de '+esc(nome(v))+'</div>'}
@@ -1052,7 +1059,7 @@ const corDe=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))%36
 function compsSprint(){const sid=S.cfg.sprint;return Object.entries(S.comp).filter(([,x])=>x&&!x.apagado&&x.sprint===sid)}
 function ocup(p){const m={};const x=pessoa(p);ritos().forEach((r,i)=>{if(!ritoParticipa(r,x))return;const pts=ritoPartes(r);ritoDias(r).forEach(d=>pts.forEach(pt=>{m[kk(d,pt)]={k:"rito",id:"rito-"+i+"-"+d,ri:i,t:r.n,h:r.hora,min:r.min}}))});compsSprint().forEach(([id,x])=>{if(x.pessoa===p||x.pessoa==="equipe")bl(x).forEach(b=>{if(!m[b])m[b]={k:"comp",id,t:x.t}})});
   cardsSprint().forEach(([id,c])=>{if(ehDe(c,p))bl(c).forEach(b=>{if(!m[b])m[b]={k:"card",id,t:c.t}})});return m}
-function lerRitos(){const R=ritos().map(r=>({...r}));document.querySelectorAll("[data-rt]").forEach(el=>{const [i,k]=el.dataset.rt.split(":");if(!R[i])return;R[i][k]=k==="datas"?lerDatas(el.value):k==="min"||k==="dow"?Math.max(0,+el.value||0):el.value.trim()});return R}
+function lerRitos(){const R=ritosBase().map(r=>({...r}));document.querySelectorAll("[data-rt]").forEach(el=>{const [i,k]=el.dataset.rt.split(":");if(!R[i])return;R[i][k]=k==="datas"?lerDatas(el.value):k==="min"||k==="dow"?Math.max(0,+el.value||0):el.value.trim()});return R}
 const fh=n=>String(n).replace(".",",");
 /* ritos da equipe: cadastrados uma vez na aba Sprint, descontam da capacidade de quem participa */
 const RITOS0=[{n:"Daily",q:"dia",dow:1,oc:"u",hora:"11:30",min:15,quem:"daily"},{n:"Planning",q:"sprint",dow:5,oc:"1",hora:"10:30",min:90,quem:"todos"},{n:"Revisão e Retrospectiva",q:"sprint",dow:3,oc:"u",hora:"16:00",min:60,quem:"todos"}];
@@ -1063,7 +1070,12 @@ const expd=()=>({m:(S.cfg.exp&&S.cfg.exp.m)||"08:00",t:(S.cfg.exp&&S.cfg.exp.t)|
 const hmin=x=>{const [h,m]=String(x||"").split(":").map(Number);return (h||0)*60+(m||0)};
 const slotMin=pt=>{const E=expd();return hmin([E.m,E.t,E.n][turnoDe(pt)])+(pt%SPT)*30};
 const slotHora=pt=>{const m=slotMin(pt);return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
-const ritos=()=>(Array.isArray(S.cfg.ritos)?S.cfg.ritos:RITOS0).map(ritoOk);
+/* ritosBase = o padrão de todas as sprints; ritos = o que vale na sprint atual (Planning e Revisão podem ter data própria em sp.agenda) */
+const ritosBase=()=>(Array.isArray(S.cfg.ritos)?S.cfg.ritos:RITOS0).map(ritoOk);
+const ritoNaSp=(r,sp)=>{const o=r.q==="sprint"&&sp&&sp.agenda&&sp.agenda[r.n];return o&&o.d?{...r,q:"datas",datas:[o.d],hora:o.hora||r.hora,min:+o.min||r.min,so:true}:r};
+const ritos=()=>{const sp=sprint();return ritosBase().map(r=>ritoNaSp(r,sp))};
+/* Planning, Revisão e outros ritos "uma vez por sprint" de uma sprint qualquer: quando é, e qual seria o padrão */
+const agendaDe=sp=>ritosBase().filter(r=>r.q==="sprint"&&r.n).map(r=>{const x=ritoNaSp(r,sp);const pd=ritoDias(r,sp)[0]||"";return {n:r.n,d:x.so?x.datas[0]:pd,hora:x.hora||"",min:+x.min||0,so:!!x.so,pd,ph:r.hora||"",pm:+r.min||0}});
 /* em que dias da sprint o rito acontece */
 /* "03/12, 14/01/2027" -> ["2026-12-03","2027-01-14"]; sem ano = a próxima ocorrência a partir de 60 dias atrás */
 function lerDatas(txt){const lim=addDias(HOJE,-60);return [...new Set(String(txt||"").split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);if(!m)return null;
@@ -1071,7 +1083,7 @@ function lerDatas(txt){const lim=addDias(HOJE,-60);return [...new Set(String(txt
 const txtDatas=L=>(L||[]).map(d=>dm(d)+(d.slice(0,4)!==HOJE.slice(0,4)?"/"+d.slice(0,4):"")).join(", ");
 const OCX={"1":"1ª","2":"2ª","3":"3ª","4":"4ª",u:"última"};
 const ritoQuando=r=>(r.q==="datas"?"Datas marcadas: "+(txtDatas(r.datas)||"nenhuma"):r.q==="dia"?"Todo dia útil":r.q==="sem"?"Toda "+DOWTX[r.dow]:r.q==="mes"?OCX[r.oc||"1"]+" "+DOWTX[r.dow]+" do mês":OCX[r.oc||"u"]+" "+DOWTX[r.dow]+" da sprint");
-function ritoDias(r){const ds=diasSp();if(r.q==="dia")return ds;if(r.q==="datas")return ds.filter(d=>(r.datas||[]).includes(d));const L=ds.filter(d=>dow(d)===+r.dow);if(r.q==="sem")return L;
+function ritoDias(r,sp0){const ds=sp0?diasUteis(sp0.ini,sp0.fim):diasSp();if(r.q==="dia")return ds;if(r.q==="datas")return ds.filter(d=>(r.datas||[]).includes(d));const L=ds.filter(d=>dow(d)===+r.dow);if(r.q==="sem")return L;
   if(r.q==="mes")return L.filter(d=>r.oc==="u"?addDias(d,7).slice(5,7)!==d.slice(5,7):Math.ceil(+d.slice(8,10)/7)===+(r.oc||1));if(!L.length)return [];const n=r.oc==="u"?L.length:+(r.oc||1);return [L[Math.min(n,L.length)-1]]}
 /* que partes do dia (0-3 manhã, 4-7 tarde) o rito ocupa, pelo horário e pelo início de cada turno */
 function ritoPartes(r,marca){const hm=x=>{const [h,m]=String(x||"").split(":").map(Number);return (h||0)*60+(m||0)};if(!r.hora)return [];const E=expd();const ini=hm(r.hora),fim=ini+Math.max(1,+r.min||0);const L=[];
@@ -1098,7 +1110,9 @@ function capS(p){const total=diasSp().length*partesDia(p);const m=ocup(p);let co
   const pl=plan+mel+int;const livre=Math.max(0,total-comp-rit-aloc);const folga=Math.max(0,Math.floor(total-comp-rit-reserva-pl-np));
   const semLugar=my.filter(([,c])=>c.estado!=="conc"&&(+c.esf||1)*2>bl(c).length);
   return {total,comp,rit,reserva,meta,plan,np,mel,int,pl,aloc,livre,folga,semLugar,my}}
-function trilhoUso(p){const C=capS(p);const my=C.my;const h=f=>hrs(my.filter(([,c])=>f(c)));
+/* sprint encerrada: o uso do tempo vem da fotografia */
+function trilhoUso(p){const T=trilhoUso0(p);if(!USOF)return T;const F=USOF[p]||{};return {C:{...T.C,total:F.total||0,reserva:F.reserva||0,folga:F.folga||0},seg:T.seg.map(([k,,l])=>[k,(F.seg||{})[k]||0,l]),html:""}}
+function trilhoUso0(p){const C=capS(p);const my=C.my;const h=f=>hrs(my.filter(([,c])=>f(c)));
   /* ordem: fixos, depois o concluído (sempre dentro do limite), o que está em aberto no meio e o travado na ponta direita */
   const seg=[["s-rit",C.rit,"ritos da equipe"],["s-comp",C.comp,"compromissos fixos"],
     ["s-ok",h(c=>c.plan!==false&&!ehMel(c)&&c.estado==="conc"),"planejado e concluído"],["s-okd",h(c=>c.plan===false&&!ehMel(c)&&c.estado==="conc"),"fora da planning e concluído"],["s-mel",h(c=>ehMel(c)&&c.estado==="conc"),"melhoria ou capacitação concluída"],
@@ -1309,13 +1323,33 @@ function drawMinhaSprint(p){const sp=sprint();const C=capS(p);const pode=podeRai
   return h}
 
 /* ================= planning ================= */
-const PASSOS=[["Objetivo","e prioridades"],["Capacidade","de cada um"],["Escolha","15 a 20 minutos"],["Ajuste","em equipe"],["Leitura","e compromisso"]];
+const PASSOS=[["Objetivo","e prioridades"],["Da anterior","levar ou descartar"],["Capacidade","de cada um"],["Escolha","15 a 20 minutos"],["Ajuste","em equipe"],["Leitura","e compromisso"]];
 function drawPlan(){const sp=sprint();if(!sp)return '<div class="abre"><h1>Planning</h1><p class="sub">'+(ADMIN?'Cadastre a sprint na aba Sprint.':'Ainda não há sprint cadastrada. Fale com um organizador.')+'</p></div>';
-  const st=sp.pstep||0;
+  if(preVirada()){const F=spFutura()[1];return '<div class="ptop"><div><h1>Planning</h1><div class="sub">'+esc(spNome(F))+' · '+fDia(F.ini)+' a '+fDia(F.fim)+' · <b>ainda não começou</b> · Planning '+agendaDe(F).filter(a=>/planning/i.test(a.n)).map(a=>fDia(a.d)+' às '+esc(a.hora)).join("")+'</div></div></div>'+pAnt(sp)}
+  const st=Math.min(PASSOS.length-1,sp.pstep||0);const pa=pendAnt().length;
   let h='<div class="ptop"><div><h1>Planning</h1><div class="sub">'+esc(sp.nome||"")+' · '+fDia(sp.ini)+' a '+fDia(sp.fim)+' · '+diasSp().length+' dias úteis'+(sp.fechado?' · <b>compromisso fechado</b>':'')+'</div></div>'+
-    (ADMIN?'<div class="dacts" style="margin:0"><button class="btn" data-a="pant">← Voltar</button>'+(st<4?'<button class="btn or big" data-a="pprox">Próximo passo →</button>':'')+'</div>':'')+'</div>';
-  h+='<div class="passos">'+PASSOS.map((x,i)=>'<button class="'+(i===st?"on":i<st?"ok":"")+'" data-ps="'+i+'"'+(ADMIN?'':' disabled')+'><b>'+(i+1)+'</b><span>'+x[0]+'</span><small>'+x[1]+'</small></button>').join("")+'</div>';
-  return h+[pObj,pCap,pEsc,pAju,pLei][st](sp)}
+    (ADMIN?'<div class="dacts" style="margin:0"><button class="btn" data-a="pant">← Voltar</button>'+(st<PASSOS.length-1?'<button class="btn or big" data-a="pprox">Próximo passo →</button>':'')+'</div>':'')+'</div>';
+  h+='<div class="passos p6">'+PASSOS.map((x,i)=>'<button class="'+(i===st?"on":i<st?"ok":"")+'" data-ps="'+i+'"'+(ADMIN?'':' disabled')+'><b>'+(i+1)+'</b><span>'+x[0]+'</span><small>'+(i===1&&pa?'<b class="pan">'+pa+' a decidir</b>':x[1])+'</small></button>').join("")+'</div>';
+  if(pa&&st>1)h+='<div class="aviso">'+pa+(pa===1?' ação da sprint anterior ainda está':' ações da sprint anterior ainda estão')+' sem decisão.'+(ADMIN?' <button class="lnk" data-ps="1">Decidir agora</button>':'')+'</div>';
+  return h+[pObj,pAnt,pCap,pEsc,pAju,pLei][st](sp)}
+/* passo 2: o que ficou em aberto na sprint anterior, pessoa por pessoa */
+const ANTAB={};document.addEventListener("toggle",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ant)ANTAB[t.dataset.ant]=t.open},true);
+function levaAnt(ids,back){const sp=sprint(),at=S.cfg.sprint;const ant=[];ids.forEach(id=>{const c=S.cards[id];if(!c)return;const p=back?{sprint:null,estado:"prev",trava:null,blocos:[],ini:null,destino:null,just:null,atualizado:Date.now()}:antPatch(c,at,{plan:!sp.fechado});
+    if(!back&&c.per&&typeof perBlocos==="function"){const t={...c,sprint:at,per:{...c.per,ini:null}};p.per=t.per;p.feitos={};p.blocos=perBlocos(t,t.per);p.esf=perHoras(t,perDias(t).length)}
+    const a={};Object.keys(p).forEach(k=>{a[k]=c[k]===undefined?null:c[k]});ant.push([id,a,c]);DB.set("cards",id,p);logMov(id,c,c.estado,back?"backlog":c.estado,back?"fim da sprint: volta pro backlog":"levada pra sprint seguinte")});
+  toast(ids.length===1?(back?"Voltou para o backlog.":"Entrou nesta sprint, sem dia marcado."):ids.length+" ações entraram nesta sprint.",0,()=>ant.forEach(([id,a,c])=>{DB.set("cards",id,{...a,atualizado:Date.now()});logMov(id,c,back?"backlog":c.estado,c.estado,"fim da sprint: decisão desfeita")}))}
+const capNa=(sid,p)=>{const o=S.cfg;S.cfg={...o,sprint:sid};try{return capS(p)}finally{S.cfg=o}};
+function marcaAnt(ids,v,mot){const ant=[];ids.forEach(id=>{const c=S.cards[id];if(!c)return;ant.push([id,{destino:c.destino||null,descMot:c.descMot||null}]);DB.set("cards",id,{destino:v,descMot:v==="canc"?mot:null,atualizado:Date.now()});logMov(id,c,c.estado,c.estado,"próxima sprint: "+({prox:"vai ser levada",back:"volta pro backlog",canc:"vai ser descartada, "+mot}[v]||"decisão desmarcada"))});
+  toast({prox:ids.length>1?ids.length+" ações vão para a próxima sprint.":"Vai para a próxima sprint.",back:"Vai voltar para o backlog.",canc:"Vai ser descartada."}[v]||"Decisão desmarcada.",0,()=>ant.forEach(([id,a])=>DB.set("cards",id,{...a,atualizado:Date.now()})))}
+function pAnt(sp){const pre=preVirada(),F=pre?spFutura():null;const L=pendAnt();const nd=aDecidir().length;const lev=pre?0:cardsSprint().filter(([,c])=>c.veio).length;const top='<div class="ajh"><h2 style="margin:0">'+(pre?'O que ficou em aberto':'O que ficou da sprint anterior')+(L.length?' ('+L.length+')':'')+'</h2><span class="ct">'+(pre?(nd?'<b>'+nd+' a decidir</b> · ':'<b>tudo decidido</b> · ')+(L.length-nd)+' decididas':lev?lev+(lev===1?' já veio':' já vieram')+' para esta sprint':'')+'</span></div>';
+  if(!L.length)return '<div class="pbox">'+top+'<div class="empty">'+(lev?'Tudo decidido.':'Nada em aberto da sprint anterior.')+'</div></div>';
+  const EP={and:["s-and","em andamento"],trav:["s-trav","travada"]};const por={};L.forEach(e=>(por[e[1].dono]=por[e[1].dono]||[]).push(e));
+  const linha=([id,c])=>{const ep=EP[c.estado]||["s-nunca","não começou"];const j=justDe(id,c);const os=S.sprints[c.sprint];const b=(a,l,k,v)=>{const on=pre&&v&&c.destino===v;return '<button class="'+(k||"")+(pre&&v?on?' on':' off':'')+'" data-a="'+a+'" data-id="'+id+'"'+(on?' aria-pressed="true" title="Clique de novo para desmarcar"':'')+'>'+(on?'✓ ':'')+l+'</button>'};
+    return '<div class="pdr'+(pre&&c.destino?' dec':'')+'"><i class="pdd '+ep[0]+'" title="'+ep[1]+'"></i><div class="pdt">'+aBtn(id,esc(c.t))+'<small>'+[projNome(c)||"sem projeto",ep[1],c.esf?fhr(+c.esf)+' previstas':"sem esforço",c.hreal?fhr(+c.hreal)+' já feitas':"",c.fim?'prazo '+dm(c.fim)+(c.fim<HOJE?' (vencido)':''):"",criadaDepois(c,os)?'criada depois do fim da sprint':"",pre&&c.destino==="canc"&&c.descMot?'motivo do descarte: '+c.descMot:""].filter(Boolean).map(esc).join(" · ")+'</small>'+(j?'<small class="pdj">'+esc(j)+'</small>':'')+
+     (podeMexer(c)?'<div class="pdacts"><div class="pdb antb">'+b("antlevar",pre?"Levar para a próxima":"Levar para esta sprint","lev","prox")+b("editar","Repensar")+b("antback","Backlog","","back")+b("antdesc","Descartar","no","canc")+'</div></div>':'')+'</div></div>'};
+  return '<div class="pbox">'+top+'<p class="hint" style="margin:.2em 0 .7em">'+(pre?'As decisões só valem quando a sprint começar, em '+fDia(F[1].ini)+'. Até lá dá para mudar, e o kanban de hoje continua igual. ':'')+'<b>Levar:</b> entra '+(pre?'na próxima':'nesta')+' sprint, sem dia marcado. <b>Repensar:</b> abre a ação para mudar texto, horas, prazo ou responsável; depois escolha o destino. <b>Backlog:</b> fica para outra sprint. <b>Descartar:</b> não vai ser feita.</p><div class="pdg antg">'+
+   Object.entries(por).sort((a,b)=>nome(a[0]).localeCompare(nome(b[0]),"pt")).map(([p,X],i)=>{const C=pessoa(p)?(pre?capNa(F[0],p):capS(p)):null;const falta=X.filter(([,c])=>!pre||!c.destino).length;const hp=hrs(X.filter(([,c])=>c.destino==="prox"));const ab=ANTAB[p]===undefined?i===0:ANTAB[p];
+    return '<details class="pdp" data-ant="'+esc(p)+'"'+(ab?' open':'')+'><summary><b>'+esc(nome(p))+'</b>'+(falta?'<span class="pdw">'+falta+' a decidir</span>':'<span class="pdok">✓ decididas</span>')+'</summary><div class="antc"><span class="ct">'+fh(hrs(X))+'h previstas'+(C?(pre?' em aberto · <b>'+fh(hp)+'h</b> marcadas para a próxima, de '+fh(C.meta)+'h livres':' · nesta sprint já tem '+fh(C.pl)+'h de '+fh(C.meta)+'h'):'')+'</span>'+(falta>1&&X.some(([,c])=>podeMexer(c))?'<button class="btn sm" data-a="anttodas" data-p="'+esc(p)+'">'+(pre&&falta<X.length?'Levar as '+falta+' que faltam':'Levar todas')+'</button>':'')+'</div>'+X.map(linha).join("")+'</details>'}).join("")+'</div></div>'}
 /* passo 1: (a) objetivo, (b) o que vence na sprint vira prioridade, (c) quem não estará disponível e quando */
 function priosDe(sp){if(Array.isArray(sp.prios))return sp.prios;return String(sp.prio||"").split("\n").map(x=>x.trim()).filter(Boolean).map(t=>({t}))}
 function venceNaSprint(sp){const L=[];const ate=addDias(sp.fim,7);
@@ -1404,11 +1438,12 @@ function pLei(sp){const PS=S.pessoas;const B=bolsistas();const lidos=sp.plidos||
      (ADMIN?'<div class="dacts"><button class="btn or big" data-a="fecharcompconf">Fechar o compromisso da sprint</button></div><p class="hint" style="text-align:right">Guarda a fotografia do que foi planejado. É contra ela que a revisão compara.</p>':''))}
 
 /* ================= revisão e retro ================= */
-function motivoDe(id){const m=Object.values(S.mov).filter(x=>x&&x.card===id&&x.motivo).sort((a,b)=>b.ts-a.ts)[0];return m?m.motivo:""}
+/* na sprint encerrada só valem os movimentos de antes do encerramento */let FOTOEM=Infinity;
+function motivoDe(id){if(FOTOEM!==Infinity)return (S.cards[id]||{}).mot||"";const m=Object.values(S.mov).filter(x=>x&&x.card===id&&x.motivo&&x.ts<FOTOEM).sort((a,b)=>b.ts-a.ts)[0];return m?m.motivo:""}
 /* justificativa de uma ação planejada que não foi concluída: a escrita na revisão, o motivo da trava ou o último motivo dado por alguém (os automáticos não contam) */
-const MOT_AUTO=/^(revisão:|no backlog|trazida do backlog|planejada|status alterado|puxada|criada no quadro|fora da planning|levada pra sprint|ação excluída|pra destravar|destravada automaticamente)/i;
-function justDe(id,c){if(c.just)return c.just;if(c.estado==="trav"&&c.trava&&c.trava.txt)return "travada: "+c.trava.txt;
-  const m=Object.values(S.mov).filter(x=>x&&x.card===id&&x.motivo&&!MOT_AUTO.test(x.motivo)).sort((a,b)=>b.ts-a.ts)[0];return m?m.motivo:""}
+const MOT_AUTO=/^(revisão:|no backlog|trazida do backlog|planejada|status alterado|puxada|criada no quadro|fora da planning|levada pra sprint|próxima sprint:|fim da sprint|criada depois do fim|ação excluída|pra destravar|destravada automaticamente)/i;
+function justDe(id,c){if(c.just)return c.just;if(FOTOEM!==Infinity)return "";if(c.estado==="trav"&&c.trava&&c.trava.txt)return "travada: "+c.trava.txt;
+  const m=Object.values(S.mov).filter(x=>x&&x.card===id&&x.motivo&&x.ts<FOTOEM&&!MOT_AUTO.test(x.motivo)).sort((a,b)=>b.ts-a.ts)[0];return m?m.motivo:""}
 let PENDF="tudo",REVDET={};
 /* detalhe dos números do passo 2: ações por pessoa */
 function gRevDet(k){const d=REVDET[k];if(!d)return;const [tit,sub,L]=d;const por={};L.forEach(e=>(por[e[1].dono]=por[e[1].dono]||[]).push(e));
@@ -1441,7 +1476,15 @@ function pendHtml(pend,sid,passada){if(!pend.length)return '<div class="pbox"><h
 function sprintAnterior(){const sp=sprint();if(!sp)return null;const L=Object.entries(S.sprints).filter(([id,x])=>x&&id!==S.cfg.sprint&&x.fim<sp.ini).sort((a,b)=>b[1].fim.localeCompare(a[1].fim));return L[0]?L[0][0]:null}
 /* sprint mostrada na Revisão: a atual, ou uma anterior escolhida no seletor (só leitura) */
 let REVSID=null;
-function sprintsOrdem(){return Object.entries(S.sprints).filter(([,x])=>x&&x.ini).sort((a,b)=>b[1].ini.localeCompare(a[1].ini))}
+/* sprint futura: configurada na aba Sprint, mas ainda não começou */
+const spFutura=()=>Object.entries(S.sprints).filter(([id,x])=>x&&x.futura&&!x.apagado&&id!==S.cfg.sprint).sort((a,b)=>a[1].ini.localeCompare(b[1].ini))[0]||null;
+const spNome=sp=>sp?(sp.nome||nomeAuto(sp.ini,sp.fim)):"";
+const spTemAcoes=sid=>!!((S.sprints[sid]||{}).foto)||Object.values(S.cards).some(c=>c&&!c.apagado&&c.sprint===sid);
+/* números de uma sprint: os digitados (sprint registrada à mão) ou os das ações */
+function spNums(sid){const sp=S.sprints[sid];if(!sp)return null;const N=sp.nums;if(N&&+N.pl>0)return {pl:+N.pl,plc:+N.plc||0,ex:+N.ex||0,exc:+N.exc||0};if(sid!==S.cfg.sprint&&!sp.foto&&!sp.compromisso)return null;
+  return comFoto(sid,()=>{const snap=sp.compromisso;const L=Object.entries(S.cards).filter(([,c])=>c&&c.sprint===sid);const ids=snap?Object.keys(snap):L.filter(([,c])=>c.plan!==false).map(([k])=>k);const ok=k=>S.cards[k]&&!S.cards[k].apagado&&S.cards[k].estado==="conc";
+    const dep=L.filter(([,c])=>!c.apagado&&c.plan===false);return {pl:ids.length,plc:ids.filter(ok).length,ex:dep.length,exc:dep.filter(([,c])=>c.estado==="conc").length}})}
+function sprintsOrdem(){return Object.entries(S.sprints).filter(([id,x])=>x&&x.ini&&!x.apagado&&(!x.futura||id===S.cfg.sprint)).sort((a,b)=>b[1].ini.localeCompare(a[1].ini))}
 /* conformidade mensal (como no Azure): cada contrato (projeto sem atendidos, ou cada atendido em andamento) registra
    Prazo e Escopo do mês; se algo não está conforme, responde por quê, impactos e tratativas. Fica em P.conf ou a.conf. */
 const MESN=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
@@ -1480,9 +1523,58 @@ function confRevHtml(){const ref=confMesRef();const rows=contratos().map(c=>({..
    (nc.length?'<div class="sub2">Não conformes</div><div class="lista">'+nc.map(x=>'<div class="it"><span><b>'+esc(x.n)+'</b>'+confSelo(x.r)+(x.r.porque?'<small>'+esc(x.r.porque)+'</small>':'')+(x.r.trat?'<small><b>Tratativas:</b> '+esc(x.r.trat)+'</small>':'')+'</span>'+bt(x)+'</div>').join("")+'</div>':'')+
    (pend.length?'<div class="sub2">Sem registro</div><div class="lista">'+pend.map(x=>'<div class="it"><span><b>'+esc(x.n)+'</b><small>'+esc(nome(x.q)||"—")+'</small></span>'+bt(x)+'</div>').join("")+'</div>':'')+
    (ok.length?'<div class="sub2">Conformes</div><p class="ct">'+ok.map(x=>esc(x.n)).join(" · ")+'</p>':'')+'</div>'}
-function drawRev(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?REVSID:atual;const sp=S.sprints[sid];
+/* ================= fotografia da sprint encerrada =================
+   Ao começar a próxima, a sprint que termina guarda uma cópia das suas ações (estado, horas, o que aconteceu) e do uso do tempo.
+   A revisão dela passa a ler essa cópia: o que acontecer depois com as ações levadas não muda mais os números. */
+const FOTO=["t","dono","com","estado","esf","hreal","blocos","plan","pj","at","cat","tipo","etp","pai","destrava","res","just","trava","concEm","remarc","destino","ini","fim","cod","num","proj","tirada","apagado","per","feitos","veio","sit","pri","fase","criado"];
+let USOF=null;
+const criadaDepois=(c,sp)=>!!(c.criado&&sp&&sp.fim&&isoDia(new Date(c.criado))>sp.fim);
+function comFoto(sid,fn){const F=(S.sprints[sid]||{}).foto;if(!F||!F.cards)return fn();const real=S.cards,u=USOF,fe=FOTOEM;const m={};
+  Object.entries(real).forEach(([id,c])=>{if(c&&(c.sprint===sid||(c.tirada&&c.tirada.sprint===sid)))return;m[id]=c});S.cards=Object.assign(m,F.cards);USOF=F.uso||null;FOTOEM=F.em||Infinity;try{return fn()}finally{S.cards=real;USOF=u;FOTOEM=fe}}
+function fotoSprint(sid,em){const sp=S.sprints[sid]||{},comp=sp.compromisso||{};const cards={};
+  Object.entries(S.cards).forEach(([id,c])=>{if(!c)return;const na=c.sprint===sid||(c.tirada&&c.tirada.sprint===sid);if(!comp[id]&&(!na||c.apagado||criadaDepois(c,sp)))return;
+    const o={sprint:c.sprint||null};FOTO.forEach(k=>{if(c[k]!==undefined&&c[k]!==null&&c[k]!=="")o[k]=c[k]});if(c.estado!=="conc"){const j=justDe(id,c),m=motivoDe(id);if(j)o.just=j;if(m)o.mot=m}cards[id]=JSON.parse(JSON.stringify(o))});
+  const uso={};const real=S.cards;S.cards=cards;try{todos().forEach(p=>{const T=trilhoUso(p.id);const seg={};T.seg.forEach(([k,v])=>{if(v)seg[k]=v});uso[p.id]={total:T.C.total,reserva:T.C.reserva,folga:T.C.folga,seg}})}finally{S.cards=real}
+  return {em,por:QUEM||"",cards,uso}}
+/* datas da próxima: começa no dia da Planning e termina no mesmo dia da semana em que esta termina, na semana seguinte */
+function proxDatas(sp){const r=ritosBase().find(x=>/planning/i.test(x.n||""));const d0=r&&+r.dow>0?+r.dow:5;let ini=addDias(sp.fim,1);while(dow(ini)!==d0)ini=addDias(ini,1);let fim=addDias(ini,9);while(dow(fim)!==dow(sp.fim))fim=addDias(fim,1);return {ini,fim}}
+const diaReal=()=>Q.get("dia")?HOJE:isoDia(new Date());
+const preVirada=()=>{const sp=sprint();return !!(sp&&spFutura()&&(sp.foto||diaReal()>sp.fim))};
+/* a sprint acabou e a próxima está configurada: congela os números dela antes de a equipe reorganizar as ações */
+function congela(){const sid=S.cfg.sprint,sp=sprint();if(!ADMIN||!sp||sp.foto||!spFutura()||diaReal()<=sp.fim)return false;DB.set("sprints",sid,{foto:fotoSprint(sid,Date.now())});return true}
+/* tudo o que muda na virada, numa lista só (gravada de uma vez: ou vai tudo, ou não vai nada).
+   Cada ação em aberto segue a decisão marcada; sem decisão, fica na sprint que terminou, esperando o passo "Da anterior" da Planning */
+function viradaOps(nsid){const sid=S.cfg.sprint,sp=S.sprints[sid],now=Date.now();const ops=[];const n={prox:0,back:0,canc:0,abertas:0};
+  const F=sp.foto&&sp.foto.cards?null:fotoSprint(sid,now);const fc=(F||sp.foto).cards;
+  ops.push(["sprints",sid,{...(F?{foto:F}:{}),rtimer:{acc:0,t0:null},nome:/^\s*sprint atual\s*$/i.test(sp.nome||"")?nomeAuto(sp.ini,sp.fim):spNome(sp)}],["sprints",nsid,{futura:null,pstep:0,rstep:0}]);
+  const mv=(id,c,para,motivo)=>ops.push(["mov",nid(),{card:id,t:c.t||"",dono:c.dono||"",de:c.estado||"",para,ts:now,dia:diaReal(),por:QUEM,motivo}]);
+  cardsSprint().forEach(([id,c])=>{
+    /* concluída entre o fim de uma e o começo da outra: conta na nova */
+    if(c.estado==="conc"){if(!fc[id]||fc[id].estado!=="conc")ops.push(["cards",id,{sprint:nsid,plan:false,destino:null,veio:sid,atualizado:now}]);return}
+    if(c.rec)return;
+    if(c.destino==="prox"){n.prox++;ops.push(["cards",id,antPatch(c,nsid,{plan:true})]);mv(id,c,c.estado,"levada pra sprint seguinte")}
+    else if(c.destino==="back"){n.back++;ops.push(["cards",id,backPatch()]);mv(id,c,"backlog","fim da sprint: volta pro backlog")}
+    else if(c.destino==="canc"){n.canc++;ops.push(["cards",id,{apagado:true,atualizado:now}]);mv(id,c,"fora","descartada na planning: "+(c.descMot||"sem motivo"))}
+    else n.abertas++});
+  ops.push(["cfg","geral",{sprint:nsid}]);return {ops,...n}}
+const backPatch=()=>({sprint:null,estado:"prev",trava:null,blocos:[],ini:null,destino:null,descMot:null,just:null,atualizado:Date.now()});
+/* ação da sprint anterior entrando na nova: mantém o estado; dia e lugar na grade só ficam se já forem da sprint nova */
+const antPatch=(c,nsid,x)=>{const N=S.sprints[nsid]||{};const ok=d=>!!d&&!!N.ini&&d>=N.ini&&d<=N.fim;return {sprint:nsid,blocos:bl(c).filter(b=>ok(pk(b)[0])),ini:ok(c.ini)?c.ini:null,destino:null,descMot:null,just:null,veio:c.sprint||null,atualizado:Date.now(),...x}};
+const pendAnt=()=>{const at=S.cfg.sprint;if(!at)return [];if(preVirada())return cardsSprint().filter(([,c])=>c.estado!=="conc"&&!c.rec);return Object.entries(S.cards).filter(([,c])=>c&&!c.apagado&&!c.rec&&c.sprint&&c.sprint!==at&&c.estado!=="conc"&&S.sprints[c.sprint]&&!S.sprints[c.sprint].futura)};
+const aDecidir=()=>{const pre=preVirada();return pendAnt().filter(([,c])=>!pre||!c.destino)};
+/* começo programado: no dia, o primeiro organizador com o quadro aberto faz a virada; a trava na gravação impede que aconteça duas vezes */
+let VIRANDO=false;
+async function rotinaSprint(){if(!PRONTO||!ADMIN||VIRANDO||!CARR.cards||!CARR.mov||!CARR.pessoas||!CARR.sprints)return;const sp=sprint(),F=spFutura();if(!sp||!F)return;if(diaReal()>sp.fim&&!sp.foto){VIRANDO=true;try{congela()}finally{setTimeout(()=>{VIRANDO=false},5000)}return}
+  if(diaReal()<F[1].ini)return;if(!$("veu").hidden)return;VIRANDO=true;try{const V=viradaOps(F[0]);await gravaJunto(V.ops,S.cfg.sprint);REVSID=null;geraRec(F[0],F[1]);toast("Começou: "+spNome(F[1])+".",7000);if(diaReal()!==HOJE)setTimeout(()=>location.reload(),3000);else render()}catch(e){if(e&&e.message!=="ja")console.error(e)}finally{setTimeout(()=>{VIRANDO=false},20000)}}
+const CARR={};setInterval(()=>{if(DEMO)["cards","mov","pessoas","sprints"].forEach(k=>CARR[k]=1);rotinaSprint()},6000);
+/* aviso para todos enquanto a próxima não começa */
+function avisoPre(p){if(!preVirada())return "";const F=spFutura()[1];const L=aDecidir().filter(([,c])=>!p||ehDe(c,p));const am=F.ini===addDias(diaReal(),1);return '<div class="aviso avpre"><span><b>'+esc(spNome(F))+'</b> começa '+(am?'amanhã':'em '+fDia(F.ini))+'. '+(L.length?(p?'Você tem ':'Faltam ')+'<b>'+L.length+'</b> '+(L.length===1?'ação':'ações')+' em aberto para decidir.':(p?'Suas ações em aberto já têm destino.':'Todas as ações em aberto já têm destino.'))+'</span><button class="btn'+(L.length?' pri':'')+'" data-tab="plan">'+(L.length?'Organizar':'Ver')+'</button></div>'}
+async function gravaJunto(ops,sid){if(DEMO){ops.forEach(([c,id,d])=>{const o=DEMOST[c]||(DEMOST[c]={});o[id]={...(o[id]||{}),...d};Object.keys(o[id]).forEach(k=>{if(o[id][k]===null)delete o[id][k]})});saveDemo();aplicarDemo();return}
+  if(ops.length>480)throw new Error("ações demais para gravar de uma vez");const g=fs.doc(COL.cfg+"/geral");await fs.runTransaction(async t=>{const x=await t.get(g);if((x.data()||{}).sprint!==sid)throw new Error("ja");ops.forEach(([c,id,d])=>t.set(fs.collection(COL[c]).doc(id),d,{merge:true}))})}
+function drawRev(){return comFoto(REVSID&&S.sprints[REVSID]?REVSID:S.cfg.sprint,drawRev0)}
+function drawRev0(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?REVSID:atual;const sp=S.sprints[sid];
   if(!sp)return '<div class="abre"><h1>Revisão</h1><p class="sub">'+(ADMIN?'Cadastre a sprint na aba Sprint.':'Ainda não há sprint cadastrada. Fale com um organizador.')+'</p></div>';
-  const passada=sid!==atual;
+  const passada=sid!==atual||!!sp.foto;
   /* entram as ações que ainda estão na sprint e as que foram tiradas dela (voltaram pro backlog) */
   const doSp=Object.entries(S.cards).filter(([,c])=>c&&(c.sprint===sid||(c.tirada&&c.tirada.sprint===sid)));const all=doSp.filter(([,c])=>!c.apagado&&c.sprint===sid);
   const snap=sp.compromisso;const plan=snap?Object.keys(snap).map(id=>[id,S.cards[id]||{...snap[id],apagado:true}]):doSp.filter(([,c])=>c.plan!==false);
@@ -1491,8 +1583,8 @@ function drawRev(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?
   const prev=plan.length?Math.round(G.conc.length/plan.length*100):0;
   const np=all.filter(([,c])=>c.plan===false&&!catDe(c));const mel=all.filter(([,c])=>ehMel(c));const hrsP=L=>todos().reduce((t,p)=>t+hrs(L.filter(([,c])=>ehDe(c,p.id))),0);const concH=hrsP(all.filter(([,c])=>c.estado==="conc"));
   const reservaTot=passada?0:todos().reduce((t,p)=>t+capS(p.id).reserva,0);
-  const L=sprintsOrdem();const sel=L.length>1?'<label class="revsp">Ver <select data-revsp aria-label="Sprint da revisão">'+L.map(([id,x])=>'<option value="'+(id===atual?"":esc(id))+'"'+(id===sid?" selected":"")+'>'+esc((x.nome||nomeAuto(x.ini,x.fim))+(id===atual?" (atual)":""))+'</option>').join("")+'</select></label>':'';
-  const hd='<div class="ptop"><div><h1>Revisão da sprint</h1><div class="sub">'+esc(sp.nome||"")+' · '+fDia(sp.ini)+' a '+fDia(sp.fim)+(passada?' · <b>sprint encerrada: só leitura</b>':snap?'':' · <b>compromisso ainda não fechado: usando o que foi marcado como planejado</b>')+'</div></div>'+sel+'</div>';let h='';
+  const L=sprintsOrdem().filter(([id])=>id===atual||id===sid||spTemAcoes(id));const sel=L.length>1?'<label class="revsp">Ver <select data-revsp aria-label="Sprint da revisão">'+L.map(([id,x])=>'<option value="'+(id===atual?"":esc(id))+'"'+(id===sid?" selected":"")+'>'+esc((x.nome||nomeAuto(x.ini,x.fim))+(id===atual?" (atual)":""))+'</option>').join("")+'</select></label>':'';
+  const hd='<div class="ptop"><div><h1>Revisão da sprint</h1><div class="sub">'+esc(sp.nome||"")+' · '+fDia(sp.ini)+' a '+fDia(sp.fim)+(passada?' · <b>sprint encerrada: só leitura</b>'+(sp.foto||snap?'':' · só as ações que estão neste quadro; o planejado dela não foi registrado aqui'):snap?'':' · <b>compromisso ainda não fechado: usando o que foi marcado como planejado</b>')+'</div></div>'+sel+'</div>';let h='';
   const concAll=all.filter(([,c])=>c.estado==="conc");
   /* entrega da sprint: de todas as ações (planejadas + criadas depois), quanto foi planejado e concluído e quanto foi criado depois e concluído */
   const depois=all.filter(([,c])=>c.plan===false);const totS=plan.length+depois.length||1;const nA=G.conc.length,nB=depois.filter(([,c])=>c.estado==="conc").length;
@@ -1509,14 +1601,14 @@ function drawRev(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?
   const tot=plan.length||1;const segs=[["s-ok","conc","concluídas","concluída"],["s-and","and","em andamento","em andamento"],["s-nunca","nunca","não iniciadas","não iniciada"],["s-trav","trav","travadas","travada"],["s-no","tirada","tiradas da sprint","tirada da sprint"]];
   h+='<div class="pbox"><h2>O que aconteceu com o planejado</h2><div class="trilho" style="height:1.8em">'+segs.map(([k,g,l,l1])=>G[g].length?'<i class="'+k+'" style="width:'+(G[g].length/tot*100)+'%" data-tip="'+G[g].length+' '+(G[g].length===1?l1:l)+' · '+Math.round(G[g].length/tot*100)+'% do planejado"></i>':'').join("")+'</div><div class="leg">'+segs.map(([k,g,l,l1])=>'<span><i class="'+k+'"></i>'+G[g].length+' '+(G[g].length===1?l1:l)+'</span>').join("")+'</div></div>';
   h+=revNumeros(sid,passada);
-  if(!passada)h+='<details class="pbox" id="usoDet"'+(USOAB?' open':'')+'><summary><h2 style="display:inline">Uso do tempo de cada um</h2></summary>'+barrasUso("rev")+LEGUSO+'</details>';
+  if(!passada||USOF)h+='<details class="pbox" id="usoDet"'+(USOAB?' open':'')+'><summary><h2 style="display:inline">Uso do tempo de cada um</h2></summary>'+barrasUso("rev")+LEGUSO+'</details>';
   const pend=[...G.and,...G.trav,...G.nunca];
   h+=pendHtml(pend,sid,passada);
   if(G.tirada.length)h+='<div class="pbox"><h2>Tiradas da sprint ('+G.tirada.length+')</h2><div class="lista">'+G.tirada.map(([id,c])=>'<div class="it"><span>'+esc(c.t)+'<small>'+esc(nome(c.dono))+' · motivo: '+esc(motivoDe(id)||"sem justificativa")+'</small></span></div>').join("")+'</div></div>';
   const st=Math.min(RPASSOS.length-1,Math.max(0,sp.rstep||0));
   const nav='<div class="rnav">'+(ADMIN?'<button class="btn" data-a="rant">← Voltar</button>'+(st<RPASSOS.length-1?'<button class="btn or big" data-a="rprox">Próximo passo →</button>':''):'')+'</div>';
   const bar='<div class="passos rpassos" style="--n:'+RPASSOS.length+'">'+RPASSOS.map((x,i)=>'<button class="'+(i===st?"on":i<st?"ok":"")+(REMB.has(x[1])?" emb":"")+'" data-rs="'+i+'"'+(ADMIN?'':' disabled')+(REMB.has(x[1])?' title="Ainda sem dados no quadro: em breve"':'')+'><b>'+(i+1)+'</b><span>'+x[0]+(REMB.has(x[1])?' <em class="embs">em breve</em>':'')+'</span></button>').join("")+'</div>';
-  const corpo={conq:()=>revConquistas(sid),num:()=>h,cont:()=>revContratos(sid),radar:()=>'<div class="emba"><b>Em breve.</b> Produção por linha, conformidade, funil de vendas e ações do EPA ainda não têm dados completos no quadro. Passam a funcionar a partir das próximas revisões.</div><div class="embc">'+revRadar()+'</div>',comb:()=>revComb(sid),retro:()=>drawRetro(sid,passada)}[RPASSOS[st][1]]();
+  const corpo={conq:()=>revConquistas(sid),num:()=>h,cont:()=>revContratos(sid),radar:()=>'<div class="emba"><b>Em breve.</b> Produção por linha, conformidade, funil de vendas e ações do EPA ainda não têm dados completos no quadro. Passam a funcionar a partir das próximas revisões.</div><div class="embc">'+revRadar()+'</div>',comb:()=>revComb(sid),retro:()=>drawRetro(sid,sid!==atual)}[RPASSOS[st][1]]();
   return hd+'<div class="rtopo">'+bar+nav+'</div>'+corpo}
 /* passos da Revisão. Contratos fica fora por enquanto (dados ainda sendo confirmados com os responsáveis); pra voltar, inclua ["Contratos","cont"] depois de "Sprint em números". */
 const RPASSOS=[["Conquistas","conq"],["Sprint em números","num"],["Radar da Setorial","radar"],["Combinados","comb"],["Retrospectiva","retro"]];
@@ -1538,11 +1630,7 @@ function revConquistas(sid){const sp=S.sprints[sid];if(!sp)return "";const ate=s
      (marcos.length?'<div class="lista">'+marcos.map(m=>{const ds='data-pj="'+m.pj+'" data-at="'+m.at+'" data-i="'+m.i+'"';return '<div class="it"><span class="vdia"><b>'+dm(m.d)+'</b><small>'+SEM[dow(m.d)]+'</small></span><span style="flex:1">'+(ADMIN?'<button class="lnk pacao" data-a="mkrev" '+ds+'>'+esc(m.t)+'</button>':esc(m.t))+'<small>'+esc(m.onde)+'</small></span>'+(ADMIN?'<button class="btn sm" data-a="mkoc" '+ds+' title="Não mostrar na Revisão (continua no cronograma do projeto)" aria-label="Tirar da Revisão">×</button>':'')+'</div>'}).join("")+'</div>':'<p class="empty">Nenhum marco registrado nesta sprint.</p>')+'</div>'+
    '<div class="pbox"><h2>Entregas por projeto</h2>'+(Object.keys(grupos).length?'<div class="cqgrid">'+Object.entries(grupos).sort((a,b)=>b[1].length-a[1].length).map(([k,L])=>'<div class="cqp"><div class="ajh"><b>'+esc(nmG(k))+'</b><span class="ajv">'+L.length+'</span></div><ul>'+L.slice(0,6).map(([cid,c])=>'<li>'+aBtn(cid,esc(c.t))+(c.res?'<small>→ '+esc(c.res)+'</small>':'')+'</li>').join("")+(L.length>6?'<li class="ct">e mais '+(L.length-6)+'</li>':'')+'</ul></div>').join("")+'</div>':'<div class="empty">Nenhuma ação concluída ainda.</div>')+'</div>'}
 /* passo 2 (complemento): tendência, estimado × real e qualidade do registro */
-function prevDe(sid){const sp=S.sprints[sid];if(!sp)return null;const snap=sp.compromisso;
-  const ids=snap?Object.keys(snap):Object.entries(S.cards).filter(([,c])=>c&&c.sprint===sid&&c.plan!==false).map(([k])=>k);if(!ids.length)return null;
-  const ok=ids.filter(k=>S.cards[k]&&!S.cards[k].apagado&&S.cards[k].estado==="conc").length;
-  const dep=Object.values(S.cards).filter(c=>c&&!c.apagado&&c.sprint===sid&&c.plan===false);const tot=ids.length+dep.length;
-  return {a:Math.round(ok/tot*100),b:Math.round(dep.filter(c=>c.estado==="conc").length/tot*100)}}
+function prevDe(sid){const N=spNums(sid);const t=N?N.pl+N.ex:0;return t&&N.pl?{a:Math.round(N.plc/t*100),b:Math.round(N.exc/t*100)}:null}
 function revNumeros(sid,passada){const L=sprintsOrdem().slice().reverse().filter(([id,x])=>x&&x.ini<=((S.sprints[sid]||{}).fim||HOJE)).slice(-6);
   const tend=L.map(([id,x])=>({id,n:x.nome||nomeAuto(x.ini,x.fim),p:prevDe(id)})).filter(x=>x.p!=null);
   const conc=Object.values(S.cards).filter(c=>c&&!c.apagado&&c.sprint===sid&&c.estado==="conc");
@@ -1994,7 +2082,7 @@ function gBacklog(id,abreEt,atId){numerarPj(id);const P=pjObj(id);if(!P)return;c
   const grupos=ets.map((n,i)=>[n,semAt.filter(([,c])=>etpDe(P,c)===n).sort(pOrd),i]);
   const outros=semAt.filter(([,c])=>!ets.includes(etpDe(P,c))).sort(pOrd);if(outros.length||(!grupos.length&&!ATS.length))grupos.push([grupos.length?(vt?"Sem categoria":"Sem etapa"):(ATS.length?"Ações gerais do projeto":""),outros,-1]);
   const nb=todas.filter(([,c])=>!c.sprint&&c.estado!=="conc").length,nc=todas.filter(([,c])=>c.estado==="conc").length;
-  const li=([cid,c],cod,nv,n)=>{const [k,tx]=st(c);const mv=pode||podeMexer(c);const nf=nv?0:filhos(cid).length;return '<div class="li bki'+(nv?' sub'+(BKAB.has(c.pai)?'':' fech'):'')+(mv?' arr':'')+'"'+(mv?' draggable="true"':'')+' data-dcid="'+cid+'" data-dpj="'+id+'" data-dpai="'+esc(nv?c.pai:"")+'">'+(mv?'<span class="alca" title="Arraste para mudar a ordem">⋮⋮</span>':'')+'<span class="bkn">'+cod+'</span><span class="bkc"><button class="lnk bkt" data-a="bkver" data-id="'+cid+'" data-bk="'+id+'">'+esc(c.t)+(c.cod?' <span class="cod">'+codTxt(c)+'</span>':'')+'</button><small>'+[c.at&&atDe(P,c.at)?atDe(P,c.at).n:"",FASES[c.fase],c.esf?c.esf+"h":"",nome(c.dono)].filter(Boolean).map(esc).join(" · ")+'</small></span><span class="bt">'+(k==="back"?'':'<span class="eapst '+k+'">'+tx+'</span>')+(c.sprint===S.cfg.sprint&&c.estado!=="conc"?'<span class="eapst sp">nesta sprint</span>':'')+
+  const li=([cid,c],cod,nv,n)=>{const [k,tx]=st(c);const mv=pode||podeMexer(c);const nf=nv?0:filhos(cid).length;return '<div class="li bki'+(nv?' sub'+(BKAB.has(c.pai)?'':' fech'):'')+(mv?' arr':'')+'"'+(mv?' draggable="true"':'')+' data-dcid="'+cid+'" data-dpj="'+id+'" data-dpai="'+esc(nv?c.pai:"")+'">'+(mv?'<span class="alca" title="Arraste para mudar a ordem">⋮⋮</span>':'')+'<span class="bkn">'+cod+'</span><span class="bkc"><button class="lnk bkt" data-a="bkver" data-id="'+cid+'" data-bk="'+id+'">'+esc(c.t)+(c.cod?' <span class="cod">'+codTxt(c)+'</span>':'')+'</button><small>'+[c.at&&atDe(P,c.at)?atDe(P,c.at).n:"",FASES[c.fase],c.esf?c.esf+"h":"",nome(c.dono)].filter(Boolean).map(esc).join(" · ")+'</small></span><span class="bt">'+(k==="back"?'':'<span class="eapst '+k+'">'+tx+'</span>')+(c.sprint===S.cfg.sprint&&c.estado!=="conc"?'<span class="eapst sp">nesta sprint</span>':c.sprint&&c.sprint!==S.cfg.sprint&&c.estado!=="conc"&&S.sprints[c.sprint]?'<span class="eapst sp">a decidir na Planning</span>':'')+
     
     (nf?'<button type="button" class="nsub" data-a="bksub" data-id="'+cid+'" aria-expanded="'+BKAB.has(cid)+'" title="'+(BKAB.has(cid)?"Recolher":"Mostrar")+' as subações"><i aria-hidden="true">'+(BKAB.has(cid)?"▾":"▸")+'</i> '+filhos(cid).filter(([,x])=>x.estado==="conc").length+'/'+nf+' sub</button>':'')+
     (pode&&!nv?'<button class="btn sm" data-a="novaacao" data-p="'+esc(c.dono||P.dono||MEU||"")+'" data-pj="'+(vt?"":id)+'" data-bkid="'+id+'"'+(vt?' data-tipo="'+esc(catDe(c)||"")+'"':'')+' data-etp="'+esc(etpDe(P,c)||"")+'" data-pai="'+cid+'" data-dest="back" title="Adicionar uma subação dentro desta">+ sub</button>':'')+
@@ -2184,18 +2272,60 @@ function gMotivo(id,acao,titulo,ok,nota){const c=S.cards[id];abrir('<h2>'+titulo
 function gRAcao(){abrir('<h2>Ação de melhoria</h2><label class="f"><span>O que vamos fazer<span class="req">*</span></span><input id="raT" placeholder="Centralizar a entrada de demandas novas com o PO"></label><div class="row"><label class="f"><span>Dono<span class="req">*</span></span><select id="raD">'+pessoasOpt(MEU||"")+'</select></label><label class="f"><span>Até quando<span class="req">*</span></span><input id="raP" type="date" min="'+HOJE+'"></label></div><p class="ct" id="raErr" style="color:var(--no)"></p><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="racaook">Salvar</button></div>')}
 
 /* ================= sprint (organizador) ================= */
+function spResumo(sp){return '<table class="capt det spdet"><tr><td>Período</td><td><b>'+fDia(sp.ini)+' a '+fDia(sp.fim)+'</b> · '+diasUteis(sp.ini,sp.fim).length+' dias úteis</td></tr>'+
+  agendaDe(sp).map(a=>'<tr><td>'+esc(a.n)+'</td><td><b>'+(a.d?fDia(a.d):"sem data")+'</b>'+(a.hora?' às '+esc(a.hora):'')+' · '+a.min+' min'+(a.so?' <span class="stt risco">só nesta sprint</span>':'')+'</td></tr>').join("")+
+  '<tr><td>Objetivo</td><td>'+(esc(sp.obj||"")||'<span class="ct">ainda não definido</span>')+'</td></tr></table>'}
+const pctTxt=N=>{const t=N?N.pl+N.ex:0;return t?Math.round(N.plc/t*100)+'%'+(N.ex?' <small>+ '+Math.round(N.exc/t*100)+'%</small>':''):'<span class="ct">—</span>'};
+/* sprints que só existem no "sprint" das ações (vieram do quadro antigo): dá para registrar os dados delas */
+function spSoltas(){const m={};Object.values(S.cards).forEach(c=>{if(c&&!c.apagado&&c.sprint&&!S.sprints[c.sprint])m[c.sprint]=(m[c.sprint]||0)+1});return Object.entries(m)}
+function histSprints(){const at=S.cfg.sprint;const L=sprintsOrdem();const solt=spSoltas();
+  return '<div class="box"><div class="ajh"><h2 style="margin:0">Histórico de sprints</h2>'+(ADMIN?'<button class="btn" data-a="spform" data-m="reg">+ registrar sprint anterior</button>':'')+'</div><p class="hint" style="margin:.2em 0 .7em">Entrega: planejadas e concluídas <small>+ criadas depois e concluídas</small>, sobre todas as ações da sprint.</p>'+
+   (L.length||solt.length?'<div class="hsw"><table class="capt hsp"><thead><tr><th>Sprint</th><th>Período</th><th>Planning</th><th>Revisão</th><th>Objetivo</th><th>Ações</th><th>Concluídas</th><th>Entrega</th><th></th></tr></thead><tbody>'+
+    L.map(([id,x])=>{const N=spNums(id);const A=agendaDe(x);const ag=re=>{const a=A.find(y=>re.test(y.n));return a&&a.d?dm(a.d)+(a.so?' <small title="Data só desta sprint">*</small>':''):'—'};const tem=spTemAcoes(id);
+      return '<tr'+(id===at?' class="atual"':'')+'><td><b>'+esc(spNome(x))+'</b>'+(id===at?' <span class="stt ok">atual</span>':'')+'</td><td>'+dm(x.ini)+' a '+dm(x.fim)+'/'+x.fim.slice(0,4)+'<small class="ct" style="display:block">'+diasUteis(x.ini,x.fim).length+' dias úteis</small></td><td>'+ag(/planning/i)+'</td><td>'+ag(/revis/i)+'</td><td class="hso">'+esc(x.obj||"—")+'</td><td>'+(N?N.pl+N.ex:'—')+'</td><td>'+(N?N.plc+N.exc:'—')+'</td><td><b>'+pctTxt(N)+'</b></td>'+
+       '<td class="hsb">'+(tem?'<button class="btn sm" data-a="spver" data-id="'+esc(id)+'">Ver revisão</button>':'')+(ADMIN?'<button class="btn sm" data-a="spform" data-m="'+(id===at?'atual':'ver')+'" data-id="'+esc(id)+'">Editar</button>':'')+'</td></tr>'}).join("")+
+    solt.map(([id,n])=>'<tr><td><b>Sprint do quadro antigo</b></td><td colspan="4" class="ct">'+n+' ações concluídas guardadas, sem datas registradas</td><td>'+n+'</td><td>—</td><td>—</td><td class="hsb">'+(ADMIN?'<button class="btn sm" data-a="spform" data-m="reg" data-id="'+esc(id)+'">Registrar os dados</button>':'')+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nenhuma sprint ainda.</div>')+'</div>'}
+/* janela única: editar a atual, configurar a próxima, registrar ou corrigir uma anterior */
+let SPF=null;
+function gSpForm(modo,id){if(!ADMIN)return;const at=S.cfg.sprint,cur=sprint();let sp={},sid=id||"";
+  if(modo==="atual"){sid=at||"";sp=cur||{}}
+  else if(modo==="prox"){const F=spFutura();if(F){sid=F[0];sp=F[1]}else{sid="";sp={...proxDatas(cur),obj:cur.obj||""}}}
+  else if(modo==="ver")sp=S.sprints[id]||{};
+  else if(id){const D=Object.values(S.cards).filter(c=>c&&c.sprint===id&&c.concEm).map(c=>isoDia(new Date(c.concEm))).sort();let fim=D[D.length-1]||"";if(cur&&fim>=cur.ini){fim=addDias(cur.ini,-1);while(!util(fim))fim=addDias(fim,-1)}sp={ini:D[0]||"",fim}}
+  SPF={modo,sid,agenda:sp.agenda||null};const N=sp.nums||{};const ant=modo==="reg"||modo==="ver";const man=ant&&!sp.foto&&!sp.compromisso;const base=sp.ini&&sp.fim?sp:{...sp,ini:HOJE,fim:HOJE};
+  const tit={atual:cur?"Sprint atual":"Cadastrar a sprint",prox:"Próxima sprint",ver:"Corrigir dados da sprint",reg:"Registrar sprint anterior"}[modo];
+  abrir('<h2>'+tit+'</h2>'+(modo==="reg"&&id?'<p class="ct">As datas sugeridas são da primeira e da última ação concluída. Confira antes de salvar.</p>':'')+
+   '<div class="row"><label class="f"><span>Começa em<span class="req">*</span></span><input type="date" id="sfI" value="'+esc(sp.ini||"")+'"></label><label class="f"><span>Termina em<span class="req">*</span></span><input type="date" id="sfF" value="'+esc(sp.fim||"")+'"></label></div>'+
+   '<label class="f">Nome (vazio: usa as datas)<input id="sfN" value="'+esc(sp.nome&&sp.nome!==nomeAuto(sp.ini,sp.fim)?sp.nome:"")+'" placeholder="Sprint 04/12 a 16/12"></label><label class="f">Objetivo<textarea id="sfO" rows="2">'+esc(sp.obj||"")+'</textarea></label>'+
+   '<div class="sub2">Ritos desta sprint</div><p class="hint" style="margin:0 0 .4em">Já vem o padrão da equipe. Se remarcar aqui, muda só esta sprint.</p>'+
+   agendaDe(base).map((a,i)=>'<div class="row sfr" data-sfr="'+i+'" data-n="'+esc(a.n)+'" data-so="'+(a.so?1:"")+'"><label class="f" style="flex:1.4"><span>'+esc(a.n)+'</span><input type="date" data-k="d" value="'+(sp.ini?esc(a.d):"")+'"></label><label class="f">Horário<input type="time" data-k="hora" value="'+esc(a.hora)+'"></label><label class="f">Minutos<input type="number" min="5" step="5" data-k="min" value="'+a.min+'"></label><button type="button" class="lnk sfp" data-a="sfpad" data-i="'+i+'"'+(a.so?'':' hidden')+'>usar o padrão</button></div>').join("")+
+   (man?'<div class="sub2">Resultado (opcional)</div><p class="hint" style="margin:0 0 .4em">Para sprints de antes deste quadro: entram no histórico e no gráfico de entregas da Revisão.</p><div class="row">'+[["pl","Planejadas"],["plc","Planejadas concluídas"],["ex","Criadas depois"],["exc","Criadas depois concluídas"]].map(([k,l])=>'<label class="f">'+l+'<input type="number" min="0" id="sf_'+k+'" value="'+(N[k]??"")+'"></label>').join("")+'</div>':'')+
+   '<p class="ct" id="sfErr" style="color:var(--no)"></p><div class="bts">'+(man&&modo==="ver"&&!spTemAcoes(id)?'<button class="btn esq no" data-a="spapaga" data-id="'+esc(id)+'">Apagar o registro</button>':'')+'<button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="spok">Salvar</button></div>')}
+/* mudou a data da sprint: os ritos que seguem o padrão acompanham */
+function sfPadrao(so){const ini=$("sfI").value,fim=$("sfF").value;const A=ini&&fim&&fim>=ini?agendaDe({ini,fim}):[];document.querySelectorAll("#veu [data-sfr]").forEach((el,i)=>{if(so!=null&&i!==so)return;if(so==null&&el.dataset.so)return;const a=A[i];el.dataset.so="";el.querySelector(".sfp").hidden=true;el.querySelector('[data-k="d"]').value=a?a.pd:"";if(a){el.querySelector('[data-k="hora"]').value=a.ph;el.querySelector('[data-k="min"]').value=a.pm}})}
+$("veu").addEventListener("change",e=>{const t=e.target;if(t.id==="sfI"||t.id==="sfF")return sfPadrao();const r=t.closest&&t.closest("[data-sfr]");if(r){r.dataset.so="1";r.querySelector(".sfp").hidden=false}});
+function sfLer(){const ini=$("sfI").value,fim=$("sfF").value;const er=t=>{$("sfErr").textContent=t;return null};if(!ini||!fim)return er("Preencha o começo e o fim.");if(fim<ini)return er("O fim precisa ser depois do começo.");
+  const {modo,sid}=SPF,cur=sprint();if(modo==="prox"&&cur&&ini<=cur.fim)return er("A próxima só pode começar depois de "+fDia(cur.fim)+".");if((modo==="reg"||modo==="ver")&&cur&&fim>=cur.ini)return er("Uma sprint anterior precisa terminar antes de "+fDia(cur.ini)+".");
+  const bate=Object.entries(S.sprints).find(([i,x])=>x&&x.ini&&!x.apagado&&i!==sid&&ini<=x.fim&&fim>=x.ini);if(bate)return er("As datas cruzam com "+spNome(bate[1])+" ("+dm(bate[1].ini)+" a "+dm(bate[1].fim)+").");
+  const agenda={};const P=agendaDe({ini,fim});document.querySelectorAll("#veu [data-sfr]").forEach((el,i)=>{const v=k=>el.querySelector('[data-k="'+k+'"]').value;const p=P[i],d=v("d"),hora=v("hora"),min=+v("min")||p.pm;agenda[p.n]=d&&(d!==p.pd||hora!==p.ph||min!==p.pm)?{d,hora,min}:null});
+  const n={nome:$("sfN").value.trim()||nomeAuto(ini,fim),ini,fim,obj:$("sfO").value.trim(),agenda};
+  if($("sf_pl")){const g=k=>$("sf_"+k).value===""?null:Math.max(0,Math.round(+$("sf_"+k).value));const N={pl:g("pl"),plc:g("plc"),ex:g("ex"),exc:g("exc")};const algum=Object.values(N).some(x=>x!=null);if(algum&&!N.pl)return er("Para registrar o resultado, informe quantas ações foram planejadas.");if((N.plc||0)>(N.pl||0)||(N.exc||0)>(N.ex||0))return er("As concluídas não podem ser mais que o total.");n.nums=algum?N:null}
+  return n}
+const agTxt=a=>a.n+" "+(a.d?dm(a.d):"sem data")+(a.hora?" às "+a.hora:"");
 function drawSprint(){const sp=sprint();let h="";
-  h+='<div class="box"><h2>'+(sp?"Sprint atual":"Cadastrar a sprint")+'</h2><div class="form">'+
-    '<label class="f">Nome<input id="spNome" value="'+esc(sp?sp.nome:"")+'" placeholder="Sprint 23/11 a 02/12"></label>'+
-    '<label class="f"><span>Início<span class="req">*</span></span><input id="spIni" type="date" value="'+esc(sp?sp.ini:"")+'"></label>'+
-    '<label class="f"><span>Fim<span class="req">*</span></span><input id="spFim" type="date" value="'+esc(sp?sp.fim:"")+'"></label>'+
-    '<label class="f wide">Objetivo<textarea id="spObj" rows="2">'+esc(sp?sp.obj:"")+'</textarea></label></div>'+
-    '<p class="hint">'+(sp?diasUteis(sp.ini,sp.fim).length+' dias úteis. ':'')+'Salvar aqui muda as datas e o objetivo <b>desta</b> sprint. Para começar outra, use "Começar a próxima sprint", mais abaixo.</p>'+
-    '<div class="dacts"><button class="btn pri" data-a="spsalva">Salvar</button></div></div>';
-  {const R=ritos();const E=expd();const fq={dia:"Todo dia útil",sem:"Toda semana",sprint:"Toda sprint",mes:"Todo mês",datas:"Datas marcadas"},ocx=OCX;
+  if(!sp)return '<div class="box"><h2>Cadastrar a sprint</h2><p class="hint">Nenhuma sprint cadastrada ainda.</p><div class="dacts"><button class="btn pri" data-a="spform" data-m="atual">Cadastrar a sprint</button></div></div>'+drawSprint2(sp);
+  const F=spFutura();const pa=pendAnt().length,ab=cardsSprint().filter(([,c])=>c.estado!=="conc").length;
+  h+='<div class="spgrid"><div class="box spbox"><div class="ajh"><h2 style="margin:0">Sprint atual'+(/^\s*sprint atual\s*$/i.test(spNome(sp))?'':' · '+esc(spNome(sp)))+'</h2><button class="btn" data-a="spform" data-m="atual">Editar</button></div>'+spResumo(sp)+
+    '<p class="ct" style="margin:.5em 0 0">'+cardsSprint().length+' ações · '+ab+' em aberto · '+(sp.fechado?'compromisso fechado':'compromisso ainda não fechado')+(sp.foto?' · <b>encerrada: números guardados</b>':'')+(pa&&!preVirada()?' · <b>'+pa+' da sprint anterior esperando decisão na Planning</b>':'')+'</p></div>'+
+   '<div class="box spbox"><div class="ajh"><h2 style="margin:0">Próxima sprint'+(F?' · '+esc(spNome(F[1])):'')+'</h2><button class="btn'+(F?'':' pri')+'" data-a="spform" data-m="prox">'+(F?'Editar':'Configurar')+'</button></div>'+
+    (F?spResumo(F[1])+'<p class="ct" style="margin:.5em 0 0"><b>Programada: começa sozinha em '+fDia(F[1].ini)+'</b>, assim que um organizador abrir o quadro.'+(preVirada()?' Até lá, a equipe decide as ações em aberto na aba <b>Planning</b>'+(pa?': faltam <b>'+aDecidir().length+'</b> de '+pa:'')+'.':'')+'</p><div class="dacts"><button class="btn or" data-a="spnovaconf">Começar agora</button></div>'
+      :'<p class="hint" style="margin:.5em 0 0">Dá para deixar pronta antes da hora: datas, objetivo, Planning e Revisão. Sugestão pelo ritmo da equipe: '+(D=>fDia(D.ini)+' a '+fDia(D.fim))(proxDatas(sp))+'.</p>')+'</div></div>';
+  return h+histSprints()+drawSprint2(sp)}
+function drawSprint2(sp){let h="";
+  {const R=ritosBase(),RS=ritos();const E=expd();const fq={dia:"Todo dia útil",sem:"Toda semana",sprint:"Toda sprint",mes:"Todo mês",datas:"Datas marcadas"},ocx=OCX;
    const quando=r=>ritoQuando(r).toLowerCase();
-   const proxs=r=>sp?ritoDias(r).map(d=>dm(d)).join(", "):"";
-   h+='<div class="box"><h2>Ritos da equipe</h2><p class="hint" style="margin:0 0 .7em">Valem pra toda sprint: ocupam a grade de cada participante em Minha raia → Minha sprint (ninguém consegue encaixar ação por cima) e descontam da capacidade. A daily vale só pra quem participa da daily.</p>'+
+   const proxs=r=>{const x=RS[R.indexOf(r)]||r;return sp?ritoDias(x).map(d=>dm(d)).join(", ")+(x.so?" (só nesta)":""):""};
+   h+='<div class="box"><h2>Ritos da equipe (padrão de todas as sprints)</h2><p class="hint" style="margin:0 0 .7em">Para remarcar a Planning ou a Revisão de <b>uma</b> sprint só, use "Editar" na sprint, aqui em cima: o padrão não muda. Os ritos ocupam a grade de cada participante em Minha raia → Minha sprint (ninguém consegue encaixar ação por cima) e descontam da capacidade. A daily vale só pra quem participa da daily.</p>'+
     '<table class="capt rit"><thead><tr><th>Rito</th><th>Frequência</th><th>Dia (ou datas)</th><th>Qual</th><th>Horário</th><th>Duração (min)</th><th>Quem</th><th>Nesta sprint</th>'+(ADMIN?'<th></th>':'')+'</tr></thead><tbody>'+
     R.map((r,i)=>{const nd=ritoDias(r).length;const tot=(+r.min||0)*nd;const tx=tot>=60?Math.floor(tot/60)+"h"+(tot%60?String(tot%60).padStart(2,"0"):""):tot+"min";const pts=ritoPartes(r);
       const mks=ritoPartes(r,true);const onde=!r.hora?"sem horário: não aparece na grade":pts.length?turnoNome(pts[0])+", bloqueia "+hx(pts.length)+" da grade a partir de "+slotHora(pts[0]):"lembrete dentro da meia hora das "+slotHora(mks[0])+" (não bloqueia)";
@@ -2214,8 +2344,7 @@ function drawSprint(){const sp=sprint();let h="";
   if(sp){const rows=todos().map(p=>{const C=capS(p.id);const pl=C.pl;const over=pl>C.meta;
       return '<tr><td><b>'+rot(p)+'</b></td><td>'+C.total+'h</td><td>'+fh(C.rit)+'h</td><td>'+C.comp+'h</td><td>'+C.reserva+'h</td><td><b>'+fh(C.meta)+'h</b></td><td class="'+(over?"over":"")+'">'+pl+'h</td><td>'+C.aloc+'h</td><td class="'+(C.folga?"over":"")+'">'+C.folga+'h</td></tr>'}).join("");
     h+='<div class="box"><h2>Capacidade</h2><table class="capt"><thead><tr><th>Pessoa</th><th>Total (dias × 8h)</th><th>Ritos</th><th>Compromissos</th><th>Reserva 20%</th><th>Pra ações</th><th>Planejado</th><th>Na grade</th><th>Folga sem registro</th></tr></thead><tbody>'+rows+'</tbody></table><p class="hint">Compromissos fixos e a grade são preenchidos por cada um em Minha raia → Minha sprint.</p></div>';
-    const prox=cardsSprint().filter(([,c])=>c.destino==="prox"&&c.estado!=="conc").length;
-    h+='<div class="box"><h2>Começar a próxima sprint</h2><p class="hint" style="margin:0 0 .7em">Cria a próxima sprint com o mesmo ritmo desta (começa no mesmo dia da semana, logo depois do fim desta, e tem a mesma duração; ex.: sexta a quarta) e leva as '+prox+' pendências marcadas com o destino "próxima sprint" na revisão. As outras ficam registradas nesta sprint.</p><button class="btn" data-a="spnovaconf">Começar a próxima sprint</button></div>'}
+  }
   const bs=bolsistas();
   const cadM=Object.values(S.pessoasX).some(x=>x&&x.tipo==="membro");
   h+='<div class="box"><h2>Equipe</h2><div class="sub2" style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase">Membros</div>'+
@@ -2548,19 +2677,32 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     DB.add("comp",{pessoa:b.dataset.p,sprint:S.cfg.sprint,t,blocos:bl,criado:Date.now(),por:QUEM});fechar();return}
   case "compdel":DB.set("comp",id,{apagado:true});fechar();toast("Compromisso apagado.",0,()=>DB.set("comp",id,{apagado:null}));return;
   case "pant":{const sp=sprint();DB.set("sprints",S.cfg.sprint,{pstep:Math.max(0,(sp.pstep||0)-1)});return}
-  case "pprox":{const sp=sprint();DB.set("sprints",S.cfg.sprint,{pstep:Math.min(4,(sp.pstep||0)+1)});scrollTo({top:0});return}
+  case "pprox":{const sp=sprint();DB.set("sprints",S.cfg.sprint,{pstep:Math.min(PASSOS.length-1,(sp.pstep||0)+1)});scrollTo({top:0});return}
   case "ptimer":{const t=sprint().ptimer||{};DB.set("sprints",S.cfg.sprint,{ptimer:t.t0?{dur:t.dur||1200,acc:(t.acc||0)+(Date.now()-t.t0)/1000,t0:null}:{dur:t.dur||1200,acc:t.acc||0,t0:Date.now()}});return}
   case "ptzero":DB.set("sprints",S.cfg.sprint,{ptimer:{dur:1200,acc:0,t0:null}});return;
   case "fecharcompconf":{const n=cardsSprint().filter(([,x])=>x.plan!==false).length;
     abrir('<h2>Fechar o compromisso?</h2><p>Guarda a fotografia das <b>'+n+' '+(n===1?'ação planejada':'ações planejadas')+'</b> agora. A revisão compara o que foi feito com essa fotografia, e o que entrar depois conta como fora da planning.</p><p class="hint">Dá pra reabrir depois, se precisar.</p><div class="bts"><button class="btn" data-a="fechar">Voltar</button><button class="btn or" data-a="fecharcomp">Fechar o compromisso</button></div>');return}
   case "reabrircomp":abrir('<h2>Reabrir o compromisso?</h2><p>A fotografia do planejado é descartada. Para a revisão contar direito, feche de novo depois dos ajustes.</p><div class="bts"><button class="btn" data-a="fechar">Voltar</button><button class="btn or" data-a="reabrircompok">Reabrir</button></div>');return;
   case "reabrircompok":DB.set("sprints",S.cfg.sprint,{fechado:null,compromisso:null});fechar();toast("Compromisso reaberto");return;
-  case "spnovaconf":{const sp=sprint();if(!sp)return;const cs=cardsSprint();const prox=cs.filter(([,x])=>x.destino==="prox"&&x.estado!=="conc").length;const pend=cs.filter(([,x])=>x.estado!=="conc"&&!x.destino).length;
-    abrir('<h2>Começar a próxima sprint?</h2><p>A sprint atual (<b>'+esc(sp.nome||"")+'</b>) termina e uma nova começa logo depois, com a mesma duração.</p><ul>'+
-      '<li><b>'+prox+'</b> '+(prox===1?'pendência marcada':'pendências marcadas')+' com "Próxima sprint" '+(prox===1?'vai':'vão')+' junto.</li>'+
-      (pend?'<li style="color:var(--no)"><b>'+pend+'</b> '+(pend===1?'ação em aberto ainda está':'ações em aberto ainda estão')+' sem destino na revisão e '+(pend===1?'fica':'ficam')+' registrada'+(pend===1?'':'s')+' nesta sprint.</li>':'')+
-      (sp.compromisso?'':'<li style="color:var(--no)">O compromisso desta sprint não foi fechado.</li>')+
-      '<li>A revisão e a retro desta sprint continuam em <b>Revisão → Ver</b>.</li></ul><div class="bts"><button class="btn" data-a="fechar">Voltar</button><button class="btn or" data-a="spnova">Começar a próxima sprint</button></div>');return}
+  case "spform":gSpForm(b.dataset.m,b.dataset.id||"");return;
+  case "sfpad":sfPadrao(+b.dataset.i);return;
+  case "spver":{const i=b.dataset.id;REVSID=i===S.cfg.sprint?null:i;TAB="rev";try{localStorage.setItem("q2-tab",TAB);history.replaceState(null,"","#rev")}catch(er){}render();scrollTo(0,0);return}
+  case "spapaga":DB.set("sprints",b.dataset.id,{apagado:true});fechar();toast("Registro apagado.",0,()=>DB.set("sprints",b.dataset.id,{apagado:null}));return;
+  case "spok":{if(!ADMIN)return;const n=sfLer();if(!n)return;const {modo}=SPF;let sid=SPF.sid;
+    if(modo!=="atual"||!S.cfg.sprint){if(!sid){sid="s-"+n.ini;if(S.sprints[sid])sid+="-"+nid().slice(-4)}const x={...n};if(modo==="prox"){x.futura=true;x.pstep=0}if(modo==="reg")x.reg=true;DB.set("sprints",sid,x);if(modo==="atual")DB.set("cfg","geral",{sprint:sid});fechar();if(modo==="prox")congela();toast({atual:"Sprint cadastrada",prox:"Próxima sprint configurada. Ela começa sozinha em "+fDia(n.ini)+".",reg:"Sprint registrada no histórico",ver:"Dados da sprint salvos"}[modo],4500);return}
+    const old=sprint()||{};const mudou=old.ini!==n.ini||old.fim!==n.fim;const ag0=JSON.stringify(agendaDe(old));DB.set("sprints",S.cfg.sprint,n);let r={lib:0,rec:0},g=0;if(mudou){r=foraSprint(n.ini,n.fim);g=geraRec(S.cfg.sprint,{...old,...n})}const nl=ag0!==JSON.stringify(agendaDe(n))?liberaRitos():0;fechar();
+    toast("Sprint salva"+(r.lib?" · "+r.lib+" ação(ões) ficaram fora das datas e voltaram pro Sprint Backlog, sem lugar na grade":"")+(r.rec?" · "+r.rec+" ocorrência(s) recorrente(s) fora das datas saíram":"")+(g?" · "+g+" ocorrência(s) nova(s) criadas":"")+(nl?" · "+fh(nl)+"h de ações estavam no novo horário do rito e voltaram pra encaixar":""),6000);return}
+  case "antlevar":case "antback":{if(!c)return;if(!podeMexer(c)){toast("Só quem é da raia decide essa ação.");return}if(preVirada()){const v=b.dataset.a==="antback"?"back":"prox";marcaAnt([id],c.destino===v?null:v);return}levaAnt([id],b.dataset.a==="antback");return}
+  case "anttodas":{const L=aDecidir().filter(([,x])=>x.dono===b.dataset.p&&podeMexer(x)).map(([k])=>k);if(L.length)preVirada()?marcaAnt(L,"prox"):levaAnt(L,false);return}
+  case "antdesc":if(c&&podeMexer(c)&&preVirada()&&c.destino==="canc"){marcaAnt([id],null);return}if(c&&podeMexer(c))gMotivo(id,"antdescok","Descartar a ação","Descartar","A ação sai do quadro: não vai ser feita. O motivo fica registrado, e ela continua na revisão da sprint em que foi planejada.");return;
+  case "antdescok":{const mo=$("moT").value.trim();if(!mo){$("moErr").textContent="Escreva o motivo.";return}if(preVirada()){fechar();marcaAnt([id],"canc",mo);return}DB.set("cards",id,{apagado:true,destino:"canc",atualizado:Date.now()});logMov(id,c,c.estado,"fora","descartada na planning: "+mo);fechar();toast("Descartada.",0,()=>{DB.set("cards",id,{apagado:false,destino:null,atualizado:Date.now()});logMov(id,c,"fora",c.estado,"descarte desfeito")});return}
+  case "spnovaconf":{const sp=sprint(),F=spFutura();if(!sp||!ADMIN)return;if(!F){gSpForm("prox");return}const n=F[1];const V=viradaOps(F[0]);
+    abrir('<h2>Começar '+esc(spNome(n))+'?</h2><p class="ct">'+fDia(n.ini)+' a '+fDia(n.fim)+' · '+agendaDe(n).map(a=>esc(agTxt(a))).join(" · ")+'</p><ul>'+
+      '<li><b>'+esc(spNome(sp))+'</b> é encerrada e guardada do jeito que está agora. Os números dela não mudam mais.</li>'+
+      (V.abertas?'<li><b>'+V.abertas+' '+(V.abertas===1?'ação em aberto':'ações em aberto')+'</b> sem decisão vão para o passo <b>"Da anterior"</b> da Planning, para levar, repensar, devolver ao backlog ou descartar. Até lá, saem do kanban.</li>':'')+
+      (V.prox||V.back||V.canc?'<li>Já decididas: <b>'+V.prox+'</b> entram na sprint, <b>'+V.back+'</b> voltam pro backlog e <b>'+V.canc+'</b> são descartadas.</li>':'')+
+      (sp.compromisso?'':'<li style="color:var(--no)">O compromisso da sprint atual não foi fechado.</li>')+
+      (HOJE<n.ini?'<li style="color:var(--no)">Ela começa só em '+fDia(n.ini)+'. Se começar agora, o kanban de hoje já fica vazio.</li>':'')+'</ul><p class="ct" id="nsErr" style="color:var(--no)"></p><div class="bts"><button class="btn" data-a="fechar">Voltar</button><button class="btn or" data-a="spnova">Encerrar e começar</button></div>');return}
   case "fecharcomp":{fechar();const snap={};cardsSprint().filter(([,x])=>x.plan!==false).forEach(([cid,x])=>{snap[cid]={t:x.t,dono:x.dono,esf:x.esf||null,pj:x.pj||null,tipo:x.tipo||null}});
     DB.set("sprints",S.cfg.sprint,{fechado:Date.now(),compromisso:snap});toast("Compromisso fechado com "+Object.keys(snap).length+" ações");return}
   case "destino":{if(!precisa())return;const v=b.dataset.v;if(v==="back"){DB.set("cards",id,{sprint:null,estado:"prev",blocos:[],destino:"back",atualizado:Date.now()});logMov(id,c,c.estado,"backlog","revisão: volta pro backlog")}
@@ -2680,16 +2822,8 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "voltardaily":setDaily({fase:"vez"});return;
   case "resumo":{const t=resumoTexto();navigator.clipboard.writeText(t).then(()=>toast("Resumo copiado"),()=>abrir('<h2>Resumo</h2><pre>'+esc(t)+'</pre><div class="bts"><button class="btn" data-a="fechar">Fechar</button></div>'));return}
   case "fechar":fechar();return;
-  case "spsalva":{const n={nome:$("spNome").value.trim(),ini:$("spIni").value,fim:$("spFim").value,obj:$("spObj").value.trim()};
-    if(!n.ini||!n.fim||n.fim<n.ini){toast("Confira início e fim.");return}const old=sprint()||{};
-    if(!n.nome||(old.ini&&n.nome===nomeAuto(old.ini,old.fim)))n.nome=nomeAuto(n.ini,n.fim);
-    let sid=S.cfg.sprint;if(!sid){sid="s-"+n.ini;DB.set("cfg","geral",{sprint:sid})}const mudou=old.ini&&(old.ini!==n.ini||old.fim!==n.fim);DB.set("sprints",sid,n);
-    if(!mudou){toast("Sprint salva");return}const r=foraSprint(n.ini,n.fim);const g=geraRec(sid,{...old,...n});
-    toast("Sprint salva"+(r.lib?" · "+r.lib+" ação(ões) ficaram fora das datas e voltaram pro Sprint Backlog, sem lugar na grade":"")+(r.rec?" · "+r.rec+" ocorrência(s) recorrente(s) fora das datas saíram":"")+(g?" · "+g+" ocorrência(s) nova(s) criadas":""),6000);render();return}
-  case "spnova":{fechar();const sp=sprint();let ini=addDias(sp.fim,1);while(!util(ini)||dow(ini)!==dow(sp.ini))ini=addDias(ini,1);const dur=Math.round((meioDia(sp.fim)-meioDia(sp.ini))/86400000);const fim=addDias(ini,dur>0?dur:11);const nsid="s-"+ini;
-    DB.set("sprints",nsid,{nome:"Sprint "+dm(ini)+" a "+dm(fim),ini,fim,obj:"",pstep:0});
-    cardsSprint().filter(([,x])=>x.destino==="prox"&&x.estado!=="conc").forEach(([cid,x])=>{DB.set("cards",cid,{sprint:nsid,estado:x.estado==="trav"?"trav":"prev",blocos:[],plan:true,destino:null,veio:S.cfg.sprint,atualizado:Date.now()});logMov(cid,x,x.estado,"prev","levada pra sprint seguinte")});
-    DB.set("cfg","geral",{sprint:nsid});geraRec(nsid,{ini,fim});toast("Sprint nova criada. Confira as datas.");return}
+  case "spnova":{const F=spFutura();if(!sprint()||!F||!ADMIN)return;b.disabled=true;const V=viradaOps(F[0]);
+    gravaJunto(V.ops,S.cfg.sprint).then(()=>{fechar();REVSID=null;geraRec(F[0],F[1]);toast("Começou: "+spNome(F[1])+"."+(V.abertas?" "+V.abertas+" ações da anterior esperam decisão na Planning.":""),7000);render()}).catch(e=>{console.error(e);b.disabled=false;$("nsErr").textContent="Não gravou nada. Verifique a conexão e tente de novo."});return}
   case "zerarteste":abrir('<h2>Apagar o teste?</h2><p class="ct">Some tudo o que foi feito neste teste: sprint, ações, compromissos, projetos, daily e retro. O banco de verdade não muda.</p><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn or" data-a="zerarok">Apagar e recomeçar</button></div>');return;
   case "zerarok":DEMOST={};saveDemo();S.cards={};S.mov={};S.sprints={};S.cfg={};S.daily=null;S.projetos={};S.comp={};S.retro={};fechar();iniciaSimulacao();toast("Teste recomeçado");return;
   case "importar":importar();return;
@@ -2897,12 +3031,12 @@ function assinar(){PRONTO=true;let ok=false;const tarde=setTimeout(()=>{if(!ok)s
   const pronto=()=>{if(!ok){ok=true;clearTimeout(tarde);setSync("Ao vivo","ok")}};
   const err=e=>{clearTimeout(tarde);console.error(e);if(e&&e.code==="permission-denied")gate("Seu acesso terminou. Entre de novo ou escaneie o QR.");else setSync("Conexão caiu: recarregue","warn")};
   /* projeto próprio do v2: não existe board/equipe (era do quadro antigo); a equipe vem só de q2_pessoas */S.pessoasBase=S.pessoasBase||[];
-  fs.collection(COL.cards).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S.cards=o;render();if(!sn.metadata.fromCache){pronto();codificar()}},err);
-  fs.collection(COL.mov).where("ts",">=",REF-86400000*20).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S.mov=o;render()},err);
-  fs.collection(COL.sprints).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S.sprints=o;render()},err);
+  fs.collection(COL.cards).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S.cards=o;render();if(!sn.metadata.fromCache){CARR.cards=1;pronto();codificar()}},err);
+  fs.collection(COL.mov).where("ts",">=",REF-86400000*20).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S.mov=o;if(!sn.metadata.fromCache)CARR.mov=1;render()},err);
+  fs.collection(COL.sprints).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S.sprints=o;if(!sn.metadata.fromCache)CARR.sprints=1;render()},err);
   fs.doc(COL.cfg+"/geral").onSnapshot(sn=>{S.cfg=sn.exists?limpaV(sn.data(),false):{};render()},err);
   fs.doc(COL.daily+"/"+HOJE).onSnapshot(sn=>{S.daily=sn.exists?limpaV(sn.data(),false):null;render()},err);
-  for(const k of ["projetos","comp","retro","pessoas","rec"])fs.collection(COL[k]).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S[k==="pessoas"?"pessoasX":k]=o;if(k==="pessoas")refreshPessoas();render()},err);
+  for(const k of ["projetos","comp","retro","pessoas","rec"])fs.collection(COL[k]).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S[k==="pessoas"?"pessoasX":k]=o;if(!sn.metadata.fromCache)CARR[k]=1;if(k==="pessoas")refreshPessoas();render()},err);
   render()}
 /* QR: grande por cima do quadro, depois pequeno no canto (minimizável numa aba) */
 let QRM="canto";try{QRM=localStorage.getItem("q2-qrm")||"canto"}catch(e){}
@@ -2910,7 +3044,7 @@ function qrModo(m){QRM=m;try{localStorage.setItem("q2-qrm",m)}catch(e){}qrMostra
 /* o QR do canto só aparece quando as pessoas estão entrando pelo celular (abertura da daily e passos 1 a 3 da planning);
    no resto dos ritos fica só a aba "QR", pra não cobrir botões e colunas na TV */
 function qrMostra(){const ok=ADMIN&&!!QRURL;const rito=TAB==="daily"||TAB==="plan";$("qrBtn").hidden=!ok;
-  let entra=false;try{const sp=sprint();entra=(TAB==="daily"&&dstate().fase==="abre")||(TAB==="plan"&&!!sp&&(sp.pstep||0)<=2)}catch(e){}
+  let entra=false;try{const sp=sprint();entra=(TAB==="daily"&&dstate().fase==="abre")||(TAB==="plan"&&!!sp&&(sp.pstep||0)<=3)}catch(e){}
   const mini=ok&&rito&&entra&&QRM==="canto";
   $("qrOv").hidden=!(ok&&QRM==="grande");$("qrMini").hidden=!mini;$("qrTab").hidden=!(ok&&rito&&!mini&&QRM!=="grande");document.body.classList.toggle("comqr",mini);
   if(ok&&QRM==="grande")desenhaQR($("qrcBig"),340);if(ok)desenhaQR($("qrcMini"),140)}

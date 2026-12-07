@@ -1739,7 +1739,7 @@ const nomesE=L=>L.length<2?L.map(nome).join(""):L.slice(0,-1).map(nome).join(", 
 /* ação feita em grupo: antes de mexer na agenda, pergunta se muda para todos ou se separa só a de uma pessoa */
 let GRU=null;
 function emGrupo(id,tit,todosFn,minhaFn,oc){const c=S.cards[id],ps=grupoDe(c);if(ps.length<2||c.estado==="conc"){if(todosFn)todosFn();return}
-  const naGrade=GRADEP&&document.querySelector(".grade")&&ps.includes(GRADEP)&&podeRaia(GRADEP)?GRADEP:null;const p=naGrade||(ps.includes(MEU)?MEU:null);const outros=ps.filter(x=>x!==p);GRU={id,todosFn,minhaFn,p,oc};
+  const naGrade=GRADEP&&document.querySelector(".grade")&&ps.includes(GRADEP)&&podeRaia(GRADEP)?GRADEP:null;const p=naGrade||(ps.includes(MEU)?MEU:null);const outros=ps.filter(x=>x!==p);GRU={id,todosFn,minhaFn,p,oc,tit};
   abrir('<h2>'+esc(tit)+'</h2><p class="ct">'+esc(c.t)+'</p><p>Esta ação é feita <b>em grupo</b>'+(p?': também está na agenda de <b>'+esc(nomesE(outros))+'</b>':' por <b>'+esc(nomesE(ps))+'</b>')+'.</p>'+
    (oc?'<p class="aviso" style="margin:.4em 0">'+esc(oc.tx)+'</p>'+(oc.livres.length?'<div class="flab">Horários livres para todos</div><div class="tempos">'+oc.livres.map(k=>'<button class="btn" data-a="grlivre" data-k="'+k+'">'+esc(fDia(pk(k)[0])+", "+slotHora(pk(k)[1]))+'</button>').join("")+'</div>':'<p class="ct">Não há outro horário livre para todos nesta sprint.</p>'):'')+
    '<div class="menu grmenu">'+(todosFn?'<button data-a="grtodos"><b>Mudar para todos</b><small>Continua uma ação só, no mesmo horário para os '+ps.length+'.</small></button>':'')+
@@ -3535,7 +3535,12 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "choqvai":{if(!precisa())return;fechar();moveTrecho(id,b.dataset.k,+b.dataset.n,b.dataset.para);return}
   case "foraok":if(!precisa())return;{const a0={sprint:c.sprint,foraSp:null};DB.set("cards",id,{...foraP(c),atualizado:Date.now()});logMov(id,c,"conc","conc","feita fora da sprint: sai da contagem");fechar();toast(FORATX,7000,()=>DB.set("cards",id,{...a0,atualizado:Date.now()}))}return;
   case "foranao":if(!precisa())return;DB.set("cards",id,{sprint:c.foraSp,foraSp:null,atualizado:Date.now()});logMov(id,c,"conc","conc","feita dentro da sprint: volta para a contagem");fechar();toast("Voltou para a contagem da sprint.");return;
-  case "grtodos":case "grminha":case "grlivre":case "grforca":{const g=GRU;GRU=null;if(!g)return;fechar();if(a==="grlivre")g.oc&&g.oc.vai(b.dataset.k);else if(a==="grforca")g.oc&&g.oc.forca();else if(a==="grtodos")g.todosFn&&g.todosFn();else g.minhaFn&&g.minhaFn(g.p);render();return}
+  case "grtodos":case "grminha":case "grlivre":case "grforca":{const g=GRU;if(!g)return;
+    /* mexe na agenda de todos do grupo (pode ser uma reunião): pede uma segunda confirmação, dizendo de quem e o quê */
+    if(a!=="grminha"&&!b.dataset.ok){const cg=S.cards[g.id];if(!cg)return;const ps=grupoDe(cg),k=b.dataset.k||"",oq=a==="grlivre"&&k?"Mudar para "+fDia(pk(k)[0])+", "+slotHora(pk(k)[1]):g.tit||"Mudar a agenda",onde=gradeTexto(cg);
+      abrir('<h2>Confirmar a mudança</h2><p class="ct">'+esc(cg.t)+'</p><p class="aviso" style="margin:.4em 0">Isto muda a agenda de <b>todos os '+ps.length+'</b>: '+esc(nomesE(ps))+'.</p><p style="margin:.4em 0"><b>'+esc(oq)+'</b></p>'+(onde?'<p class="ct">Hoje está em: '+esc(onde)+'</p>':'')+
+        '<div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="'+a+'" data-ok="1"'+(k?' data-k="'+esc(k)+'"':'')+'>Sim, mudar para todos</button></div>');return}
+    GRU=null;fechar();if(a==="grlivre")g.oc&&g.oc.vai(b.dataset.k);else if(a==="grforca")g.oc&&g.oc.forca();else if(a==="grtodos")g.todosFn&&g.todosFn();else g.minhaFn&&g.minhaFn(g.p);render();return}
   case "tempook":{if(!precisa())return;fechar();encaixa(id,b.dataset.k,+b.dataset.v);render();return}
   case "irsprint":fechar();TAB="sprint";try{history.replaceState(null,"","#sprint")}catch(er){}render();return;
   case "ritonovo":{const R=lerRitos();R.push({n:"",q:"sprint",dow:5,oc:"u",hora:"",min:60,quem:"todos"});salvaRitos(R);return}

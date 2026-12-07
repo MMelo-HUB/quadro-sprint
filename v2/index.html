@@ -1457,6 +1457,9 @@ const perFaltaN=c=>{const n=perN(c.per),b=bl(c),ds=perDias(c);const feitas=ds.fi
 /* meias horas da ação já cobertas: feitas + agendadas. O que foi registrado hoje não é somado de novo com o horário de hoje */
 function meiasCob(c){let pas=0,hj=0,dep=0;bl(c).forEach(k=>{const d=k.slice(0,10);d<HOJE?pas++:d===HOJE?hj++:dep++});const H=Math.round((+c.hreal||0)*2);const x=H>pas&&c.hrealEm&&isoDe(c.hrealEm)===HOJE?H-pas:0;return Math.max(H,pas)+Math.max(0,hj-x)+dep}
 const isoDe=ts=>{const d=new Date(+ts||0);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+/* concluída: dá para marcar no calendário depois, só em horário que já passou e até o tempo registrado */
+const concMeias=c=>c&&c.estado==="conc"&&!c.per?Math.max(0,Math.round((+c.hreal||+c.esf||0)*2)-bl(c).length):0;
+const passou=k=>{const [d,q]=pk(k);return d<HOJE||(d===HOJE&&slotMin(q)+30<=agoraMin())};
 const meiasFalta=c=>c.per?perFaltaN(c):!+c.esf?(bl(c).length||c.hreal?0:1):Math.max(0,Math.ceil(+c.esf*2-.01)-meiasCob(c));
 /* ao tirar ou encurtar, a ação guarda o tempo que tinha na agenda (a sem esforço, ou com mais agenda do que esforço, perdia esse tempo) */
 const guardaEsf=c=>{const h=hrsDe(c);return !c.per&&bl(c).length&&h>(+c.esf||0)?{esf:h}:{}};
@@ -1738,6 +1741,11 @@ function livresTodos(c,id,parts,base,d0,pt0,qt){const n=Math.min(qt,SPT),m=ocupM
 function ocGrupo(c,id,ps,base,d,pt0,qt,R,grava){const poe=(dd,p0)=>{const nb=[...base];for(let i=0;i<qt&&p0+i<fimTurno(p0);i++)if(!nb.includes(kk(dd,p0+i)))nb.push(kk(dd,p0+i));grava(nb)};
   return {tx:porque(c,id,ps,base,d,R)+(ps.length>1&&GRADEP&&ps.includes(GRADEP)&&!quemOcupa(c,id,[GRADEP],base,kk(d,pt0)).length?(GRADEP===MEU?" A sua agenda":" A agenda de "+nome(GRADEP))+" está livre.":""),livres:livresTodos(c,id,ps,base,d,pt0,qt),vai:k=>poe(...pk(k)),forca:()=>poe(d,pt0)}}
 function encaixa(id,k,esf){let c=S.cards[id];if(!c)return;if(!podeMexer(c)){toast("Só quem é da raia mexe nessa ação.");return}
+  if(c.estado==="conc"&&!c.per){const tot=concMeias(c);if(tot<=0){toast("Essa ação concluída já está toda no calendário.");SEL=null;render();return}
+    if(!passou(k)){toast("Ação concluída: só dá para marcar num horário que já passou.",5000);return}
+    const [d,pt0]=pk(k),ps=grupoDe(c),b0=bl(c),R=poeBl(c,id,ps,b0,d,pt0,tot);const nb=R.nb.filter(x=>b0.includes(x)||passou(x)),novos=nb.length-b0.length;
+    if(novos<=0){toast("Não cabe aí. "+porque(c,id,ps,b0,d,R),6000);return}
+    salvaBlocos(id,nb,{});RECEM={id,t:Date.now()};const r=tot-novos;if(r<=0){SEL=null;toast("Marcada no calendário: "+hx(novos)+".",4000)}else toast("Marcada "+hx(novos)+". Ainda dá para marcar "+hx(r)+": toque em outro horário que já passou.",6000);render();return}
   if(!c.per&&!+c.esf&&!esf&&meiasFalta(c)>0){gTempo(id,k);return}if(esf)c={...c,esf};const ex=esf?{esf}:{};
   const [d,pt0]=pk(k),ps=grupoDe(c),total=c.per?Math.min(meiasFalta(c),perN(c.per)):meiasFalta(c);if(total<=0){toast("Essa ação já está toda na grade.");SEL=null;render();return}
   const calc=L=>poeBl(c,id,L,bl(c),d,pt0,total);const R=calc(ps);
@@ -1849,8 +1857,9 @@ function sprintBk(p,pode){const L=cardsSprint().filter(([,c])=>ehDe(c,p)&&(!c.re
     .sort((a,b)=>(a.vt-b.vt)||(a.pri-b.pri)||a.prz.localeCompare(b.prz)||nomeK(a.k).localeCompare(nomeK(b.k),"pt"));
   const PRC={1:"urg",2:"imp",3:"med"};
   const linha=([id,c])=>{const k=pjDoCard(c)||"__sem";const esf=+c.esf||0,G=gradeDe(c),feito=Math.max(+c.hreal||0,[...minsBl(c)].reduce((t,[k,m])=>t+(k.slice(0,10)<HOJE?m:0),0)/60),falta=meiasFalta(c)>0?(faltaH(c)||.25):0,futH=[...minsBl(c)].reduce((t,[k,m])=>t+(k.slice(0,10)>=HOJE?m:0),0)/60;const conc=c.estado==="conc";const pr=priDe(c);
-    const grade=conc?"":c.per?(n=>n+" de "+perDias(c).length+" vezes · "+fhr(perFeitoH(c))+" de "+fhr(esf)+""+(falta?" · falta encaixar "+fhr(falta):" · tudo encaixado"))(perFeitas(c)):[!esf?"esforço a definir":"",feito?fhr(feito)+" feitas":"",G.fut?"na grade "+fhr(futH)+"":"",esf?(falta?"falta encaixar "+fhr(falta)+"":"tudo encaixado"):""].filter(Boolean).join(" · ");
-    const sel=!conc&&falta>0&&pode&&podeMexer(c);const tag=sel?'button data-sel="'+id+'"':'span';
+    const cm=conc?concMeias(c):0;
+    const grade=conc?(cm?"toque para marcar no calendário quando foi feita (até "+hx(cm)+")":""):c.per?(n=>n+" de "+perDias(c).length+" vezes · "+fhr(perFeitoH(c))+" de "+fhr(esf)+""+(falta?" · falta encaixar "+fhr(falta):" · tudo encaixado"))(perFeitas(c)):[!esf?"esforço a definir":"",feito?fhr(feito)+" feitas":"",G.fut?"na grade "+fhr(futH)+"":"",esf?(falta?"falta encaixar "+fhr(falta)+"":"tudo encaixado"):""].filter(Boolean).join(" · ");
+    const sel=(conc?cm>0:falta>0)&&pode&&podeMexer(c);const tag=sel?'button data-sel="'+id+'"':'span';
     return '<div class="sbi'+(conc?' conc':'')+(SEL===id?' on':'')+'"><'+tag+' class="sbm">'+(pr<4?'<span class="prt '+PRC[pr]+'">'+PRIS[pr-1][1]+'</span>':'')+
       '<span class="sbt">'+esc(c.t)+'</span><small>'+[c.rec?"recorrente"+(c.ini?" de "+fDia(c.ini):""):"",c.dono!==p?"de "+nome(c.dono):"",STATX[statusDe(c)],c.fim?(c.fim<HOJE&&!conc?"⚠ prazo vencido "+dm(c.fim):"prazo "+dm(c.fim)):"",grade].filter(Boolean).map(esc).join(" · ")+'</small></'+(sel?'button':'span')+'>'+
       (podeMexer(c)?'<button class="btn sm" data-a="menu" data-id="'+id+'" title="Opções da ação">⋯</button>':'')+'</div>'};
@@ -3133,7 +3142,8 @@ function gMenu(id,mesmo){const c=S.cards[id];if(!c)return;mesmo=mesmo||(MENU_ID=
   const onde=gradeTexto(c);let tr="";if(TRECHO&&TRECHO.id===id&&pode&&e!=="conc"){const [d,p0]=pk(TRECHO.k);const lm=limTrecho(id,d,p0,TRECHO.n);const bts=[];
     if(lm.maxN>TRECHO.n)bts.push('<button class="btn sm" data-a="trmais" data-id="'+id+'">＋30 min</button>');if(TRECHO.n>1)bts.push('<button class="btn sm" data-a="trmenos" data-id="'+id+'">−30 min</button>');if(TRECHO.n>1&&!c.per)bts.push('<button class="btn sm" data-a="dividir" data-id="'+id+'">Dividir em dois horários</button>');
     if(bts.length)tr='<div class="trbt"><span class="ct">Bloco de '+fDia(d)+', '+slotHora(p0)+' ('+hx(TRECHO.n)+'):</span> '+bts.join(" ")+'</div>'}
-  const gr=c.sprint||onde?'<div class="mgr"><b>Na agenda:</b> '+esc(onde||"ainda sem lugar na grade")+tr+'</div>':'';
+  const cmM=pode&&e==="conc"&&c.sprint?concMeias(c):0;
+  const gr=c.sprint||onde?'<div class="mgr"><b>Na agenda:</b> '+esc(onde||"ainda sem lugar na grade")+tr+(cmM?'<div style="margin-top:.4em"><button class="btn sm" data-a="concag" data-id="'+id+'">Marcar no calendário quando foi feita (até '+hx(cmM)+')</button></div>':'')+'</div>':'';
   /* 5. mais */
   /* 07/12: o resto (periódica, fora da sprint, tirar da agenda, cor) foi para a tela Editar (extrasHtml) */
   const M=pode?['<div style="display:flex;align-items:center;gap:.2em">'+b("apagar",c.rec?"Não vai acontecer (tira esta ocorrência)":"Devolver ao backlog","no")+infoB(c.rec?"Só esta vez sai da agenda (ex.: feriado, reunião cancelada). As outras vezes da repetição continuam.":"A ação sai desta sprint e volta para o backlog, sem dia nem horário. Não é apagada: pode voltar numa próxima Planning.")+'</div>']:[];
@@ -3693,6 +3703,8 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "voltardaily":setDaily({fase:"vez"});return;
   case "resumo":{const t=resumoTexto();navigator.clipboard.writeText(t).then(()=>toast("Resumo copiado"),()=>abrir('<h2>Resumo</h2><pre>'+esc(t)+'</pre><div class="bts"><button class="btn" data-a="fechar">Fechar</button></div>'));return}
   case "fechar":fechar();return;
+  /* concluída: vai para Minha sprint com ela escolhida; o toque num horário que já passou marca no calendário */
+  case "concag":{if(!precisa())return;fechar();if(MEU!==c.dono&&!grupoDe(c).includes(MEU))MEU=c.dono;TAB="eu";EUMODO="sprint";try{localStorage.setItem("q2-eumodo",EUMODO)}catch(er){}SEL=id;render();toast("Toque no horário em que você fez (já passado). Dá para marcar até "+hx(concMeias(c))+".",7000);return}
   /* "Se repete?" na nova ação / na nova repetição: tocar de novo desmarca (volta a ser uma vez) */
   case "rep":{const g=b.closest(".repg");if(!g)return;const nv=b.dataset.v===g.dataset.r?"":b.dataset.v;const naRec=!!$("rcT");
     if(!naRec&&nv==="rec"){const tx=$("naT")?$("naT").value:"";const fr=$("naFr")?$("naFr").value:"";const cb=VOLTA;const d0=$("naD")?$("naD").value:"";const ps=[d0,...[...document.querySelectorAll("[data-nacom]:checked")].map(x=>x.value)].filter((x,i,a)=>x&&a.indexOf(x)===i);const e0=$("naE")?lerEsf("naE"):null;TROCA=true;gRec(null,null,{t:tx,fr,parts:ps,dur:e0});VOLTA=cb;if(VOLTA){const k=document.querySelector('.sheet .bts [data-a=fechar]');if(k)k.dataset.a="edcanc"}return}

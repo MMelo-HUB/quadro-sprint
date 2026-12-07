@@ -3935,6 +3935,8 @@ async function abrePacote(){if(typeof DecompressionStream==="undefined")return n
   if(!s.exists)return null;const p=s.data();PAC.lidoEm=ms(p.em);if(p.v!==1||!p.gz)return null;const D=JSON.parse(new TextDecoder().decode(await gz(p.gz.toUint8Array(),DecompressionStream)));if(!D.cards||!D.mov||Object.keys(D.cards).length!==p.nc)return null;
   return {D,srv:+p.srv||0,em:ms(p.em),cheio:p.cheio||""}}
 function poeCards(){S.cards={...PAC.vis};render()}
+/* avisa também quando o servidor só confirma o que já estava na memória (sem isso, consulta sem novidade nunca diz "veio do servidor") */
+const MDC={includeMetadataChanges:true};
 async function assinaGrandes(pronto,err){let P=null;try{P=await abrePacote()}catch(e){console.warn("pacote",e&&e.message)}
   PAC.vis={};PAC.vmov={};
   const lido=c=>{if(!c.doc.metadata.hasPendingWrites)PAC.lidos++};
@@ -3945,16 +3947,16 @@ async function assinaGrandes(pronto,err){let P=null;try{P=await abrePacote()}cat
       const sv=ms(d.srv);if(sv>PAC.srv)PAC.srv=sv;PAC.cru[id]=d;PAC.n++;const x=limpaDoc(id,semSrv(d));if(x)PAC.vis[id]=x;else delete PAC.vis[id]})};
   const trataM=sn=>{sn.docChanges().forEach(c=>{const id=c.doc.id;lido(c);if(c.type==="removed"){if(!PAC.mov[id])delete PAC.vmov[id];return}const x=limpaDoc(id,c.doc.data());if(x)PAC.vmov[id]=x;if(!c.doc.metadata.hasPendingWrites){if(!PAC.mov[id])PAC.n++;PAC.mov[id]=c.doc.data()}});S.mov={...PAC.vmov}};
   if(!P){PAC.modo="tudo";let ok1=false;
-    fs.collection(COL.cards).onSnapshot(sn=>{trata(sn);poeCards();if(!sn.metadata.fromCache){CARR.cards=1;pronto();codificar();if(!ok1){ok1=true;PAC.completo=true}agendaPacote()}},err);
-    fs.collection(COL.mov).where("ts",">=",MOV0()).onSnapshot(sn=>{trataM(sn);if(!sn.metadata.fromCache){CARR.mov=1;agendaPacote()}render()},err);return}
+    fs.collection(COL.cards).onSnapshot(MDC,sn=>{trata(sn);poeCards();if(!sn.metadata.fromCache){CARR.cards=1;pronto();codificar();if(!ok1){ok1=true;PAC.completo=true}agendaPacote()}},err);
+    fs.collection(COL.mov).where("ts",">=",MOV0()).onSnapshot(MDC,sn=>{trataM(sn);if(!sn.metadata.fromCache){CARR.mov=1;agendaPacote()}render()},err);return}
   PAC.modo="pacote";PAC.srv=P.srv;PAC.em=P.em;PAC.cheio=P.cheio;PAC.cru=P.D.cards;
   Object.entries(P.D.cards).forEach(([id,d])=>{const x=limpaDoc(id,semSrv(d));if(x)PAC.vis[id]=x});
   Object.entries(P.D.mov).forEach(([id,d])=>{if(d.ts<MOV0())return;PAC.mov[id]=d;const x=limpaDoc(id,d);if(x)PAC.vmov[id]=x});
   const T=firebase.firestore.Timestamp.fromMillis(Math.max(0,P.srv-60000)),velha=HOJE<=ANTIGA_ATE;let falta=velha?2:1;const conta={};
   const chega=k=>sn=>{trata(sn);if(!sn.metadata.fromCache&&!conta[k]){conta[k]=1;falta--}if(falta)return;poeCards();if(!sn.metadata.fromCache){CARR.cards=1;pronto();codificar();agendaPacote()}};
-  fs.collection(COL.cards).where("srv",">",T).onSnapshot(chega("srv"),err);
-  if(velha)fs.collection(COL.cards).where("atualizado",">",P.em-3600000).onSnapshot(chega("at"),err);
-  fs.collection(COL.mov).where("ts",">",Math.max(MOV0(),P.em-1800000)).onSnapshot(sn=>{trataM(sn);if(!sn.metadata.fromCache)CARR.mov=1;agendaPacote();render()},err)}
+  fs.collection(COL.cards).where("srv",">",T).onSnapshot(MDC,chega("srv"),err);
+  if(velha)fs.collection(COL.cards).where("atualizado",">",P.em-3600000).onSnapshot(MDC,chega("at"),err);
+  fs.collection(COL.mov).where("ts",">",Math.max(MOV0(),P.em-1800000)).onSnapshot(MDC,sn=>{trataM(sn);if(!sn.metadata.fromCache)CARR.mov=1;agendaPacote();render()},err)}
 /* refaz o pacote: quando não existe, quando muita coisa mudou desde o último ou uma vez por dia (aí relendo todas as ações, por garantia) */
 function agendaPacote(){if(!ADMIN||LEITURA||PAC.t||typeof CompressionStream==="undefined"||!CARR.cards||!CARR.mov)return;const dia=PAC.cheio!==diaReal();if(!(PAC.modo==="tudo"&&!PAC.em)&&!dia&&PAC.n<40)return;
   PAC.t=setTimeout(()=>fazPacote().catch(e=>console.warn("pacote",e&&(e.code||e.message))).finally(()=>{setTimeout(()=>{PAC.t=null;agendaPacote()},120000)}),3000+Math.random()*12000)}

@@ -346,6 +346,36 @@ label.f input,label.f select,label.f textarea{border:1.5px solid var(--line);bor
 .menu{display:flex;flex-direction:column;gap:.4em}
 .menu button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:.6em .8em;font-weight:600}
 .menu button.ok{color:var(--ok)}.menu button.no{color:var(--no)}.menu button.go{color:var(--blue)}
+/* menu da ação (07/12): estados lado a lado, ícones, atualizações e "Mais" */
+.msum{margin:.1em 0 .7em;color:var(--muted);font-size:.86em;line-height:1.4}
+.mst{display:grid;grid-template-columns:repeat(4,1fr);gap:.35em;margin:.2em 0 .7em}
+.mst button{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:.65em .3em;font-weight:700;font-size:.86em;line-height:1.15}
+.mst button.s-prev{color:var(--blue)}.mst button.s-and{color:#b45309}.mst button.s-trav{color:var(--no)}.mst button.s-conc{color:var(--ok)}
+.mst button.cur{color:#fff;border-color:transparent}.mst button.cur.s-prev{background:var(--blue)}.mst button.cur.s-and{background:#d97706}.mst button.cur.s-trav{background:var(--no)}.mst button.cur.s-conc{background:var(--ok)}
+.mst button:disabled{cursor:default}
+.info{display:inline-grid;place-items:center;width:1.35em;height:1.35em;border-radius:50%;border:1.5px solid var(--blue);background:transparent;color:var(--blue);font:700 .78em/1 Georgia,serif;font-style:italic;padding:0;margin-left:.35em;cursor:pointer;vertical-align:middle;flex:none}
+.info[aria-expanded="true"]{background:var(--blue);color:#fff}
+.infotx{white-space:pre-line;display:block;margin:.35em 0 .2em;padding:.5em .7em;border-radius:8px;background:rgba(37,99,235,.08);font-size:.86em;font-weight:400;line-height:1.4;color:var(--ink,#222);text-transform:none;letter-spacing:0}
+.repg{margin:.2em 0 .6em;flex-shrink:0}.repg .modob button:disabled{opacity:.55;cursor:default}.repg .infotx{white-space:pre-line}
+.mst button.pend{outline:3px dashed var(--ink,#222);outline-offset:2px}
+.mpend{margin:.6em 0 .2em;padding:.5em .7em;border-radius:8px;background:rgba(217,119,6,.12);font-size:.92em}
+.sheet .bts .btn.esq{margin-right:auto}
+.mico{display:flex;gap:.4em;flex-wrap:wrap;margin:0 0 .7em;align-items:flex-start}
+.mico>button,.mico>details>summary{display:inline-flex;align-items:center;gap:.35em;border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:.45em .75em;font-weight:600;font-size:.88em;cursor:pointer;list-style:none}
+.mico>details>summary::-webkit-details-marker{display:none}
+.mico svg{width:1.1em;height:1.1em}
+.mico>details[open]>summary{border-color:var(--blue)}
+.mico>details{position:relative}.mico .mpop{display:flex;flex-direction:column;gap:.3em;margin-top:.35em}
+.mico .mpop button{border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:.45em .7em;text-align:left;font-weight:600;font-size:.86em}
+.mico .mpop button.on{border-color:var(--blue);color:var(--blue)}
+.mup{border-top:1px solid var(--line);padding-top:.6em;margin-bottom:.6em}
+.mup h3,.mmais summary{font-size:.78em;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin:0 0 .4em;font-weight:700}
+.mup .mupf{display:flex;gap:.4em}.mup textarea{flex:1;resize:vertical;min-height:2.4em;border:1.5px solid var(--line);border-radius:8px;padding:.4em .55em;font:inherit;font-size:.9em}
+.mup ol{list-style:none;margin:.5em 0 0;padding:0 0 3px;display:flex;flex-direction:column;gap:.35em;max-height:12em;overflow-y:auto}
+.mup li{font-size:.86em;line-height:1.35}.mup li small{color:var(--muted);display:block}
+.mgr{border-top:1px solid var(--line);padding-top:.55em;margin-bottom:.55em;font-size:.88em}.mgr .trbt{margin-top:.35em}
+.mmais{border-top:1px solid var(--line);padding-top:.5em}.mmais summary{cursor:pointer}
+.mmais .menu{margin-top:.4em}.mmais .menu button{padding:.5em .75em;font-size:.9em}
 .dias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4em}
 .dias button{border:1.5px solid var(--line);background:var(--paper);border-radius:9px;padding:.4em 0;font-weight:700;display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .dias button small{font-size:.7em;color:var(--muted);text-transform:uppercase}
@@ -843,20 +873,22 @@ let FILA=0,FILAT=null;const SALV="Salvando: não feche a página";
 function naFila(pr){FILA++;if(!FILAT)FILAT=setTimeout(()=>{if(FILA&&navigator.onLine)setSync(SALV,"warn")},3000);
   const fim=()=>{if(--FILA)return;clearTimeout(FILAT);FILAT=null;if($("sync").textContent===SALV)setSync("Ao vivo","ok")};pr.then(fim,fim);return pr}
 addEventListener("beforeunload",e=>{if(FILA){e.preventDefault();e.returnValue=""}});
+/* toda gravação de ação leva a hora do servidor: é por ela que os outros buscam só o que mudou (ver "pacote") */
+const comSrv=(c,d)=>c==="cards"||c===COL.cards?{...d,srv:firebase.firestore.FieldValue.serverTimestamp()}:d;
 const DB={
   set(c,id,data){if(c==="cards"&&data&&!data.cod&&!(S.cards&&S.cards[id]&&S.cards[id].cod)&&(data.t||data.dono)&&!(S.cards&&S.cards[id]))data={...data,cod:novoCod()};
     if(DEMO){const o=DEMOST[c]||(DEMOST[c]={});o[id]={...(o[id]||{}),...data};Object.keys(o[id]).forEach(k=>{if(o[id][k]===null)delete o[id][k]});saveDemo();aplicarDemo();return Promise.resolve()}
     // mostra a mudança na hora (o servidor confirma em seguida pelo onSnapshot)
     try{const mapa={cards:"cards",projetos:"projetos",rec:"rec",comp:"comp",retro:"retro",pessoas:"pessoasX",sprints:"sprints",mov:"mov"}[c];const mesc=(o)=>{const n={...(o||{}),...data};Object.keys(n).forEach(k=>{if(n[k]===null)delete n[k]});return n};
       if(mapa&&S[mapa]){S[mapa]={...S[mapa],[id]:mesc(S[mapa][id])}}else if(c==="cfg"&&id==="geral"){semVista(()=>{S.cfg=mesc(S.cfg)})}else if(c==="daily"&&id===HOJE){S.daily=mesc(S.daily)}}catch(e){console.error(e)}
-    return naFila(fs.collection(COL[c]).doc(id).set(data,{merge:true})).catch(falha)},
+    return naFila(fs.collection(COL[c]).doc(id).set(comSrv(c,data),{merge:true})).catch(falha)},
   add(c,data){return DB.set(c,nid(),data)}
 };
 /* +/− 30 min: soma no servidor (duas pessoas somando ao mesmo tempo não perdem nenhuma soma); zerando, grava o valor */
 function horasMais(id,h,nv){const now=Date.now();
   if(DEMO||nv<=0){DB.set("cards",id,{hreal:nv||null,hrealEm:now,atualizado:now});return}
   try{S.cards={...S.cards,[id]:{...S.cards[id],hreal:nv,hrealEm:now,atualizado:now}}}catch(e){}
-  return naFila(fs.collection(COL.cards).doc(id).set({hreal:firebase.firestore.FieldValue.increment(h),hrealEm:now,atualizado:now},{merge:true})).catch(falha)}
+  return naFila(fs.collection(COL.cards).doc(id).set(comSrv("cards",{hreal:firebase.firestore.FieldValue.increment(h),hrealEm:now,atualizado:now}),{merge:true})).catch(falha)}
 function falha(e){console.error(e);const k=e&&e.code;
   if(k==="permission-denied")toast("Você não tem permissão pra essa mudança. Fale com um organizador.",5000);
   else if(k==="unavailable"||!navigator.onLine)toast("Sem conexão. A mudança vai assim que a internet voltar.",5000);
@@ -907,6 +939,28 @@ function novoCard(p,t,extra){const sp=S.cfg.sprint;if(!sp){toast("Cadastre a spr
 function registraFeito(p,t){const sp=S.cfg.sprint;if(!sp){toast("Cadastre a sprint primeiro.");return}const id=p+"-"+nid();const now=Date.now();
   const c={t,dono:p,estado:"conc",concEm:now,ini:HOJE,sprint:sp,plan:false,pri:4,pv:2,criado:now,criadoPor:QUEM,atualizado:now};const fo=vaiFora(c);if(fo)Object.assign(c,{sprint:null,foraSp:sp});
   DB.set("cards",id,c);logMov(id,c,"novo","conc","feito fora do quadro");toast(fo?FORATX:"Registrado como feito (fora da planning)",fo?5000:0)}
+/* campo rápido das colunas: não cria nada sozinho, abre o formulário completo com o texto já escrito */
+function abreNovo(p,t){gAcao(p,{dest:"sprint"});const x=$("naT");if(x&&t){x.value=capIni(t);checaAcao(x);x.dispatchEvent(new Event("input",{bubbles:true}))}}
+function abreFeito(p,t){gAcao(p,{dest:"sprint",feito:true});const x=$("naT");if(x&&t){x.value=capIni(t);checaAcao(x);x.dispatchEvent(new Event("input",{bubbles:true}))}feitoQ()}
+/* concluída em que dia: antes da Planning ou depois da Revisão sai da contagem; no dia da Planning/Revisão, pergunta */
+function feitoPos(d){const sp=sprint();if(!sp)return {p:0};const J=janela(sp);if(d===diaReal())return {p:posAgora(),dia:(J.a&&J.a.d===d)?"pl":(J.z&&J.z.d===d)?"rv":""};
+  if(J.a&&d===J.a.d)return {p:0,dia:"pl"};if(J.z&&d===J.z.d)return {p:0,dia:"rv"};return {p:posJ(J,d,720)}}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="naCE")feitoQ()});
+function feitoQ(){const w=$("naForaQ");if(!w)return;const d=($("naCE")||{}).value||"";if(!d){w.innerHTML="";return}const f=feitoPos(d);const op=(v,tx,on)=>'<label><input type="radio" name="naFora" value="'+v+'"'+(on?" checked":"")+'> '+tx+'</label>';
+  w.innerHTML=f.dia==="pl"?'<div class="f flab"><span>Foi antes ou depois da Planning?</span></div><div class="chk">'+op("",'Depois que a Planning começou',f.p===0)+op("1","Antes da Planning (fora da sprint)",f.p!==0)+'</div>':
+    f.dia==="rv"?'<div class="f flab"><span>Foi antes ou depois do fim da Revisão?</span></div><div class="chk">'+op("","Até o fim da Revisão",f.p===0)+op("1","Depois da Revisão (fora da sprint)",f.p!==0)+'</div>':
+    f.p?'<p class="aviso" style="margin:.4em 0">'+(f.p<0?"Esse dia é antes da Planning desta sprint":"Esse dia é depois da Revisão")+': ela entra como concluída <b>fora da sprint</b>, no backlog, e não conta nas horas.</p>':''}
+const REC_SO_CONJ="Ainda não dá para ações que se repetem: com várias pessoas, a repetição é sempre conjunta.";
+/* concluída que virou compartilhada: a pessoa diz quem já fez a sua; as outras ficam a fazer */
+function gQuemFez(id){const c=S.cards[id];if(!c)return;const g=c.gi||id,L=giDe(g);if(L.length<2)return;
+  abrir('<h2>Quem já fez a sua?</h2><p class="ct">'+esc(c.t)+'</p><p class="hint" style="margin:.2em 0 .6em">A ação estava concluída. Agora cada pessoa tem a sua. Marque quem já fez: essas ficam concluídas, e as outras ficam a fazer.</p>'+
+   '<div class="chk" role="group" aria-label="Quem já fez">'+L.map(([k,x])=>'<label><input type="checkbox" data-qf="'+esc(k)+'"'+(x.estado==="conc"?" checked":"")+'>'+esc(nome(x.dono))+'</label>').join("")+'</div>'+
+   '<div class="bts"><button class="btn pri" data-a="quemfezok" data-id="'+id+'">Pronto</button></div>')}
+function quemFezOk(id){const c=S.cards[id];if(!c)return;const g=c.gi||id,now=Date.now(),base=c.concEm||now;let f=0,a=0;
+  giDe(g).forEach(([k,x])=>{const i=document.querySelector('[data-qf="'+k+'"]');if(!i)return;
+    if(i.checked&&x.estado!=="conc"){DB.set("cards",k,{estado:"conc",concEm:base,hreal:+x.esf||null,hrealEm:now,atualizado:now});logMov(k,x,x.estado,"conc","já tinha feito (ação concluída que virou compartilhada)");f++}
+    else if(!i.checked&&x.estado==="conc"){DB.set("cards",k,{estado:"prev",concEm:null,hreal:null,hrealEm:null,...(x.foraSp?{foraSp:null,sprint:x.foraSp}:{}),atualizado:now});logMov(k,x,"conc","prev","ainda não fez (ação concluída que virou compartilhada)");a++}});
+  fechar();toast(giTxt(g)+".",4000)}
 /* ação compartilhada: a mesma ação para várias pessoas, cada uma com a própria (horário e conclusão), ligadas por "gi" */
 const giDe=g=>Object.entries(S.cards).filter(([,c])=>c&&!c.apagado&&c.gi===g).sort((a,b)=>nome(a[1].dono).localeCompare(nome(b[1].dono),"pt"));
 const giTxt=g=>{const L=giDe(g),f=L.filter(([,c])=>c.estado==="conc").length;return f+" de "+L.length+(f===1?" concluiu":" concluíram")};
@@ -1002,7 +1056,7 @@ function modoGrupo(){pgSync();document.querySelectorAll("#veu .modog").forEach(m
   const d=r?$(r.dataset.dec+"P"):["naD","edDo","psD"].map($).find(Boolean);const T=[d&&d.value,...(v?ps:[])].filter(Boolean);const ef=r?lerEsf(r.dataset.dec+"E"):$("naE")?lerEsf("naE"):$("edE")?lerEsf("edE"):(S.cards[(document.querySelector("#veu [data-a=pessoasok]")||{dataset:{}}).dataset.id]||{}).esf;
   m.querySelector(".modox").textContent=r?contaTxt(v,T,ef):!v||!ps.length?"":contaTxt(v,T,ef)})}
 const modogHtml=(attr,com,so)=>{const v=(com||[]).length?"juntos":"";const b=(k,t,s)=>'<button type="button" class="'+(v===k?"on":"")+'" aria-pressed="'+(v===k)+'" data-a="modo" data-v="'+k+'"><b>'+t+'</b><small>'+s+'</small></button>';
-  return '<div class="modog" data-m="'+v+'"><div class="flab">Envolve mais pessoas?</div><div class="modob">'+b("juntos","Ação conjunta","Todos fazem juntos, no mesmo horário.")+(so?"":b("cada","Ação compartilhada","Cada um faz no seu tempo."))+'</div><div class="modoq"'+(v?"":" hidden")+'><div class="dech"><span>Quem participa<span class="req">*</span></span></div>'+todosChk(attr,com||[],null)+'</div><p class="ct modox" aria-live="polite"></p></div>'};
+  return '<div class="modog" data-m="'+v+'"><div class="flab">Envolve mais pessoas?'+infoB(TX_GRUPO)+'</div><div class="modob">'+b("juntos","Ação conjunta","Todos fazem juntos, no mesmo horário.")+(so?'<button type="button" disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed"><b>Ação compartilhada</b><small>'+esc(typeof so==="string"?so:"Não disponível para esta ação.")+'</small></button>':b("cada","Ação compartilhada","Cada um faz no seu tempo."))+'</div><div class="modoq"'+(v?"":" hidden")+'><div class="dech"><span>Quem participa<span class="req">*</span></span></div>'+todosChk(attr,com||[],null)+'</div><p class="ct modox" aria-live="polite"></p></div>'};
 /* lê as linhas; devolve null se faltar algo (e mostra o aviso) */
 function lerDec(dono,err){const L=[];for(const r of document.querySelectorAll("#veu .decr")){const k=r.dataset.dec,i=$(k+"T"),oid=r.dataset.oid||"",t=capIni(i.value.replace(/\s+/g," ").trim()),o=r.querySelector(".ordem input:checked"),md=r.querySelector(".modog");if(!oid&&!t)continue;if(!oid)decNova(r);
     const x=oid?S.cards[oid]:null,q=$(k+"P"),nm=x?x.t:t;const erro=(m,el)=>{if(err)err.textContent=m;if(el)el.focus();return null};
@@ -1017,7 +1071,7 @@ function cardHtml(id,c,col,lane,mud){
   const meta=[];const pn=projNome(c);if(pn)meta.push(esc(pn));if(c.esf)meta.push(fhr(c.esf)+"");if(c.fim)meta.push("prazo "+fDia(c.fim));
   const tg=[];
   if(c.fase)tg.push('<span class="tag fase">'+FASES[c.fase]+'</span>');
-  if(c.rec)tg.push('<span class="tag">recorrente</span>');if(c.per)tg.push('<span class="tag pertag">periódica</span>');
+  if(c.rec)tg.push('<span class="tag">recorrente</span>');if(c.per)tg.push('<span class="tag pertag">parcelada</span>');
   antesDe(id,c).forEach(([oid,o])=>{if(o.dec===id)return;tg.push(o.estado==="conc"?'<span class="tag" style="background:var(--okL);color:var(--ok)">liberada: '+esc(o.t.slice(0,40))+' concluída</span>':'<span class="tag '+(o.estado==="trav"?"late":"due")+'">aguardando: '+esc(o.t.slice(0,40))+' ('+esc(nome(o.dono))+')</span>')});
   if(c.acomp&&S.cards[c.acomp]){const o=S.cards[c.acomp];tg.push('<span class="tag">acompanha: '+esc(o.t.slice(0,40))+' ('+esc(nome(o.dono))+' · '+EST[o.estado]+')</span>')}
   ligs(id).forEach(({i,x,lado})=>{if(lado==="depois"&&x.sprint===c.sprint&&x.dec!==id&&i!==c.dec)tg.push('<span class="tag">libera: '+esc(x.t.slice(0,35))+' ('+esc(nome(x.dono))+')</span>')});
@@ -1049,7 +1103,7 @@ function cardHtml(id,c,col,lane,mud){
   let cal="";if(RESCH===id&&pode&&col!=="conc"){const sp=sprint();const DR=diasRemarcar();const dias=(sp&&HOJE<=sp.fim?diasUteis(sp.ini,sp.fim):[]).concat(DR.nx);
     cal='<div class="cal"><div class="calt">Quando vai ser feita?'+(DR.nx.length?' <small class="ct">(a partir de '+dm(DR.nx[0])+': próxima sprint)</small>':'')+'</div><div class="dias">'+dias.map(d=>{const ok=d>HOJE;return '<button data-a="remd" data-id="'+id+'" data-dia="'+d+'"'+(ok?'':' disabled')+' class="'+(d===c.fim?'dfim ':'')+(d===c.ini?'datual':'')+'" title="'+(ok?"Remarcar pra "+fDia(d)+(d===c.fim?" (dia do prazo)":""):"Dia já passou")+'"><small>'+SEM[dow(d)]+'</small>'+d.slice(8,10)+'</button>'}).join("")+'</div>'+
       (dias.some(d=>d>HOJE)?'':'<span class="ct">'+semDiasTxt()+'</span>')+(c.fim?'<span class="ct">Prazo: '+fDia(c.fim)+'. Se o novo dia passar do prazo, o prazo acompanha.</span>':'')+'<button class="semdata" data-a="remd" data-id="'+id+'" data-dia="">Sem data: volta para a planning</button></div>'}
-  const acts=pode?'<div class="ca">'+(col!=="conc"?'<button class="ico'+(RESCH===id?' on':'')+'" data-a="remq" data-id="'+id+'" title="Remarcar pra outro dia" aria-label="Remarcar">'+ICO.cal+'</button><button class="ico'+(priDe(c)<4?' prio p'+priDe(c):'')+(PRSEL===id?' on':'')+'" data-a="prio" data-id="'+id+'" title="Prioridade: '+PRIS[priDe(c)-1][1]+'" aria-label="Prioridade">'+ICO.estrela+'</button>':'')+'<span style="flex:1"></span><button class="ico" data-a="menu" data-id="'+id+'" title="Editar e mais opções" aria-label="Editar e mais opções">'+ICO.lapis+'</button></div>':"";
+  const acts=pode?'<div class="ca">'+(col!=="conc"?'<button class="ico'+(RESCH===id?' on':'')+'" data-a="remq" data-id="'+id+'" title="Remarcar pra outro dia" aria-label="Remarcar">'+ICO.cal+'</button><button class="ico'+(priDe(c)<4?' prio p'+priDe(c):'')+(PRSEL===id?' on':'')+'" data-a="prio" data-id="'+id+'" title="Prioridade: '+PRIS[priDe(c)-1][1]+'" aria-label="Prioridade">'+ICO.estrela+'</button>':'')+'<span style="flex:1"></span><button class="ico" data-a="editar" data-id="'+id+'" title="Editar" aria-label="Editar">'+ICO.lapis+'</button></div>':"";
   return '<div class="card'+(FLASH.has(id)?" flash":"")+'" data-c="'+col+'" data-id="'+id+'"'+(pode?' draggable="true"':'')+'><div class="t">'+esc(c.t)+'</div>'+
     (c.res?'<div class="res">→ '+esc(c.res)+'</div>':'')+
     (meta.length||gradeH?'<div class="m">'+meta.join(" · ")+(gradeH?(meta.length?' · ':'')+gradeH:'')+'</div>':'')+pplH+(c.sit&&col!=="conc"?'<div class="sit"><b>Situação:</b> '+esc(c.sit)+'</div>':'')+(c.per?perHtml(id,c,col):horas)+decR+(tg.length?'<div class="tags">'+tg.join("")+'</div>':'')+trava+acts+cal+(PRSEL===id&&pode&&col!=="conc"?'<div class="prsel"><span class="calt">Prioridade</span><div>'+PRIS.map(([v,l])=>'<button data-a="prioset" data-id="'+id+'" data-v="'+v+'" class="p'+v+(priDe(c)===v?' on':'')+'">'+l+'</button>').join("")+'</div></div>':'')+'</div>'}
@@ -1258,6 +1312,10 @@ const PRIS=[[1,"Urgente"],[2,"Importante"],[3,"Média"],[4,"Normal"]];const priD
 const ESFS=[[1,"¼ turno · 1h"],[2,"½ turno · 2h"],[4,"1 turno · 4h"],[8,"2 turnos · 8h"],[16,"4 turnos · 16h"]],ESUB=[[.25,"15 min"],[.5,"30 min"],[.75,"45 min"],[1,"1h"]];
 const ATE='<small class="ate">até</small> ';
 function esfTxt(v){v=+v||0;if(!v)return "— a definir";const s=v<1&&ESUB.find(x=>x[0]===v);if(s)return s[1];const f=ESFS.find(x=>x[0]===v);return f?(v===1?"":ATE)+f[1]:fhr(v)}
+/* ação parcelada: o esforço é o total da ação (soma das parcelas), calculado na tela das parcelas */
+function esfParc(id,on,txt){const L=$(id+"L"),B=$(id),V=$(id+"V");if(!L||!B||!V)return;const w=B.closest(".fesf");let h=w&&w.querySelector(".esfpH");
+  if(on){L.textContent="Esforço total";B.disabled=true;V.textContent=txt||"soma das parcelas";if(!h&&w){h=document.createElement("small");h.className="ct esfpH";h.style.display="block";w.appendChild(h)}if(h)h.textContent="Ação parcelada: o esforço é o total da ação, a soma de todas as parcelas ("+(txt?"para mudar, ajuste as parcelas":"calculado na próxima tela: parcelas × tempo de cada uma")+").";}
+  else{L.textContent="Esforço";B.disabled=false;V.textContent=esfTxt(+B.value||0);if(h)h.remove()}}
 function esfSel(id,v){v=+v||0;return '<div class="fesf"><label for="'+id+'" id="'+id+'L">Esforço</label><button type="button" class="esb" id="'+id+'" data-esf value="'+(v||"")+'" data-ini="'+(v||"")+'" aria-haspopup="menu" aria-expanded="false" aria-labelledby="'+id+'L '+id+'V"><span id="'+id+'V">'+esfTxt(v)+'</span></button></div>'}
 function lerEsf(id){const s=$(id);return s&&+s.value||null}
 let ESB=null,ESFT=0,ESFP="";
@@ -1377,19 +1435,19 @@ function gPerDia(id,d){const c=S.cards[id];if(!c||!c.per)return;const f=(c.feito
 function perHtml(id,c,col){if(!c.per)return "";const ds=perDias(c);const f=c.feitos||{};const n=perFeitas(c);const pode=podeMexer(c);
   const hoje=ds.includes(HOJE);
   const fo=c.per.fora||[];const fe=perFeitoH(c),prv=perHoras(c,n);
-  return '<div class="per"><div class="perl"><b>'+n+' de '+ds.length+' vezes</b> · '+fhr(fe)+' de '+fhr(+c.esf||0)+(fe>prv?' <b class="permais">+'+fhr(fe-prv)+'</b>':'')+' <span class="ct">· '+esc(diasTxt(c.per.dias))+', '+minTxt(+c.per.min)+'</span></div>'+
+  return '<div class="per"><div class="perl"><b>'+n+' de '+ds.length+' parcelas</b> · '+fhr(fe)+' de '+fhr(+c.esf||0)+(fe>prv?' <b class="permais">+'+fhr(fe-prv)+'</b>':'')+' <span class="ct">· '+esc(diasTxt(c.per.dias))+', '+minTxt(+c.per.min)+'</span></div>'+
     '<div class="perd">'+perDiasTodos(c).map(d=>{const pul=fo.includes(d)&&!f[d];const mm=f[d]?perMin(c,d):0;const k=pul?"pula":f[d]?"ok"+(mm!==(+c.per.min||30)?" dif":""):d<HOJE?"falta":d===HOJE?"hj":"fut";return '<button class="pd '+k+'" '+(pode?'data-a="perdia" data-id="'+id+'" data-dia="'+d+'"':'disabled')+' title="'+fDia(d)+(pul?": pulado":f[d]?": feito, "+minTxt(mm):d<HOJE?": não marcado":d===HOJE?": hoje":"")+'"><small>'+SEM[dow(d)].slice(0,1)+'</small>'+d.slice(8)+'</button>'}).join("")+'</div>'+
     (hoje&&pode&&col!=="conc"?'<button class="btn sm perh'+(f[HOJE]?' on':'')+'" data-a="perdia" data-id="'+id+'" data-dia="'+HOJE+'">'+(f[HOJE]?'✓ Feito hoje':'Marcar feito hoje')+'</button>':'')+'</div>'}
 function gPer(id){const c=S.cards[id];if(!c)return;const sp=sprint();const p=c.per||{dias:[1,2,3,4,5],min:30,tu:0,pi:0,ini:(c.ini&&sp&&c.ini>sp.ini?c.ini:(sp?sp.ini:HOJE))};
-  abrir('<h2>'+(c.per?"Tarefa periódica":"Tornar periódica")+'</h2><p class="ct">'+esc(c.t)+'</p><p class="hint" style="margin:.2em 0 .6em">Para tarefas curtas que se repetem: em vez de ficar “em andamento” a sprint inteira, cada dia é marcado como feito. O total de horas sai da conta abaixo.</p>'+
+  abrir('<h2>Ação parcelada</h2><p class="ct">'+esc(c.t)+'</p><p class="hint" style="margin:.2em 0 .6em">É uma ação só, dividida em parcelas (ex.: 30 min por dia). Em vez de ficar “em andamento” a sprint inteira, cada parcela é marcada como feita no seu dia. O esforço total da ação é a soma das parcelas, calculada abaixo.'+infoB(TX_PER+" Diferente de uma ação recorrente (reunião toda quinta), que não tem fim.")+'</p>'+
    '<div class="f" style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase"><span>Em quais dias<span class="req">*</span></span></div><div class="chk" id="peD">'+[1,2,3,4,5].map(d=>'<label><input type="checkbox" data-ped value="'+d+'"'+((p.dias||[]).includes(d)?" checked":"")+'>'+SEMX[d]+'</label>').join("")+'</div>'+
-   '<div class="row"><label class="f">Tempo por vez<select id="peM">'+opts([[15,"15 min"],[30,"30 min"],[45,"45 min"],[60,"1h"],[90,"1h30"],[120,"2h"]],+p.min)+'</select></label>'+
+   '<div class="row"><label class="f">Tempo de cada parcela<select id="peM">'+opts([[15,"15 min"],[30,"30 min"],[45,"45 min"],[60,"1h"],[90,"1h30"],[120,"2h"]],+p.min)+'</select></label>'+
    '<label class="f">Turno<select id="peT">'+opts([["0","Manhã"],["8","Tarde"]],String(p.tu))+'</select></label>'+
    '<label class="f">Horário<select id="peP">'+[...Array(8)].map((_,k)=>'<option value="'+k+'"'+(+p.pi===k?" selected":"")+'>'+slotHora((+p.tu)+k)+'</option>').join("")+'</select></label></div>'+
    '<label class="f" style="max-width:12em">A partir de<input type="date" id="peI" value="'+esc(p.ini||"")+'"></label>'+
    '<p class="perprev" id="pePv"></p><p class="ct" id="peErr" style="color:var(--no)"></p>'+
-   '<div class="bts">'+(c.per?'<button class="btn esq" data-a="perfim" data-id="'+id+'">Deixar de ser periódica</button>':'')+'<button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="perok" data-id="'+id+'">Salvar</button></div>');
-  const prev=()=>{const per=perLe();const n=perDias({...c,per}).length;$("pePv").innerHTML=n?'<b>'+n+(n>1?' vezes':' vez')+' × '+minTxt(per.min)+' = '+fhr(perHoras({per},n))+'</b> nesta sprint ('+esc(diasTxt(per.dias))+'). Esse vira o esforço da ação e ela aparece na grade nesses dias.':'Escolha pelo menos um dia que caia na sprint.';
+   '<div class="bts">'+(c.per?'<button class="btn esq" data-a="perfim" data-id="'+id+'">Deixar de ser parcelada</button>':'')+'<button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="perok" data-id="'+id+'">Salvar</button></div>');
+  const prev=()=>{const per=perLe();const n=perDias({...c,per}).length;$("pePv").innerHTML=n?'<b>'+n+(n>1?' parcelas':' parcela')+' × '+minTxt(per.min)+' = '+fhr(perHoras({per},n))+' de esforço total</b> nesta sprint ('+esc(diasTxt(per.dias))+'). O esforço total da ação é a soma das parcelas; cada parcela aparece na grade no seu dia.':'Escolha pelo menos um dia que caia na sprint.';
     const pp=$("peP"),v=pp.value;pp.innerHTML=[...Array(8)].map((_,k)=>'<option value="'+k+'"'+(String(k)===v?" selected":"")+'>'+slotHora((+$("peT").value)+k)+'</option>').join("")};
   ["peM","peT","peP","peI"].forEach(k=>$(k).addEventListener("change",prev));document.querySelectorAll("[data-ped]").forEach(x=>x.addEventListener("change",prev));prev()}
 const perLe=()=>({dias:[...document.querySelectorAll("[data-ped]:checked")].map(x=>+x.value),min:+$("peM").value,tu:+$("peT").value,pi:+$("peP").value,ini:$("peI").value||null});const gradeDe=c=>{const b=bl(c);const fut=b.filter(k=>k.slice(0,10)>=HOJE).length;return {fut,pas:b.length-fut}};
@@ -1818,7 +1876,7 @@ function drawMinhaSprint(p){const sp=sprint();const C=capS(p);const pode=podeRai
   if(C.folga&&pode)h+='<p class="hint" style="margin:0 0 .6em">Sobrou tempo'+(C.reserva?' além da reserva':'')+'. Registre uma ação de melhoria contínua ou capacitação. <button class="btn sm" data-a="novaacao" data-p="'+esc(p)+'" data-tipo="mel">+ melhoria ou capacitação</button></p>';
   h+=ritmoBox(p,false)+sprintBk(p,pode)+
     '<p class="hint" style="margin:0 0 .4em">'+(SEL?'Agora toque na parte do dia onde ela começa.':'Escolha uma ação acima e toque na grade.')+' Na grade: clique numa ação pra ver os detalhes, arraste pra mudar de lugar ou pra fora da grade pra tirar.</p>'+choqHtml(p)+gradeHtml(p)+
-    (pode?'<div class="dacts"><button class="btn" data-a="novocomp" data-p="'+esc(p)+'">+ compromisso fixo</button><button class="btn" data-a="recraia" data-p="'+esc(p)+'">+ ação recorrente</button><button class="btn pri" data-a="novaacao" data-p="'+esc(p)+'">+ nova ação</button></div>':'')+'</div>';
+    (pode?'<div class="dacts"><button class="btn" data-a="novocomp" data-p="'+esc(p)+'">+ compromisso fixo</button><button class="btn pri" data-a="novaacao" data-p="'+esc(p)+'">+ nova ação</button></div>':'')+'</div>';
   h+=backRaia(p,pode);
   return h}
 
@@ -1918,6 +1976,13 @@ function pLei(sp){const PS=S.pessoas;const B=bolsistas();const lidos=sp.plidos||
   const horasP=id=>hrs(doP(id))+bolsDe(id).reduce((t,b)=>t+hrs(doP(b.id)),0);
   const qd=c=>{const b=bl(c)[0];if(!b)return "sem lugar na grade";const [d,pt]=pk(b);return fDia(d)+" · "+turnoNome(pt)};
   const item=(dono)=>([cid,c])=>'<div class="it"><span>'+aBtn(cid,'<b>'+esc(c.t)+'</b>')+(c.res?'<small>→ '+esc(c.res)+'</small>':'')+'<small>'+[qd(c),projNome(c),FASES[c.fase],(c.com||[]).length?"com "+[c.dono,...c.com].filter(x=>x!==dono).map(nome).join(", "):"",c.esf?fhr(c.esf)+"":"sem esforço"].filter(Boolean).map(esc).join(" · ")+'</small></span>'+(c.plan===false?'<span class="stt risco">fora da planning</span>':'')+'</div>';
+  /* a mesma ação repetida (recorrente ou cadastrada várias vezes) vira um item só na leitura; cada dia continua abrindo a sua ação */
+  const grupos=L=>{const M=new Map();L.forEach(e=>{const c=e[1],k=String(c.t||"").trim().toLowerCase()+"|"+(c.pj||"")+"|"+(c.at||"")+"|"+(c.cat||"");if(!M.has(k))M.set(k,[]);M.get(k).push(e)});return [...M.values()]};
+  const diaDe=c=>{const b=bl(c)[0];return b?pk(b)[0]:null};
+  const itemG=dono=>G=>{if(G.length===1)return item(dono)(G[0]);const c=G[0][1],H=G.reduce((t,[,x])=>t+(+x.esf||0),0),sl=G.filter(([,x])=>!bl(x).length).length,fp=G.filter(([,x])=>x.plan===false).length,co=[...new Set(G.flatMap(([,x])=>[x.dono,...(x.com||[])]))].filter(x=>x!==dono);
+    const dias=G.slice().sort((a,b)=>String(diaDe(a[1])||"z").localeCompare(String(diaDe(b[1])||"z"))).map(([cid,x])=>{const d=diaDe(x);return aBtn(cid,d?SEM[dow(d)].slice(0,3)+" "+dm(d):"sem lugar")}).join(", ");
+    return '<div class="it"><span>'+aBtn(G[0][0],'<b>'+esc(c.t)+'</b> <em class="stt">'+G.length+' vezes</em>')+(c.res?'<small>→ '+esc(c.res)+'</small>':'')+'<small>'+dias+'</small><small>'+[projNome(c),FASES[c.fase],co.length?"com "+co.map(nome).join(", "):"",H?fhr(H)+" no total":"sem esforço",sl?(sl===1?"1 sem lugar na grade":sl+" sem lugar na grade"):""].filter(Boolean).map(esc).join(" · ")+'</small></span>'+(fp?'<span class="stt risco">'+(fp===G.length?'fora da planning':fp+' fora da planning')+'</span>':'')+'</div>'};
+  const lista=(L,dono)=>grupos(L).map(itemG(dono)).join("");
   // alertas do passo 4 para quem está lendo (e para os bolsistas dele)
   const ult=c=>bl(c).slice(-1)[0]||"",pri=c=>bl(c)[0]||"";
   const alertas=(quem?[quem,...bolsDe(quem).map(b=>b.id)]:[]).flatMap(id=>{const C=capS(id);const A=[];const pre=id===quem?"":esc(nome(id))+": ";
@@ -1933,8 +1998,8 @@ function pLei(sp){const PS=S.pessoas;const B=bolsistas();const lidos=sp.plidos||
     '<div class="pbox"><div class="lehd"><h2 style="margin:0">'+esc(nome(quem))+' · '+fhr(hrs(my))+' em '+my.length+' '+(my.length===1?'ação':'ações')+'</h2>'+
       (ADMIN?'<div class="dacts" style="margin:0"><button class="btn sm" data-a="planraia" data-p="'+esc(quem)+'">Abrir a sprint de '+esc(nome(quem))+'</button><button class="btn sm'+(lidos[quem]?' pri':'')+'" data-a="pllido">'+(lidos[quem]?'✓ Leu':'Marcar como lido')+'</button>'+(prox?'<button class="btn or" data-a="plprox">Próxima: '+esc(prox.n)+' →</button>':'')+'</div>':'')+'</div>'+
       (alertas.length?'<div class="ajp lealerta"><ul>'+alertas.join("")+'</ul></div>':'')+
-      (my.length?'<div class="lista">'+my.map(item(quem)).join("")+'</div>':'<div class="empty">Nada planejado.</div>')+
-      bols.filter(b=>doP(b.id).length).map(b=>{const L=doP(b.id);return '<div class="sub2 lebol">↳ '+esc(b.n)+' <em>bolsista</em> · '+fhr(hrs(L))+' em '+L.length+' '+(L.length===1?'ação':'ações')+(ADMIN?' <button class="btn sm" data-a="planraia" data-p="'+esc(b.id)+'">Abrir a sprint</button>':'')+'</div>'+(L.length?'<div class="lista">'+L.map(item(b.id)).join("")+'</div>':'<div class="empty">Nada planejado.</div>')}).join("")+(()=>{const z=bols.filter(b=>!doP(b.id).length);return z.length?'<p class="ct lebol"><b>Bolsistas sem nada planejado:</b> '+z.map(b=>pBtn(b.id,esc(b.n))).join(" · ")+'</p>':''})()+'</div>')+
+      (my.length?'<div class="lista">'+lista(my,quem)+'</div>':'<div class="empty">Nada planejado.</div>')+
+      bols.filter(b=>doP(b.id).length).map(b=>{const L=doP(b.id);return '<div class="sub2 lebol">↳ '+esc(b.n)+' <em>bolsista</em> · '+fhr(hrs(L))+' em '+L.length+' '+(L.length===1?'ação':'ações')+(ADMIN?' <button class="btn sm" data-a="planraia" data-p="'+esc(b.id)+'">Abrir a sprint</button>':'')+'</div>'+(L.length?'<div class="lista">'+lista(L,b.id)+'</div>':'<div class="empty">Nada planejado.</div>')}).join("")+(()=>{const z=bols.filter(b=>!doP(b.id).length);return z.length?'<p class="ct lebol"><b>Bolsistas sem nada planejado:</b> '+z.map(b=>pBtn(b.id,esc(b.n))).join(" · ")+'</p>':''})()+'</div>')+
     '<div class="pbox leres"><h2>Antes de fechar</h2><div class="big2" style="margin:0"><div><b>'+nAc+'</b><span>ações na sprint</span></div><div><b>'+fhr(hTot)+'</b><span>planejadas no total (somando o tempo de cada pessoa)</span></div><div><b>'+nLidos+' de '+PS.length+'</b><span>já leram</span></div><div><b>'+semPlano.length+'</b><span>sem nada planejado</span></div></div>'+
       (semPlano.length?'<p class="ct" style="margin:.6em 0 0"><b>Sem planejamento:</b> '+semPlano.map(esc).join(" · ")+'</p>':'')+'</div>'+
     (sp.fechado?'<div class="aviso">Compromisso fechado em '+new Intl.DateTimeFormat("pt-BR",{timeZone:TZ,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(sp.fechado))+' com '+Object.keys(sp.compromisso||{}).length+' ações. O que entrar depois conta como fora da planning.'+(ADMIN?' <button class="lnk" data-a="reabrircomp">Reabrir</button>':'')+'</div>':
@@ -2080,7 +2145,7 @@ const CARR={};setInterval(()=>{if(DEMO)["cards","mov","pessoas","sprints"].forEa
 /* aviso para todos enquanto a próxima não começa */
 function avisoPre(p){if(!preVirada())return "";const F=spFutura()[1];const L=aDecidir().filter(([,c])=>!p||ehDe(c,p));const am=F.ini===addDias(diaReal(),1);return '<div class="aviso avpre"><span><b>'+esc(spNome(F))+'</b> começa '+(am?'amanhã':'em '+fDia(F.ini))+'. '+(L.length?(p?'Você tem ':'Faltam ')+'<b>'+L.length+'</b> '+(L.length===1?'ação':'ações')+' em aberto para decidir.':(p?'Suas ações em aberto já têm destino.':'Todas as ações em aberto já têm destino.'))+'</span><button class="btn'+(L.length&&!LEITURA?' pri':'')+'" data-tab="plan">'+(L.length&&!LEITURA?'Organizar':'Ver')+'</button></div>'}
 async function gravaJunto(ops,sid){if(DEMO){ops.forEach(([c,id,d])=>{const o=DEMOST[c]||(DEMOST[c]={});o[id]={...(o[id]||{}),...d};Object.keys(o[id]).forEach(k=>{if(o[id][k]===null)delete o[id][k]})});saveDemo();aplicarDemo();return}
-  if(ops.length>480)throw new Error("ações demais para gravar de uma vez");const g=fs.doc(COL.cfg+"/geral");await fs.runTransaction(async t=>{const x=await t.get(g);if((x.data()||{}).sprint!==sid)throw new Error("ja");ops.forEach(([c,id,d])=>t.set(fs.collection(COL[c]).doc(id),d,{merge:true}))})}
+  if(ops.length>480)throw new Error("ações demais para gravar de uma vez");const g=fs.doc(COL.cfg+"/geral");await fs.runTransaction(async t=>{const x=await t.get(g);if((x.data()||{}).sprint!==sid)throw new Error("ja");ops.forEach(([c,id,d])=>t.set(fs.collection(COL[c]).doc(id),comSrv(c,d),{merge:true}))})}
 function drawRev(){return comFoto(REVSID&&S.sprints[REVSID]?REVSID:S.cfg.sprint,drawRev0)}
 function drawRev0(){const atual=S.cfg.sprint;const sid=REVSID&&S.sprints[REVSID]?REVSID:atual;const sp=S.sprints[sid];
   if(!sp)return '<div class="abre"><h1>Revisão</h1><p class="sub">'+(ADMIN?'Cadastre a sprint na aba Sprint.':'Ainda não há sprint cadastrada. Fale com um organizador.')+'</p></div>';
@@ -2760,17 +2825,20 @@ async function impGrava(){const D=IMP;if(!D||!ADMIN)return;const G=impGrupos(D);
   const ids=new Set(cards.map(([id])=>id));Object.entries(D.mov||{}).forEach(([id,m])=>{if(m&&ids.has(m.card))add(COL.mov,id,m)});
   const cfg=(D.cfg||{}).geral||{};const nc={};if(on("ritos")){if(cfg.ritos)nc.ritos=cfg.ritos;if(cfg.exp)nc.exp=cfg.exp}if(on("sprints")&&cfg.sprint)nc.sprint=cfg.sprint;if(Object.keys(nc).length)add(COL.cfg,"geral",nc);
   const msg=$("impMsg");const bt=document.querySelector('[data-a="impok"]');if(bt)bt.disabled=true;
-  try{for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([c,id,v])=>b.set(fs.collection(c).doc(id),JSON.parse(JSON.stringify(v)),{merge:true}));await b.commit();if(msg)msg.textContent="Gravando… "+Math.min(i+400,ops.length)+" de "+ops.length}
+  try{for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([c,id,v])=>b.set(fs.collection(c).doc(id),comSrv(c,JSON.parse(JSON.stringify(v))),{merge:true}));await b.commit();if(msg)msg.textContent="Gravando… "+Math.min(i+400,ops.length)+" de "+ops.length}
     fechar();IMP=null;setTimeout(()=>{const n=S.cfg.sprint?geraRec(S.cfg.sprint):0;toast("Pronto: "+ops.length+" registros gravados"+(n?" · "+n+" ocorrência(s) recorrente(s) geradas":""),6000)},1500)}
   catch(e){console.error(e);if(msg)msg.textContent="Não gravou: "+(e.code||e.message);if(bt)bt.disabled=false}}
 function gRecList(pj){const L=Object.entries(S.rec).filter(([,r])=>r&&!r.apagado&&(pj?r.pj===pj:!r.pj));const P=pj&&S.projetos[pj];
   abrir('<h2>Recorrentes · '+(P?esc(P.nome):"internas")+'</h2>'+
    (L.length?'<div class="lst">'+L.map(([rid,r])=>'<div class="li"><span>'+esc(r.t)+'<small>'+[recTxt(r),recHora(r)+" · "+fhr(r.dur)+"",(r.part||[]).map(nome).join(", "),r.ativo===false?"encerrada":recFimTxt(r)].filter(Boolean).map(esc).join(" · ")+'</small></span><button class="btn sm" data-a="recedit" data-id="'+rid+'">Editar</button></div>').join("")+'</div>':'<p class="ct">Nenhuma ainda.</p>')+
    '<div class="bts"><button class="btn esq pri" data-a="recnovo" data-id="'+(pj||"")+'">+ atividade recorrente</button><button class="btn" data-a="fechar">Fechar</button></div>')}
-function gRec(rid,pj,pre){pre=pre||{};const r=rid?S.rec[rid]:{t:pre.t||"",freq:"sem",v:2,cada:1,dias:[util(HOJE)?dow(HOJE):1],fim:"nunca",tu:4,pi:0,dur:1,ini:HOJE,ate:"",part:pre.part?[pre.part]:MEU?[MEU]:[],pj:pj||null,fase:"exec"};const fr=rid?frenteDe(r):(pre.fr||(pj?"p:"+pj:""));
-  abrir('<h2>'+(rid?"Editar recorrente":"Nova atividade recorrente")+'</h2>'+(!rid&&fr.startsWith("c:")?'<label class="f">Tipo<select id="rcTp"><option value="unica">Única</option><option value="rec" selected>Recorrente (repete toda semana ou todo mês)</option></select></label>':'')+
+function gRec(rid,pj,pre){pre=pre||{};const r=rid?S.rec[rid]:{t:pre.t||"",freq:"sem",v:2,cada:1,dias:[pre.dow!=null?pre.dow:util(HOJE)?dow(HOJE):1],fim:"nunca",tu:pre.slot!=null?turnoDe(pre.slot)*4:4,pi:pre.slot!=null?pre.slot/2-turnoDe(pre.slot)*4:0,dur:[.25,.5,.75,1,1.5,2,2.5,3,3.5,4].includes(+pre.dur)?+pre.dur:1,ini:HOJE,ate:"",part:(pre.parts||[]).length?pre.parts:pre.part?[pre.part]:MEU?[MEU]:[],pj:pj||null,fase:"exec"};const fr=rid?frenteDe(r):(pre.fr||(pj?"p:"+pj:""));
+  REC_CONV=!rid&&pre.conv&&S.cards[pre.conv]?pre.conv:null;const cv=REC_CONV&&S.cards[REC_CONV];
+  abrir('<h2>'+(rid?"Editar a repetição":cv?"Virar ação recorrente":"Nova ação que se repete")+'</h2>'+
+   (cv?'<div class="aviso" style="margin:0 0 .6em">A ação “'+esc(cv.t)+'” vai virar esta ação recorrente. A partir do dia em que ele começa, cada vez vira uma ação própria na agenda. '+(bl(cv).length?'O que já estava marcado antes desse dia continua na ação de hoje; o que estava marcado dali em diante sai dela (no lugar, entram as vezes da repetição).':'Como ela ainda não tem horário na agenda, ela é substituída pelas vezes da repetição.')+'</div>':'')+
    '<label class="f"><span>Atividade<span class="req">*</span></span><input id="rcT" value="'+esc(r.t||"")+'" placeholder="Reunião de acompanhamento com o cliente"></label>'+
    '<label class="f">Frente<select id="rcFr">'+frenteOpts(fr)+'</select></label>'+
+   (!rid&&!cv?repBtns({v:"rec",perOff:ULT_ACAO&&ULT_ACAO.o&&ULT_ACAO.o.dest==="back"?"Só na sprint: no backlog ainda não há dias.":""}):'')+
    '<div class="f" style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase"><span>Participantes<span class="req">*</span></span></div>'+todosChk("data-rcp",r.part||[],null)+
    '<div id="rcWrap">'+(()=>{const x=recNorm(r);return recWrapHtml({...x,pre:recPreDe(x)},{})})()+'</div>'+
    '<div class="row"><label class="f">Começa às<select id="rcH">'+opts(Array.from({length:NPT},(_,s)=>[String(s),slotHora(s)]),String(recIni(r)))+'</select></label>'+
@@ -2814,18 +2882,19 @@ function gBol(id){const b=id?S.pessoasX[id]:{hsem:20};
 
 /* ================= gavetas novas ================= */
 function gAcao(p,o){o=o||{};NOVO_AT=o.at||"";const PA=o.pj&&S.projetos[o.pj],AA=NOVO_AT&&PA?atDe(PA,NOVO_AT):null;const fr=o.tipo?"c:"+o.tipo:o.pj?"p:"+o.pj:"";const pai=NOVO_PAI&&S.cards[NOVO_PAI];ULT_ACAO={p,o};
-  abrir('<h2>'+(pai?"Nova subação":o.dest==="back"?(o.tipo?"Nova ação interna":"Nova ação no backlog"):"Nova ação na sprint")+'</h2>'+(pai?'<p class="ct">Dentro de <b>'+esc(posBk(pjDoCard(pai),NOVO_PAI))+' · '+esc(pai.t)+'</b></p>':'')+
-   (o.tipo&&o.dest==="back"&&!pai?'<label class="f">Tipo<select id="naTp"><option value="unica" selected>Única</option><option value="rec">Recorrente (repete toda semana ou todo mês)</option></select></label>':'')+
+  abrir('<h2>'+(o.feito?"Registrar algo já feito":pai?"Nova subação":o.dest==="back"?(o.tipo?"Nova ação interna":"Nova ação no backlog"):"Nova ação na sprint")+'</h2>'+(pai?'<p class="ct">Dentro de <b>'+esc(posBk(pjDoCard(pai),NOVO_PAI))+' · '+esc(pai.t)+'</b></p>':'')+
    '<label class="f"><span>Ação<span class="req">*</span></span><textarea id="naT" rows="2" placeholder="Elaborar o relatório de diagnóstico"></textarea><span class="avt" id="naTAv"></span></label>'+
    '<label class="f">Resultado esperado<input id="naR" placeholder="Relatório enviado ao cliente para validação"></label>'+
-   '<label class="f">Frente<select id="naFr" data-etpde="naEt">'+frenteOpts(fr)+'</select></label>'+
+   '<label class="f"><span>Frente<span class="req">*</span></span><select id="naFr" data-etpde="naEt">'+frenteOpts(fr)+'</select></label>'+
    (AA&&!pai?'<label class="f" id="naEtL">Etapa de '+esc(AA.n)+'<select id="naEt">'+opts([["","— sem etapa"],...etapasAt(PA,AA).map(e=>[e,e])],o.etp||etapasAt(PA,AA)[AA.etapa||0]||"")+'</select></label>':'<label class="f" id="naEtL"'+(etpsDe(fr).length?'':' hidden')+'>Etapa do projeto<select id="naEt">'+etpOpts(fr,o.etp||"")+'</select></label>')+
-   '<div class="row"><label class="f">Fase<select id="naF">'+opts(Object.entries(FASES),"exec")+'</select></label>'+esfSel("naE","")+'</div>'+
-   '<div class="row"><label class="f">Prioridade<select id="naPr">'+opts([...PRIS],4)+'</select></label><label class="f">Responsável<select id="naD">'+pessoasOpt(p)+'</select></label></div>'+
+   (o.feito?'<div class="row"><label class="f"><span>Concluída em<span class="req">*</span></span><input id="naCE" type="date" max="'+HOJE+'" value="'+HOJE+'"></label><label class="f"><span>Tempo utilizado<span class="req">*</span></span>'+campoTempo("naH","h","ex.: 2h, 1h30, 45 min")+'</label></div><div id="naForaQ"></div>':
+    !pai?repBtns({v:o.rep||"",perOff:o.dest==="back"?"Só na sprint: no backlog ainda não há dias.":""}):'')+
+   '<div class="row"><label class="f">Fase<select id="naF">'+opts(Object.entries(FASES),"exec")+'</select></label>'+(o.feito?'<span></span>':esfSel("naE",""))+'</div>'+
+   '<div class="row"><label class="f">Prioridade<select id="naPr">'+opts([...PRIS],4)+'</select></label><label class="f"><span>Responsável<span class="req">*</span></span><select id="naD">'+pessoasOpt(p)+'</select></label></div>'+
    (o.dest==="back"?'<div class="row"><label class="f">Status<select id="naSt">'+opts(STATS,"afazer")+'</select></label><label class="f">Início previsto<input id="naI" type="date"></label></div>':'')+
    modogHtml("data-nacom",[])+
    ligaIni+decSec(null)+
-   '<p class="ct" id="naErr" style="color:var(--no)"></p><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="acaook" data-dest="'+(o.dest||"sprint")+'" disabled>Salvar</button></div>');setTimeout(()=>{const t=$("naT");if(t)t.focus()},50)}
+   '<p class="ct" id="naErr" style="color:var(--no)"></p><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="acaook" data-dest="'+(o.dest||"sprint")+'"'+(o.feito?' data-feito="1"':'')+' disabled>'+(o.feito?'Registrar como concluída':'Salvar')+'</button></div>');if(o.rep==="per")esfParc("naE",true);setTimeout(()=>{const t=$("naT");if(t)t.focus()},50)}
 function gComp(p,id,o){o=o||{};const x=id?S.comp[id]:null;const de=o.de||(p==="equipe"?"":p);const eq=p==="equipe";const F=eq&&!emVista()&&!id?spFutura():null;const dias=diasSp().filter(d=>x||d>=HOJE);const dF=F?diasUteis(F[1].ini,F[1].fim).filter(d=>!dias.includes(d)):[];
   const b=x?blN(x.blocos):[];const dx=new Set(o.dias||b.map(k=>k.slice(0,10)));const p1=b.length?b.filter(k=>k.startsWith(b[0].slice(0,10))).map(k=>pk(k)[1]):[];const int=x?p1.length>=2*Math.min(8,partesDia(p))&&p1[0]===0:eq;const i0=x&&!int?p1[0]:0,f0=x&&!int?p1[p1.length-1]+1:8;
   const chk=L=>'<div class="chk">'+L.map(d=>'<label><input type="checkbox" data-cpd value="'+d+'"'+(dx.has(d)?" checked":"")+'>'+fDia(d)+'</label>').join("")+'</div>';
@@ -2989,15 +3058,21 @@ async function importar(){const sp=sprint();if(!sp)return;toast("Lendo o quadro 
     '<div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="importarok">Trazer '+novos.length+'</button></div>')}
 async function importarOk(){const L=IMPORT||[];IMPORT=null;fechar();if(!L.length)return;
   if(DEMO){L.forEach(([id,c])=>{(DEMOST.cards||(DEMOST.cards={}))[id]=c});saveDemo();aplicarDemo();toast(L.length+" ações trazidas");return}
-  try{for(let i=0;i<L.length;i+=400){const b=fs.batch();L.slice(i,i+400).forEach(([id,c])=>b.set(fs.collection(COL.cards).doc(id),c));await b.commit()}toast(L.length+" ações trazidas")}catch(e){falha(e)}}
+  try{for(let i=0;i<L.length;i+=400){const b=fs.batch();L.slice(i,i+400).forEach(([id,c])=>b.set(fs.collection(COL.cards).doc(id),comSrv("cards",c)));await b.commit()}toast(L.length+" ações trazidas")}catch(e){falha(e)}}
 
 /* ================= gavetas ================= */
 /* modal: guarda quem abriu (pra devolver o foco), marca quando algo foi digitado (pra não perder no Esc ou clique fora) */
 let FOCO=null;
-function abrir(html,cls){const v=$("veu");if(v.hidden){const a=document.activeElement;FOCO=a&&a!==document.body?{a:a.dataset&&a.dataset.a,id:a.dataset&&a.dataset.id,el:a}:null}
+/* "Voltar": quando uma tela abre por cima de outra, a anterior fica guardada (PILHA) */
+let PILHA=[],TROCA=false,REC_CONV=null;/* TROCA: a nova tela substitui a atual (ex.: trocar "Se repete?"), não empilha */
+const tituloDe=h=>{const d=document.createElement("div");d.innerHTML=h;const t=d.querySelector("h2");return t?t.textContent.trim():""};
+function abrir(html,cls,o){o=o||{};const v=$("veu");if(v.hidden){const a=document.activeElement;FOCO=a&&a!==document.body?{a:a.dataset&&a.dataset.a,id:a.dataset&&a.dataset.id,el:a}:null;PILHA=[];TROCA=false}
+  else if(TROCA){TROCA=false}
+  else if(!o.mesmo&&v.innerHTML){const t0=($("dlgT")||{}).textContent||"";if(t0.trim()!==tituloDe(html)&&v.firstElementChild)PILHA.push({el:v.firstElementChild,sujo:v.dataset.sujo,menu:v.querySelector(".msum")?MENU_ID:null})}
   v.innerHTML='<div class="sheet'+(cls?" "+cls:"")+'" role="dialog" aria-modal="true"'+(/<h2/.test(html)?' aria-labelledby="dlgT"':'')+'>'+html.replace(/<h2/,'<h2 id="dlgT"')+'</div>';v.hidden=false;v.dataset.sujo="";
+  if(PILHA.length){const vb='<button class="btn esq" data-a="voltar">← Voltar</button>',bt=v.querySelector(".sheet .bts");if(bt)bt.insertAdjacentHTML("afterbegin",vb);else v.querySelector(".sheet").insertAdjacentHTML("beforeend",'<div class="bts">'+vb+'</div>')}
   const f=v.querySelector("textarea,input:not([type=checkbox])")||v.querySelector("button.pri,button");if(f)setTimeout(()=>f.focus(),30);ajustaJanela()}
-function fechar(){$("veu").hidden=true;$("veu").innerHTML="";$("veu").dataset.sujo="";render();
+function fechar(){PILHA=[];$("veu").hidden=true;$("veu").innerHTML="";$("veu").dataset.sujo="";render();
   const F=FOCO;FOCO=null;if(F){const el=F.el&&document.contains(F.el)?F.el:(F.a?document.querySelector('[data-a="'+F.a+'"]'+(F.id?'[data-id="'+F.id+'"]':'')):null);if(el)try{el.focus({preventScroll:true})}catch(e){}}}
 /* Esc e clique fora: se a pessoa já escreveu algo, pergunta antes de descartar */
 function fecharSuave(){if($("veu").dataset.sujo&&!confirm("Fechar sem salvar? O que você escreveu vai se perder."))return;fechar()}
@@ -3030,8 +3105,52 @@ function gHorasReais(id,soEditar,concluir){const c=S.cards[id];if(!c)return;cons
    (n=>concluir&&n?'<p class="aviso" style="margin:.2em 0 .6em">'+(n===1?'Há 1 ação que vem antes desta e não terminou.':'Há '+n+' ações que vêm antes desta e não terminaram.')+' Esta pode ser concluída mesmo assim.</p>':'')(antesDe(id).filter(([,x])=>x.estado!=="conc").length)+
    '<label class="f">'+(mais?'Tempo desde o último registro até a conclusão':'Tempo trabalhado')+(grupoDe(c).length>1?' por cada pessoa':'')+campoTempo("hrV","h",mais?"ex.: 30 min, 1h, 0":"ex.: 2h, 1h30, 45 min",mais?Math.round(tem*60):null)+'</label>'+(concluir?foraPerg(c):'')+'<p class="ct" id="hrErr" style="color:var(--no)"></p>'+
    '<div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="hrok" data-id="'+id+'"'+(concluir?' data-conc="1"':'')+'>'+(concluir?'Concluir':'Registrar')+'</button></div>')}
-function gMenu(id){const c=S.cards[id];const e=c.estado;const b=(a,l,k)=>'<button class="'+(k||"")+'" data-a="'+a+'" data-id="'+id+'">'+l+'</button>';const L=[];
-  L.push(b("editar","Editar a ação (texto, resultado, frente, prazo, esforço…)"));
+/* menu da ação (07/12): estados lado a lado na ordem das colunas do Hoje, ícones iguais aos do card, atualizações com histórico e o resto em "Mais" */
+let MENU_ID=null;
+const sitHist=id=>Object.values(S.mov||{}).filter(m=>m&&m.card===id&&/^situação: /.test(m.motivo||"")).sort((a,b)=>b.ts-a.ts);
+const quemPor=e=>{const x=String(e||"").toLowerCase();const p=(S.pessoas||[]).find(q=>(q.email||"").toLowerCase()===x);return p?p.n:(x.split("@")[0]||"?")};
+const dhCurto=t=>new Intl.DateTimeFormat("pt-BR",{timeZone:TZ,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(t)).replace(",","");
+/* escolha de estado e prioridade fica pendente até "Confirmar" (MSEL) */
+let MSEL={id:null,a:null,k:null,pri:null};
+function gMenu(id,mesmo){const c=S.cards[id];if(!c)return;mesmo=mesmo||(MENU_ID===id&&!$("veu").hidden&&!!document.querySelector("#veu .msum"));if(!mesmo||MSEL.id!==id)MSEL={id,a:null,k:null,pri:null};MENU_ID=id;const e=c.estado;const pode=podeMexer(c);const b=(a,l,k)=>'<button class="'+(k||"")+'" data-a="'+a+'" data-id="'+id+'">'+l+'</button>';
+  const rr=c.rec&&S.rec[c.rec]&&!S.rec[c.rec].apagado?S.rec[c.rec]:null;
+  const hoje=e==="prev"&&(c.ini===HOJE||bl(c).some(k=>k.slice(0,10)===HOJE));
+  /* 1. estados */
+  const ST=[["prev",hoje?"Previsto pra hoje":"Fazer hoje",e==="prev"?(hoje?"":"puxarok"):"prev"],["and","Em andamento",e==="trav"?"dest":"and"],["trav",e==="trav"?"Travada":"Travar",e==="trav"?"ajuda":"trav"],["conc",e==="conc"?"Concluída":"Concluir","conc"]];
+  const cur=e==="prev"?(hoje?"prev":""):e;
+  const est=pode?'<div class="mst" role="group" aria-label="Estado">'+ST.map(([k,l,a])=>{const on=cur===k,off=!a||(on&&k!=="trav"),esc_=MSEL.k===k;return '<button class="s-'+k+(on&&!MSEL.k?' cur':'')+(esc_?' cur pend':'')+'"'+(off?' disabled':' data-a="mpick" data-v="'+a+'" data-k="'+k+'" data-id="'+id+'"')+(on||esc_?' aria-pressed="true"':'')+(on&&k==="trav"?' title="Quem ajuda / plano pra destravar"':'')+'>'+(esc_?'→ ':on?'✓ ':'')+l+'</button>'}).join("")+'</div>':'';
+  /* 2. ícones (os mesmos do card) */
+  let ico="";if(pode){const I=[];
+    if(e!=="conc")I.push('<button data-a="remarcar" data-id="'+id+'">'+ICO.cal+'Remarcar</button>');
+    if(e!=="conc"){const pv=MSEL.pri||priDe(c);I.push('<details'+(MSEL.pri?' open':'')+'><summary>'+ICO.estrela+'Prioridade: '+esc(PRIS[pv-1][1])+(MSEL.pri?' (a confirmar)':'')+'</summary><div class="mpop">'+PRIS.map(([v,l])=>'<button data-a="mpri" data-id="'+id+'" data-v="'+v+'" class="'+(pv===v?'on':'')+'">'+l+'</button>').join("")+'</div></details>')}
+    I.push(rr?'<details><summary>'+ICO.lapis+'Editar</summary><div class="mpop"><span class="ct">Se repete: '+esc([recTxt(rr),recHora(rr)].filter(Boolean).join(" · "))+'</span><button data-a="editar" data-id="'+id+'">Só este dia'+(c.ini?' ('+SEM[dow(c.ini)]+' '+dm(c.ini)+')':'')+'</button><button data-a="recdesta" data-id="'+id+'">A repetição toda (de hoje em diante)</button></div></details>':'<button data-a="editar" data-id="'+id+'">'+ICO.lapis+'Editar</button>');
+    ico='<div class="mico">'+I.join("")+'</div>'}
+  /* 3. atualizações com histórico (quem, quando, o quê) */
+  const H=sitHist(id);const ult=H[0]&&H[0].motivo.slice(10);
+  const ups='<div class="mup"><h3>Atualizações</h3>'+(pode&&e!=="conc"?'<div class="mupf"><textarea id="siN" rows="1" placeholder="Em que ponto está?" aria-label="Nova atualização"></textarea><button class="btn sm pri" data-a="sitadd" data-id="'+id+'">Registrar</button></div>':'')+
+    (H.length||c.sit?'<ol>'+(c.sit&&c.sit!==ult?'<li>'+esc(c.sit)+'<small>situação registrada antes do histórico</small></li>':'')+H.slice(0,8).map(m=>'<li>'+esc(m.motivo.slice(10))+'<small>'+dhCurto(m.ts)+' · '+esc(quemPor(m.por))+'</small></li>').join("")+'</ol>':'<p class="ct" style="margin:.4em 0 0">Nenhuma atualização ainda.</p>')+'</div>';
+  /* 4. agenda: onde está e ajustes do bloco tocado */
+  const onde=gradeTexto(c);let tr="";if(TRECHO&&TRECHO.id===id&&pode&&e!=="conc"){const [d,p0]=pk(TRECHO.k);const lm=limTrecho(id,d,p0,TRECHO.n);const bts=[];
+    if(lm.maxN>TRECHO.n)bts.push('<button class="btn sm" data-a="trmais" data-id="'+id+'">＋30 min</button>');if(TRECHO.n>1)bts.push('<button class="btn sm" data-a="trmenos" data-id="'+id+'">−30 min</button>');if(TRECHO.n>1&&!c.per)bts.push('<button class="btn sm" data-a="dividir" data-id="'+id+'">Dividir em dois horários</button>');
+    if(bts.length)tr='<div class="trbt"><span class="ct">Bloco de '+fDia(d)+', '+slotHora(p0)+' ('+hx(TRECHO.n)+'):</span> '+bts.join(" ")+'</div>'}
+  const gr=c.sprint||onde?'<div class="mgr"><b>Na agenda:</b> '+esc(onde||"ainda sem lugar na grade")+tr+'</div>':'';
+  /* 5. mais */
+  /* 07/12: o resto (periódica, fora da sprint, tirar da agenda, cor) foi para a tela Editar (extrasHtml) */
+  const M=pode?['<div style="display:flex;align-items:center;gap:.2em">'+b("apagar",c.rec?"Não vai acontecer (tira esta ocorrência)":"Devolver ao backlog","no")+infoB(c.rec?"Só esta vez sai da agenda (ex.: feriado, reunião cancelada). As outras vezes da repetição continuam.":"A ação sai desta sprint e volta para o backlog, sem dia nem horário. Não é apagada: pode voltar numa próxima Planning.")+'</div>']:[];
+  const mais=M.length?'<details class="mmais"><summary>Mais opções</summary><div class="menu">'+M.join("")+'</div></details>':'';
+  /* resumo: uma linha no lugar da tabela */
+  const pai=c.pai&&S.cards[c.pai]&&!S.cards[c.pai].apagado?S.cards[c.pai]:null;
+  const sum=[esc(nome(c.dono)),projNome(c)?esc(projNome(c))+(c.etp?' › '+esc(c.etp):''):'',c.esf?fhr(c.esf):'esforço a definir',(c.com||[]).length?'com '+esc(c.com.map(nome).join(", ")):'',c.fim?'prazo '+fDia(c.fim):'',codTxt(c)?esc(codTxt(c)):''].filter(Boolean).join(" · ");
+  const trv=e==="trav"&&c.trava?'<p class="aviso" style="margin:.2em 0 .6em"><b>Travada:</b> '+esc(c.trava.txt||"")+(c.trava.ajuda?' · ajuda: '+esc(nome(c.trava.ajuda)):'')+'</p>':'';
+  abrir('<h2>'+esc(c.t)+'</h2>'+(c.res?'<p class="ct" style="margin:0">→ '+esc(c.res)+'</p>':'')+(pai?'<p class="ct" style="margin:0">Faz parte de: '+esc(pai.t)+'</p>':'')+'<p class="msum">'+sum+'</p>'+trv+est+ico+giResumo(c.gi)+ligResumo(id)+ups+gr+mais+(()=>{const nm={prev:"Fazer hoje",and:"Em andamento",trav:"Travada",conc:"Concluída"};const V=[];if(MSEL.k)V.push(nm[MSEL.k]+(MSEL.k===e&&e==="trav"?" (atualizar o motivo)":""));if(MSEL.pri)V.push("prioridade "+PRIS[MSEL.pri-1][1]);
+    return (V.length?'<p class="mpend" role="status"><b>Vai mudar:</b> '+esc(V.join(" · "))+'</p>':'')+'<div class="bts"><button class="btn" data-a="'+(V.length?'mdesf':'fechar')+'" data-id="'+id+'">'+(V.length?'Desfazer escolha':'Fechar')+'</button><button class="btn pri" data-a="mconf" data-id="'+id+'"'+(V.length?'':' disabled title="Escolha um estado ou uma prioridade acima"')+'>Confirmar</button></div>'})(),undefined,{mesmo});
+  /* não abre o teclado do celular sozinho: o foco vai para os botões, não para o campo de atualização */
+  setTimeout(()=>{const x=document.querySelector('#veu .mst button:not([disabled])')||document.querySelector('#veu .mico button')||document.querySelector('#veu .bts button');if(x)x.focus({preventScroll:true})},45)}
+function gMenuAntigo(id){const c=S.cards[id];const e=c.estado;const b=(a,l,k)=>'<button class="'+(k||"")+'" data-a="'+a+'" data-id="'+id+'">'+l+'</button>';const L=[];
+  /* ação que se repete: a pessoa escolhe se muda só este dia ou a repetição toda */
+  const rr=c.rec&&S.rec[c.rec]&&!S.rec[c.rec].apagado?S.rec[c.rec]:null;
+  if(rr)L.push('<p class="ct" style="margin:.2em 0 .3em"><b>Esta ação se repete</b> ('+esc([recTxt(rr),recHora(rr)].filter(Boolean).join(" · "))+'). O que você quer editar?</p>',b("editar","Só este dia"+(c.ini?" ("+SEM[dow(c.ini)]+" "+dm(c.ini)+")":"")),b("recdesta","A repetição toda (todos os dias, de hoje em diante)"));
+  else L.push(b("editar","Editar a ação (texto, resultado, frente, prazo, esforço…)"));
   if(e==="prev")L.push(b("and","Iniciar","go"),b("conc","Concluir","ok"),b("trav","Travar","no"),b("remarcar","Remarcar pra outro dia"));
   if(e==="and")L.push(b("conc","Concluir","ok"),b("trav","Travar","no"),b("prev","Voltar pra previsto"),b("remarcar","Remarcar pra outro dia"));
   if(e==="trav")L.push(b("dest","Marcar como destravada","ok"),b("conc","Concluir","ok"),b("ajuda","Quem ajuda / plano pra destravar"));
@@ -3082,18 +3201,48 @@ function gRemarcar(id){const c=S.cards[id];const DR=diasRemarcar();const fut=DR.
    '<div class="bts"><button class="btn esq" data-a="remok" data-id="'+id+'" data-dia="">Sem data (volta pro resto da sprint)</button><button class="btn" data-a="fechar">Cancelar</button></div>')}
 function gPessoas(id){const c=S.cards[id];
   abrir('<h2>Pessoas</h2><p class="ct">'+esc(c.t)+'</p><label class="f">Responsável<select id="psD">'+pessoasOpt(c.dono)+'</select></label>'+
-   giResumo(c.gi)+modogHtml("data-com",c.com,c.rec||c.estado==="conc")+'<p class="ct" id="psErr" style="color:var(--no)"></p>'+
+   giResumo(c.gi)+modogHtml("data-com",c.com,c.rec?REC_SO_CONJ:false)+'<p class="ct" id="psErr" style="color:var(--no)"></p>'+
    '<div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="pessoasok" data-id="'+id+'">Salvar</button></div>')}
+/* botão "i": explica o que confunde; o texto abre logo abaixo, sem sair da tela */
+const infoB=tx=>'<button type="button" class="info" data-info="'+esc(tx)+'" aria-expanded="false" aria-label="O que é isso?" title="O que é isso?">i</button>';
+document.addEventListener("click",e=>{const i=e.target.closest&&e.target.closest(".info[data-info]");if(!i)return;e.preventDefault();e.stopPropagation();
+  const ab=i.getAttribute("aria-expanded")==="true";if(i._tx){i._tx.remove();i._tx=null}i.setAttribute("aria-expanded",String(!ab));if(ab)return;
+  const s=document.createElement("span");s.className="infotx";s.setAttribute("role","note");s.textContent=i.dataset.info;i._tx=s;
+  /* abre embaixo: dentro do texto da opção; se o pai é uma linha (flex), logo depois da linha */
+  const par=i.parentElement;if(/flex|grid/.test(getComputedStyle(par).display))par.insertAdjacentElement("afterend",s);else par.appendChild(s)},true);
+const TX_REC="Ação recorrente: reunião toda quinta às 14h, PDI toda semana, alinhamento mensal. Cada vez vira uma ação própria na agenda e não tem um fim de trabalho: acontece de novo na próxima semana.";
+const TX_PER="Ação parcelada: uma ação só, feita em parcelas: um curso feito 30 min por dia; organizar o arquivo, 20 min por dia. Em cada dia você marca a parcela como feita, até concluir. O esforço da ação é o total: a soma de todas as parcelas.";
+/* "Se repete?": dois botões lado a lado, como Conjunta/Compartilhada; nenhum marcado = acontece uma vez.
+   o = {v:"rec"|"per"|"", a:{rec,per} ações dos botões, perOff: motivo de não poder, perTx, recTx} */
+const TX_GRUPO="Ação conjunta: todos fazem juntos, no mesmo horário. É uma ação só, que aparece na agenda de cada pessoa (ex.: reunião, visita ao cliente). Quando ela é concluída, vale para todos.\n\nAção compartilhada: cada pessoa faz a sua parte, no seu tempo. Vira uma ação para cada um, com o mesmo texto (ex.: enviar o currículo, preencher o relatório). Cada um conclui a sua.\n\nSem marcar nenhum, a ação é só do responsável.";
+const TX_REP=TX_REC+"\n\n"+TX_PER+"\n\nSem marcar nenhum dos dois, a ação acontece uma vez.";
+const repBtns=(o,id)=>{const v=o.v||"",a=o.a||{rec:"rep",per:"rep"};const bt=(k,t,s,off)=>'<button type="button" class="'+(v===k?"on":"")+'" aria-pressed="'+(v===k)+'" data-a="'+a[k]+'" data-v="'+k+'"'+(id?' data-id="'+id+'"':'')+(off?' disabled':'')+'><b>'+t+'</b><small>'+s+'</small></button>';
+  return '<div class="repg" data-r="'+v+'"><div class="flab">Se repete?'+infoB(TX_REP)+'</div><div class="modob">'+
+    bt("rec","Ação recorrente",o.recTx||"Ex.: reunião toda quinta, 14h às 16h")+
+    bt("per","Ação parcelada",o.perOff?esc(o.perOff):(o.perTx||"Ex.: 30 min por dia até terminar o curso"),!!o.perOff)+'</div>'+
+    '<p class="hint repH" style="margin:.4em 0 0">'+(v==="per"&&!id?"Depois de Salvar, abre a tela para escolher os dias, o tempo por vez e o horário.":v?"":"Sem marcar nenhum, acontece uma vez.")+'</p></div>'};
+const repVal=()=>{const g=document.querySelector("#veu .repg");return g?g.dataset.r||"":""};
+/* opções que saíram do menu da ação e ficam direto na tela Editar */
+function extrasHtml(id){const c=S.cards[id];if(!c||!podeMexer(c))return "";const e=c.estado,b=(a,l)=>'<button type="button" class="btn sm" data-a="'+a+'" data-id="'+id+'">'+l+'</button>';const M=[];
+  if(e==="conc"&&!c.per&&c.sprint===S.cfg.sprint)M.push(b("foraok","Foi feita antes da Planning: tirar da contagem da sprint"));if(e==="conc"&&!c.sprint&&c.foraSp&&c.foraSp===S.cfg.sprint)M.push(b("foranao","Foi feita dentro da sprint: contar nas horas"));
+  const cor=GRADEP&&document.querySelector(".grade")&&podeCor(GRADEP)&&grupoDe(c).includes(GRADEP)?'<div class="corl" style="margin:.5em 0"><span class="ct">Cor na '+(GRADEP===MEU?"sua agenda":"agenda de "+esc(nome(GRADEP)))+(c.rec?', em todas as repetições':'')+'</span>'+coresHtml(GRADEP,"acoes",acaoK(id,c),corMinha(GRADEP,"frentes",frenteK(c))||corFrente(c))+'</div>':'';
+  return M.length||cor?'<section class="decsec"><div class="flab">Outras opções</div><p class="hint">Valem na hora, sem precisar de Salvar.</p><div style="display:flex;flex-wrap:wrap;gap:.4em">'+M.join("")+'</div>'+cor+'</section>':""}
+/* Editar: "Se repete?" em destaque (a periódica saiu de "Mais opções") */
+function repEdHtml(id){const c=S.cards[id];if(!c||c.rec||!podeMexer(c)||(c.estado==="conc"&&!c.per))return "";
+  return repBtns({v:c.per?"per":"",a:{rec:"virarec",per:"per"},recTx:"Toque para transformar (ex.: reunião toda quinta)",
+    perTx:c.per?"Agora: "+esc(diasTxt(c.per.dias||[]))+", "+esc(minTxt(c.per.min))+" por vez. Toque para ajustar":"Toque para dividir em parcelas (ex.: 30 min por dia)",
+    perOff:!c.sprint&&!c.per?"Só depois de trazer para a sprint.":""},id)}
 function gEditar(id){const c=S.cards[id];const pjs=Object.entries(S.projetos).filter(([,x])=>x&&x.ativo!==false&&!x.apagado).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt"));
-  abrir('<h2>Editar</h2><label class="f"><span>Ação<span class="req">*</span></span><textarea id="edT" rows="2" data-orig="'+esc(c.t)+'">'+esc(c.t)+'</textarea><span class="avt" id="edTAv"></span></label>'+
+  const rr=c.rec&&S.rec[c.rec]&&!S.rec[c.rec].apagado?S.rec[c.rec]:null;
+  abrir('<h2>Editar'+(rr?' só este dia':'')+'</h2>'+(rr?'<div class="aviso" style="margin:0 0 .6em">Esta ação se repete ('+esc([recTxt(rr),recHora(rr)].filter(Boolean).join(" · "))+'). O que mudar aqui vale só para '+(c.ini?SEM[dow(c.ini)]+" "+dm(c.ini):"este dia")+'. <button class="lnk" data-a="recdesta" data-id="'+id+'">Mudar a repetição toda</button></div>':'')+'<label class="f"><span>Ação<span class="req">*</span></span><textarea id="edT" rows="2" data-orig="'+esc(c.t)+'">'+esc(c.t)+'</textarea><span class="avt" id="edTAv"></span></label>'+
    '<label class="f">Resultado esperado<input id="edR" value="'+esc(c.res||"")+'"></label>'+
-   '<label class="f">Responsável<select id="edDo">'+pessoasOpt(c.dono)+'</select></label>'+
-   giResumo(c.gi)+modogHtml("data-edcom",c.com,c.rec||c.estado==="conc")+
+   '<label class="f"><span>Responsável<span class="req">*</span></span><select id="edDo">'+pessoasOpt(c.dono)+'</select></label>'+
+   giResumo(c.gi)+modogHtml("data-edcom",c.com,c.rec?REC_SO_CONJ:false)+
    '<label class="f">Situação atual<input id="edS" value="'+esc(c.sit||"")+'" placeholder="Em que ponto está"></label>'+
-   '<label class="f">Frente'+(c.proj&&!c.pj&&!catDe(c)?' (hoje: "'+esc(c.proj)+'", sem cadastro)':'')+'<select id="edFr" data-etpde="edEt">'+frenteOpts(frenteDe(c))+'</select></label>'+
+   '<label class="f"><span>Frente<span class="req">*</span>'+(c.proj&&!c.pj&&!catDe(c)?' (hoje: "'+esc(c.proj)+'", sem cadastro)':'')+'</span><select id="edFr" data-etpde="edEt">'+frenteOpts(frenteDe(c))+'</select></label>'+
    (()=>{const P=c.pj&&S.projetos[c.pj];const a=P&&c.at&&atDe(P,c.at);const ats=P&&!P.virtual?(P.atendidos||[]):[];
      return (ats.length?'<label class="f">Atendido<select id="edAt">'+opts([["","— nenhum (ação geral do projeto)"],...ats.map(x=>[x.id,x.n])],c.at||"")+'</select></label>':'')+
-       (a?'<label class="f" id="edEtL">Etapa de '+esc(a.n)+'<select id="edEt">'+opts([["","— sem etapa"],...etapasAt(P,a).map(e=>[e,e])],c.etp||"")+'</select></label>':'<label class="f" id="edEtL"'+(etpsDe(frenteDe(c)).length||c.etp?'':' hidden')+'>Etapa do projeto<select id="edEt">'+etpOpts(frenteDe(c),c.etp||"")+'</select></label>')})()+
+       (a?'<label class="f" id="edEtL">Etapa de '+esc(a.n)+'<select id="edEt">'+opts([["","— sem etapa"],...etapasAt(P,a).map(e=>[e,e])],c.etp||"")+'</select></label>':'<label class="f" id="edEtL"'+(etpsDe(frenteDe(c)).length||c.etp?'':' hidden')+'>Etapa do projeto<select id="edEt">'+etpOpts(frenteDe(c),c.etp||"")+'</select></label>')})()+repEdHtml(id)+
    '<div class="row"><label class="f">Fase<select id="edFa"><option value="">—</option>'+opts(Object.entries(FASES),c.fase||"")+'</select></label>'+
    '<label class="f">Prioridade<select id="edPr">'+opts([...PRIS],priDe(c))+'</select></label></div>'+
    
@@ -3102,8 +3251,8 @@ function gEditar(id){const c=S.cards[id];const pjs=Object.entries(S.projetos).fi
      const ops=doPj(c.pj).filter(([x,y])=>x!==id&&!y.pai).sort((a,b)=>((P.etapas||[]).indexOf(a[1].etp)-(P.etapas||[]).indexOf(b[1].etp))||(ordDe(a[1])-ordDe(b[1]))).map(([x,y])=>[x,posBk(c.pj,x)+" · "+(y.t.length>60?y.t.slice(0,58)+"…":y.t)]);
      return '<label class="f">Faz parte de<select id="edPai">'+opts([["","— nenhuma (é uma ação principal)"],...ops],c.pai||"")+'</select></label>'})():'')+
    '<div class="row"><label class="f">Status<select id="edSt">'+opts(STATS,statusDe(c))+'</select></label><label class="f">Início previsto<input id="edI" type="date" value="'+esc(c.ini||"")+'"></label></div>'+
-   '<div class="row"><label class="f">Prazo<input id="edF" type="date" value="'+esc(c.fim||"")+'"></label><span></span></div>'+ligaIni+decSec(id)+'<p class="ct" id="edErr" style="color:var(--no)"></p>'+
-   '<div class="bts"><button class="btn esq no" data-a="bkdel" data-id="'+id+'" data-bk="'+esc(EDPJ)+'">Excluir</button><button class="btn" data-a="edcanc">Cancelar</button><button class="btn pri" data-a="editok" data-id="'+id+'">Salvar</button></div>');checaAcao($("edT"))}
+   '<div class="row"><label class="f">Prazo<input id="edF" type="date" value="'+esc(c.fim||"")+'"></label><span></span></div>'+ligaIni+decSec(id)+extrasHtml(id)+'<p class="ct" id="edErr" style="color:var(--no)"></p>'+
+   '<div class="bts"><button class="btn esq no" data-a="bkdel" data-id="'+id+'" data-bk="'+esc(EDPJ)+'">Excluir</button><button class="btn" data-a="edcanc">Cancelar</button><button class="btn pri" data-a="editok" data-id="'+id+'">Salvar</button></div>');if(c.per)esfParc("edE",true,fhr(+c.esf||0)+" (soma das parcelas)");checaAcao($("edT"))}
 /* raia de grupo ("g:id1,id2"): a pessoa vem do seletor ao lado do campo */
 function alvo(el,pv){if(!String(pv).startsWith("g:"))return pv;const s=el.closest(".foot")&&el.closest(".foot").querySelector("[data-quem]");return s?s.value:pv.slice(2).split(",")[0]}
 function gPuxar(p){const R=String(p).startsWith("g:")?raiaN(p.slice(2).split(",")):raia(p);
@@ -3190,7 +3339,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "hedit":if(precisa())gHorasReais(id,true);return;
   case "hmais":if(precisa()){const h=+b.dataset.h||0;const nv=Math.max(0,Math.round(((+c.hreal||0)+h)*100)/100);horasMais(id,h,nv);toast(fhr(nv)+" registradas"+(c.esf?" de "+fhr(+c.esf):"")+".",0,()=>{const v=S.cards[id]||{};horasMais(id,-h,Math.max(0,Math.round(((+v.hreal||0)-h)*100)/100));toast("Desfeito.")})}return;
   case "prio":if(precisa()){PRSEL=PRSEL===id?null:id;RESCH=null;render()}return;
-  case "prioset":if(precisa()){const v=+b.dataset.v||4;DB.set("cards",id,{pri:v,pv:2,atualizado:Date.now()});PRSEL=null;render();toast("Prioridade: "+PRIS[v-1][1]+".")}return;
+  case "prioset":if(precisa()){const v=+b.dataset.v||4;DB.set("cards",id,{pri:v,pv:2,atualizado:Date.now()});PRSEL=null;render();toast("Prioridade: "+PRIS[v-1][1]+".");if(MENU_ID===id&&!$("veu").hidden)setTimeout(()=>gMenu(id),60)}return;
   case "hrok":{const mais=!!b.dataset.conc&&(+c.hreal||0)>0;const lido=lerTempo($("hrV").value,"h",mais);const mm=mais&&lido!=null?Math.round((+c.hreal||0)*60)+lido:lido;if(!mm&&!(mais&&lido===0)){$("hrErr").textContent=$("hrV").value.trim()?"Não entendi o tempo. Exemplos: 2h, 1h30, 45 min, 1,5.":"Informe o tempo que levou.";$("hrV").focus();return}const v=Math.round(mm/60*100)/100;
     if(b.dataset.conc){const rf=document.querySelector("[name=hrFora]:checked"),x={hreal:v,hrealEm:Date.now()};if(rf)Object.assign(x,rf.value?foraP(c):{foraSp:null});fechar();const ant=c.estado==="trav"?mover(id,"conc",x,"destravada e concluída"):mover(id,"conc",x);if(ant)setTimeout(()=>toast((S.cards[id]||{}).foraSp?FORATX:"Concluída: "+tempoTxt(mm)+" no total.",(S.cards[id]||{}).foraSp?7000:0,()=>desfazer(id,ant)),80);return}
     DB.set("cards",id,{hreal:v,hrealEm:Date.now(),atualizado:Date.now()});fechar();toast("Tempo registrado: "+tempoTxt(mm)+".");return}
@@ -3225,7 +3374,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "ligx":{const l=b.closest(".ligi"),on=l.classList.toggle("fora");b.textContent=on?"Desfazer":"Desligar";return}
   case "modo":{const m=b.closest(".modog");const nv=b.dataset.v===m.dataset.m?"":b.dataset.v;m.dataset.m=nv;if(!nv)m.querySelectorAll("input:checked").forEach(x=>{x.checked=false});modoGrupo();ajustaJanela();return}
   case "decok":{if(!precisa())return;const L=lerDec(c.dono,$("decErr"));if(!L)return;if(!L.length){$("decErr").textContent="Escolha uma ação que já existe ou escreva uma nova.";return}const n=criaDec(id,c,L);fechar();toast(decAviso(n).trim(),4500);return}
-  case "pessoasok":{if(faltaGente($("psErr")))return;const cada=cadaUm(),comAnt=(c.com||[]).slice();const d=$("psD").value;const com=[...document.querySelectorAll("[data-com]:checked")].map(x=>x.value).filter(x=>x!==d);DB.set("cards",id,{dono:d,com,atualizado:Date.now()});if(cada){const g=reparte(id,comAnt);if(g)setTimeout(()=>toast(decAviso(0,g).trim(),4500),50)}
+  case "pessoasok":{if(faltaGente($("psErr")))return;const cada=cadaUm(),comAnt=(c.com||[]).slice();const d=$("psD").value;const com=[...document.querySelectorAll("[data-com]:checked")].map(x=>x.value).filter(x=>x!==d);DB.set("cards",id,{dono:d,com,atualizado:Date.now()});if(cada){const g=reparte(id,comAnt);if(g)setTimeout(()=>c.estado==="conc"?gQuemFez(id):toast(decAviso(0,g).trim(),4500),80)}
     if(d!==c.dono)logMov(id,c,c.estado,c.estado,"passou de "+nome(c.dono)+" pra "+nome(d));fechar();return}
   case "editar":if(precisa()){EDPJ=b.dataset.bk||"";VOLTA=EDPJ?(()=>{const pj=EDPJ,v=BKATPJ===EDPJ?BKAT:null,ab=v?undefined:(c&&c.at)||undefined;return ()=>gBacklog(pj,ab,v)})():null;gEditar(id)}return;
   case "bkdel":{if(!precisa())return;const pj=b.dataset.bk;abrir('<h2>Excluir ação?</h2><p><b>'+esc(c.t)+'</b></p><p class="ct">Ela sai do backlog e de qualquer sprint.'+(filhos(id).length?' As '+filhos(id).length+' subações dela viram ações principais.':'')+(c.estado==="conc"?' Atenção: esta ação já foi concluída e sai também do histórico da sprint.':'')+'</p><div class="bts"><button class="btn" data-a="bkvolta" data-bk="'+pj+'">Cancelar</button><button class="btn pri no" data-a="bkdelok" data-id="'+id+'" data-bk="'+pj+'">Excluir</button></div>');return}
@@ -3277,28 +3426,36 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   /* abre o backlog já filtrado pela palavra buscada */
   case "pjbackq":{gBacklog(id===INT?INT:id);const i=document.querySelector("#veu [data-bkbusca]");if(i){i.value=PJF.q.trim();i.dispatchEvent(new Event("input",{bubbles:true}))}return}
   case "bkvolta":if(b.dataset.bk)bkReabre(b.dataset.bk);else fechar();return;
-  case "editok":{if($("edT")){$("edT").value=capIni($("edT").value);if(!checaAcao($("edT")))return}if(!confEsf($("edE"),null))return;if(faltaGente($("edErr")))return;const decL=$("decL")?lerDec($("edDo")?$("edDo").value:c.dono,$("edErr")):[];if(!decL)return;const cada=cadaUm(),comAnt=(c.com||[]).slice();let ini=$("edI").value||null,fim=$("edF").value||null;if(ini&&fim&&fim<ini)fim=ini;const _st=lerStatus(c,$("edSt").value,ini);if(_st.erro){$("edErr").textContent=_st.erro;$("edI").focus();return}if("ini" in _st.p)ini=_st.p.ini;const fr=lerFrente($("edFr").value);const solta=[...document.querySelectorAll("#veu .ligi.fora")].flatMap(x=>x.dataset.lig.split(" "));
+  case "editok":{if($("edT")){$("edT").value=capIni($("edT").value);if(!checaAcao($("edT")))return}if($("edFr")&&!$("edFr").value){$("edErr").textContent="Escolha a frente.";$("edFr").focus();return}if($("edDo")&&!$("edDo").value){$("edErr").textContent="Escolha o responsável.";$("edDo").focus();return}if(!confEsf($("edE"),null))return;if(faltaGente($("edErr")))return;const decL=$("decL")?lerDec($("edDo")?$("edDo").value:c.dono,$("edErr")):[];if(!decL)return;const cada=cadaUm(),comAnt=(c.com||[]).slice();let ini=$("edI").value||null,fim=$("edF").value||null;if(ini&&fim&&fim<ini)fim=ini;const _st=lerStatus(c,$("edSt").value,ini);if(_st.erro){$("edErr").textContent=_st.erro;$("edI").focus();return}if("ini" in _st.p)ini=_st.p.ini;const fr=lerFrente($("edFr").value);const solta=[...document.querySelectorAll("#veu .ligi.fora")].flatMap(x=>x.dataset.lig.split(" "));
     DB.set("cards",id,{t:$("edT").value.replace(/\s+/g," ").trim()||c.t,res:$("edR").value.trim()||null,sit:$("edS").value.trim()||null,...fr,...($("edAt")?{at:$("edAt").value||null}:{}),etp:$("edEt").value||null,proj:(fr.pj||fr.cat)?null:(c.proj||null),fase:$("edFa").value||null,
       ...(solta.length?desliga(id,solta):{}),esf:lerEsf("edE"),pri:+$("edPr").value,pv:2,ini,fim,atualizado:Date.now(),..._st.p,ini,...(_st.p.estado==="conc"&&c.estado!=="conc"&&vaiFora(c)?foraP(c):{}),...(()=>{if(!$("edDo"))return {};const d=$("edDo").value||c.dono;const com=[...document.querySelectorAll("[data-edcom]:checked")].map(x=>x.value).filter(x=>x!==d);return {dono:d,com}})(),...(()=>{if(!$("edPai"))return {};const np=$("edPai").value||null;if(np===(c.pai||null))return {};const o={pai:np};const pp=np&&S.cards[np];if(pp){o.etp=pp.etp||null}const P=S.projetos[c.pj]||{};o.ord=doPj(c.pj).filter(([x,y])=>x!==id&&(y.pai||null)===np&&chaveEt(P,y)===chaveEt(P,pp||{etp:$("edEt").value||null})).reduce((m,[,y])=>Math.max(m,ordDe(y)),0)+1;return o})()});
-    {const novoEt=$("edEt").value||null;if(novoEt!==(c.etp||null))filhos(id).forEach(([k])=>DB.set("cards",k,{etp:novoEt}))}if($("edDo")&&$("edDo").value&&$("edDo").value!==c.dono)logMov(id,c,c.estado,c.estado,"passou de "+nome(c.dono)+" pra "+nome($("edDo").value));if(_st.p.estado!==c.estado)logMov(id,c,c.estado,_st.p.estado,"status alterado na edição");{const c2=S.cards[id],b2=c2?bl(c2):[],nE=c2&&+c2.esf?Math.ceil(+c2.esf*2-.01):0;/* baixou o esforço: a agenda solta o que passou */if(nE&&!c2.per&&+c2.esf!==+c.esf&&b2.length>nE)salvaBlocos(id,b2.slice(0,Math.max(nE,b2.filter(k=>k.slice(0,10)<HOJE).length)));const n=decL.length?criaDec(id,S.cards[id]||c,decL):0,g=cada?reparte(id,comAnt):0;if(n||g)setTimeout(()=>toast(decAviso(n,g).trim(),4500),50)}fechar();if(VOLTA){const v=VOLTA;VOLTA=null;v()}return}
+    {const novoEt=$("edEt").value||null;if(novoEt!==(c.etp||null))filhos(id).forEach(([k])=>DB.set("cards",k,{etp:novoEt}))}if($("edDo")&&$("edDo").value&&$("edDo").value!==c.dono)logMov(id,c,c.estado,c.estado,"passou de "+nome(c.dono)+" pra "+nome($("edDo").value));if(_st.p.estado!==c.estado)logMov(id,c,c.estado,_st.p.estado,"status alterado na edição");{const c2=S.cards[id],b2=c2?bl(c2):[],nE=c2&&+c2.esf?Math.ceil(+c2.esf*2-.01):0;/* baixou o esforço: a agenda solta o que passou */if(nE&&!c2.per&&+c2.esf!==+c.esf&&b2.length>nE)salvaBlocos(id,b2.slice(0,Math.max(nE,b2.filter(k=>k.slice(0,10)<HOJE).length)));const n=decL.length?criaDec(id,S.cards[id]||c,decL):0,g=cada?reparte(id,comAnt):0;if(g&&(S.cards[id]||c).estado==="conc")setTimeout(()=>gQuemFez(id),80);else if(n||g)setTimeout(()=>toast(decAviso(n,g).trim(),4500),50)}fechar();if(VOLTA){const v=VOLTA;VOLTA=null;v()}return}
   case "apagar":if(precisa())gMotivo(id,"apagarok","Tirar da sprint","Tirar da sprint",c.rec?"É uma ocorrência de atividade recorrente: sai desta sprint e não volta pro backlog.":"A ação volta pro backlog do projeto, sem lugar na grade. O motivo fica registrado pra revisão.");return;
   case "apagarok":{const mo=$("moT").value.trim();if(!mo){$("moErr").textContent="Escreva o motivo.";return}
     /* tirar da sprint devolve ao backlog (antes apagava a ação); ocorrência de recorrente continua saindo de vez */
     if(c.rec){DB.set("cards",id,{apagado:true,atualizado:Date.now()});logMov(id,c,c.estado,"fora","tirada da sprint: "+mo);fechar();toast("Tirada da sprint");return}
     DB.set("cards",id,{sprint:null,blocos:[],destino:null,tirada:{sprint:c.sprint||S.cfg.sprint,ts:Date.now()},atualizado:Date.now()});logMov(id,c,c.estado,"backlog","tirada da sprint: "+mo);fechar();toast("Tirada da sprint: voltou pro backlog");return}
   case "sit":if(precisa())gSit(id);return;
+  case "sitadd":{if(!precisa())return;const v=($("siN")?$("siN").value:"").replace(/\s+/g," ").trim();if(!v){$("siN").focus();return}DB.set("cards",id,{sit:v,atualizado:Date.now()});logMov(id,c,c.estado,c.estado,"situação: "+v);setTimeout(()=>{if(MENU_ID===id&&!$("veu").hidden)gMenu(id)},120);toast("Atualização registrada.");return}
   case "sitok":{const v=$("siT").value.trim();DB.set("cards",id,{sit:v||null,atualizado:Date.now()});if(v)logMov(id,c,c.estado,c.estado,"situação: "+v);fechar();return}
-  case "feito":{const inp=b.closest(".foot").querySelector('[data-feito]');const t=inp&&inp.value.trim();if(!t)return;inp.value="";inp.blur();registraFeito(alvo(inp,b.dataset.p),t);return}
+  case "feito":{const inp=b.closest(".foot").querySelector('[data-feito]');const t=inp?inp.value.trim():"";if(inp){inp.value="";inp.blur()}abreFeito(inp?alvo(inp,b.dataset.p):b.dataset.p,t);return}
   case "novaacao":{NOVO_PAI=b.dataset.pai||"";if(NOVO_PAI){BKAB.add(NOVO_PAI);bkabSalva()}const doBk=b.dataset.dest==="back"&&(b.dataset.bkid||b.dataset.pj)&&b.closest(".sheet");const pjB=b.dataset.bkid||b.dataset.pj;const vAt=doBk&&BKATPJ===pjB?BKAT:null;const at0=b.dataset.at||vAt||"";VOLTA=doBk?(()=>{const pj=pjB;ULT_ET="";return ()=>gBacklog(pj,ULT_ET||(vAt?b.dataset.etp:(b.dataset.at||b.dataset.etp)),vAt)})():null;gAcao(b.dataset.p,{tipo:b.dataset.tipo,pj:b.dataset.pj,dest:b.dataset.dest,etp:b.dataset.etp,at:at0});if(doBk){const cb=document.querySelector('.sheet .bts [data-a=fechar]');if(cb)cb.dataset.a="edcanc"}return}
-  case "acaook":{if($("naT")){$("naT").value=capIni($("naT").value);if(!checaAcao($("naT")))return}ULT_ET=NOVO_AT&&!BKAT?NOVO_AT:($("naEt")?$("naEt").value:"");const t=$("naT").value.replace(/\s+/g," ").trim();if(!t){$("naErr").textContent="Escreva a ação.";return}if(!confEsf($("naE"),$("naErr")))return;if(faltaGente($("naErr")))return;const decL=lerDec($("naD").value,$("naErr"));if(!decL)return;const cada=cadaUm();let _st=null;if($("naSt")){_st=lerStatus(null,$("naSt").value,$("naI").value||null);if(_st.erro){$("naErr").textContent=_st.erro;$("naI").focus();return}}const dest=b.dataset.dest;const sp=sprint();
+  case "acaook":{if($("naT")){$("naT").value=capIni($("naT").value);if(!checaAcao($("naT")))return}ULT_ET=NOVO_AT&&!BKAT?NOVO_AT:($("naEt")?$("naEt").value:"");const t=$("naT").value.replace(/\s+/g," ").trim();if(!t){$("naErr").textContent="Escreva a ação.";return}if(!$("naFr").value){$("naErr").textContent="Escolha a frente.";$("naFr").focus();return}if(!$("naD").value){$("naErr").textContent="Escolha o responsável.";$("naD").focus();return}const FEITO=!!b.dataset.feito;let FD=null,FH=null;
+    if(FEITO){FD=$("naCE").value;if(!FD||FD>HOJE){$("naErr").textContent="Informe o dia em que foi concluída (hoje ou antes).";$("naCE").focus();return}const mm=lerTempo($("naH").value,"h");if(!mm){$("naErr").textContent=$("naH").value.trim()?"Não entendi o tempo. Exemplos: 2h, 1h30, 45 min.":"Informe o tempo utilizado.";$("naH").focus();return}FH=Math.round(mm/60*100)/100}
+    else if(repVal()!=="per"&&!confEsf($("naE"),$("naErr")))return;if(faltaGente($("naErr")))return;const decL=lerDec($("naD").value,$("naErr"));if(!decL)return;const cada=cadaUm();let _st=null;if($("naSt")){_st=lerStatus(null,$("naSt").value,$("naI").value||null);if(_st.erro){$("naErr").textContent=_st.erro;$("naI").focus();return}}const dest=b.dataset.dest;const sp=sprint();
     if(dest==="sprint"&&!sp){$("naErr").textContent="Não há sprint cadastrada.";return}
     const dono=$("naD").value;const now=Date.now();const com=[...document.querySelectorAll("[data-nacom]:checked")].map(x=>x.value).filter(x=>x!==dono);
-    const nc={t,res:$("naR").value.trim()||null,...lerFrente($("naFr").value),etp:$("naEt").value||null,fase:$("naF").value,esf:lerEsf("naE"),pri:+$("naPr").value,pv:2,dono,com,
+    const nc={t,res:$("naR").value.trim()||null,...lerFrente($("naFr").value),etp:$("naEt").value||null,fase:$("naF").value,esf:FEITO?FH:lerEsf("naE"),pri:+$("naPr").value,pv:2,dono,com,
       estado:"prev",sprint:dest==="sprint"?S.cfg.sprint:null,plan:dest==="sprint"?!sp.fechado:true,blocos:[],criado:now,criadoPor:QUEM,atualizado:now};
+    /* "fiz algo que não estava no quadro": concluída no dia informado, com o tempo informado; fora da sprint só se o dia for antes da Planning ou depois da Revisão */
+    if(FEITO){Object.assign(nc,{estado:"conc",concEm:FD===HOJE?now:new Date(FD+"T12:00:00-03:00").getTime(),ini:FD,hreal:FH,hrealEm:now,plan:false});const rf=document.querySelector("[name=naFora]:checked");const fo=rf?!!rf.value:feitoPos(FD).p!==0;if(fo){nc.foraSp=nc.sprint;nc.sprint=null}}
     const nid2=dono+"-"+nid();if(_st){Object.assign(nc,_st.p);Object.keys(nc).forEach(k=>{if(nc[k]===null)delete nc[k]});if(nc.estado==="conc"&&vaiFora(nc)){nc.foraSp=nc.sprint;nc.sprint=null}}
     const pai=NOVO_PAI&&S.cards[NOVO_PAI];if(pai&&(pai.pj||null)===(nc.pj||null)){nc.pai=NOVO_PAI;nc.etp=pai.etp||null;if(!nc.pj&&catDe(pai)){nc.cat=catDe(pai)}if(pai.at)nc.at=pai.at}else if(NOVO_AT&&nc.pj&&atDe(S.projetos[nc.pj],NOVO_AT))nc.at=NOVO_AT;NOVO_PAI="";NOVO_AT="";
-    const pjk=pjDoCard(nc);if(pjk){nc.num=maxNum(pjk)+1;const P=pjObj(pjk)||{};const k=chaveEt(P,nc);nc.ord=doPj(pjk).filter(([,x])=>chaveEt(P,x)===k&&(x.pai||"")===(nc.pai||"")).reduce((m,[,x])=>Math.max(m,ordDe(x)),0)+1}DB.set("cards",nid2,nc);logMov(nid2,nc,"novo",dest==="sprint"?"prev":"backlog",dest==="sprint"?(nc.plan?"planejada":"fora da planning"):"no backlog");const nDec=decL.length?criaDec(nid2,nc,decL):0,nGi=cada?reparte(nid2):0;
-    fechar();if(dest==="sprint"){SEL=nid2;render();toast((nGi?"Encaixe a sua na grade.":"Agora toque na grade pra encaixar.")+decAviso(nDec,nGi),nDec||nGi?5000:0)}else if(VOLTA){const v=VOLTA;VOLTA=null;v();toast("Ação adicionada")}return}
+    const pjk=pjDoCard(nc);if(pjk){nc.num=maxNum(pjk)+1;const P=pjObj(pjk)||{};const k=chaveEt(P,nc);nc.ord=doPj(pjk).filter(([,x])=>chaveEt(P,x)===k&&(x.pai||"")===(nc.pai||"")).reduce((m,[,x])=>Math.max(m,ordDe(x)),0)+1}DB.set("cards",nid2,nc);if(FEITO)logMov(nid2,nc,"novo","conc","feito fora do quadro"+(nc.foraSp?" (fora da sprint)":""));else logMov(nid2,nc,"novo",dest==="sprint"?"prev":"backlog",dest==="sprint"?(nc.plan?"planejada":"fora da planning"):"no backlog");const nDec=decL.length?criaDec(nid2,nc,decL):0,nGi=cada?reparte(nid2):0;
+    const vaiPer=dest==="sprint"&&repVal()==="per";
+    if(FEITO){fechar();render();toast(nc.foraSp?FORATX:"Registrada como concluída em "+fDia(FD)+": "+tempoTxt(Math.round(FH*60))+".",nc.foraSp?7000:0);return}
+    fechar();if(vaiPer){let n=0;const ab=()=>{if(S.cards[nid2])gPer(nid2);else if(++n<20)setTimeout(ab,100)};ab();return}
+    if(dest==="sprint"){SEL=nid2;render();toast((nGi?"Encaixe a sua na grade.":"Agora toque na grade pra encaixar.")+decAviso(nDec,nGi),nDec||nGi?5000:0)}else if(VOLTA){const v=VOLTA;VOLTA=null;v();toast("Ação adicionada")}return}
   case "trazer":{if(!precisa())return;const sp=sprint();if(!sp)return;DB.set("cards",id,{sprint:S.cfg.sprint,estado:c.estado==="and"||c.estado==="trav"?c.estado:"prev",plan:!sp.fechado,blocos:[],atualizado:Date.now()});logMov(id,c,"backlog","prev","trazida do backlog");
     if(!$("veu").hidden)fechar();SEL=id;toast(TAB==="eu"?"Trazida pra sprint. Agora toque na grade pra encaixar.":"Trazida pra sprint. Encaixe na grade em Minha raia → Minha sprint.");return}
   case "novocomp":gComp(b.dataset.p);return;
@@ -3327,7 +3484,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     const gr=grupoDe(c).length>1;aplicaTrecho(id,d,p0,T.n,n,a==="trmais"?"Bloco com "+hx(n):"Bloco com "+hx(n)+" · 30 min voltou pra encaixar");if(!gr){TRECHO={...T,n};gMenu(id)}return}
   case "tiragrade":{if(!precisa())return;fechar();const G=guardaEsf(c);emGrupo(id,"Tirar da agenda",()=>{salvaBlocos(id,[],G);toast("Tirada da grade: volta pro Sprint Backlog, sem lugar na grade")},p=>separa(id,p,{blocos:[],...G}));return}
   case "choqmv":{if(!precisa())return;const [d,i]=pk(b.dataset.k),n=+b.dataset.n;const MB=minsBl(c),min=trechoK(d,i,n).reduce((s,k)=>s+(MB.get(k)||0),0);const s=achaLugar(ocupMin(grupoDe(c),id),d,i,n,min);if(s==null){const tr=new Set(trechoK(d,i,n)),L=c.per?[]:livresTodos(c,id,grupoDe(c),bl(c).filter(k=>!tr.has(k)),d,i,n);
-    abrir('<h2>Sem outro horário neste dia</h2><p class="ct">'+esc(c.t)+' · '+fDia(d)+'</p>'+(L.length?'<div class="flab">Horários livres em outros dias'+(grupoDe(c).length>1?', para todos do grupo':'')+'</div><div class="tempos">'+L.map(k=>'<button class="btn" data-a="choqvai" data-id="'+id+'" data-k="'+b.dataset.k+'" data-n="'+n+'" data-para="'+k+'">'+esc(fDia(pk(k)[0])+", "+slotHora(pk(k)[1]))+'</button>').join("")+'</div>':c.per?'<p>Esta é uma tarefa periódica: se não for feita neste dia, pule o dia e ele sai da conta de horas.</p>':'<p>Não há outro horário livre nesta sprint.</p>')+
+    abrir('<h2>Sem outro horário neste dia</h2><p class="ct">'+esc(c.t)+' · '+fDia(d)+'</p>'+(L.length?'<div class="flab">Horários livres em outros dias'+(grupoDe(c).length>1?', para todos do grupo':'')+'</div><div class="tempos">'+L.map(k=>'<button class="btn" data-a="choqvai" data-id="'+id+'" data-k="'+b.dataset.k+'" data-n="'+n+'" data-para="'+k+'">'+esc(fDia(pk(k)[0])+", "+slotHora(pk(k)[1]))+'</button>').join("")+'</div>':c.per?'<p>Esta é uma ação parcelada: se não for feita neste dia, pule o dia e ele sai da conta de horas.</p>':'<p>Não há outro horário livre nesta sprint.</p>')+
     '<div class="bts">'+choqNao(id,c,d,"btn esq")+'<button class="btn" data-a="fechar">Deixar como está</button></div>');return}moveTrecho(id,b.dataset.k,n,kk(d,s));if($("veu").hidden){toast(c.t+": agora às "+slotHora(s)+" de "+fDia(d)+".",5000,()=>salvaBlocos(id,bl(c)))}return}
   case "choqvai":{if(!precisa())return;fechar();moveTrecho(id,b.dataset.k,+b.dataset.n,b.dataset.para);return}
   case "foraok":if(!precisa())return;{const a0={sprint:c.sprint,foraSp:null};DB.set("cards",id,{...foraP(c),atualizado:Date.now()});logMov(id,c,"conc","conc","feita fora da sprint: sai da contagem");fechar();toast(FORATX,7000,()=>DB.set("cards",id,{...a0,atualizado:Date.now()}))}return;
@@ -3395,7 +3552,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "eupass":EUPASS=!EUPASS;render();scrollTo(0,0);return;
   case "programar":{if(!c)return;const p=[c.dono,...(c.com||[])].find(x=>x===MEU||bolsistas().some(b=>b.id===x&&b.resp===MEU))||c.dono;EUVER=p;EUMODO="sprint";try{localStorage.setItem("q2-eumodo","sprint")}catch(er){}SEL=meiasFalta(c)>0?id:null;TAB="eu";render();setTimeout(()=>{const el=document.querySelector('.sbi.on')||document.querySelector(".gw");if(el)el.scrollIntoView({block:"center",behavior:"smooth"})},60);return}
   case "pendf":PENDF=b.dataset.v;render();return;
-  case "per":fechar();gPer(id);return;
+  case "per":if(!c||!podeMexer(c))return;if(!$("veu").hidden&&$("veu").dataset.sujo){toast("Salve ou cancele o que mudou nesta tela antes.");return}gPer(id);return;
   case "permarca":perMarca(id,b.dataset.dia);return;
   case "perdia":gPerDia(id,b.dataset.dia);return;
   case "perdiaok":{const m=lerTempo($("pdM").value,"d");if(!m){$("pdErr").textContent=$("pdM").value.trim()?"Não entendi o tempo. Exemplos: 30 min, 1h, 1h15.":"Informe quanto tempo levou.";$("pdM").focus();return}if(m>720){$("pdErr").textContent="Mais de 12h num dia? Confira o tempo.";return}fechar();perMarca(id,b.dataset.dia,m);return}
@@ -3403,8 +3560,8 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "perdiapula":fechar();perPula(id,b.dataset.dia,true);return;
   case "perdiavolta":fechar();perPula(id,b.dataset.dia,false);return;
   case "perok":{if(!c||!podeMexer(c))return;const per={...perLe(),fora:(c.per&&c.per.fora)||[]};if(!per.dias.length){$("peErr").textContent="Escolha pelo menos um dia.";return}const n=perDias({...c,per}).length;if(!n){$("peErr").textContent="Nenhum desses dias cai na sprint.";return}const pT=passaTurno(per.tu+per.pi,perN(per));if(pT){$("peErr").textContent=pT;return}
-    const nb=perBlocos(c,per,id);DB.set("cards",id,{per,esf:perHoras({per},n),blocos:nb,ini:nb.length?pk(nb[0])[0]:(c.ini||null),feitos:c.feitos||{},atualizado:Date.now()});logMov(id,c,c.estado,c.estado,"virou periódica: "+diasTxt(per.dias)+", "+minTxt(per.min)+" por vez");fechar();toast("Tarefa periódica: "+n+" vezes nesta sprint");mostraAvLug();return}
-  case "perfim":{if(!c||!podeMexer(c))return;DB.set("cards",id,{per:null,blocos:[],atualizado:Date.now()});logMov(id,c,c.estado,c.estado,"deixou de ser periódica");fechar();toast("Voltou a ser uma ação comum (o esforço continua o mesmo).");return}
+    const nb=perBlocos(c,per,id);DB.set("cards",id,{per,esf:perHoras({per},n),blocos:nb,ini:nb.length?pk(nb[0])[0]:(c.ini||null),feitos:c.feitos||{},atualizado:Date.now()});logMov(id,c,c.estado,c.estado,"virou parcelada: "+diasTxt(per.dias)+", "+minTxt(per.min)+" por vez");fechar();toast("Ação parcelada: "+n+(n>1?" parcelas":" parcela")+" nesta sprint");mostraAvLug();return}
+  case "perfim":{if(!c||!podeMexer(c))return;DB.set("cards",id,{per:null,blocos:[],atualizado:Date.now()});logMov(id,c,c.estado,c.estado,"deixou de ser parcelada");fechar();toast("Voltou a ser uma ação comum (o esforço continua o mesmo).");return}
   case "rdet":gRevDet(b.dataset.k);return;
   case "justif":{if(!c||!(ADMIN||podeMexer(c)))return;gMotivo(id,"justok","O que aconteceu","Salvar","Uma linha para ajudar a replanejar: o que mudou, o que faltou, de quem depende.");const lb=$("moT")&&$("moT").closest("label").querySelector("span");if(lb)lb.textContent="Em poucas palavras";const j=justDe(id,c);if(j&&$("moT"))$("moT").value=j.replace(/^travada: /,"");return}
   case "justok":{const mo=$("moT").value.trim();if(!mo){$("moErr").textContent="Escreva o motivo.";return}DB.set("cards",id,{just:mo,atualizado:Date.now()});logMov(id,c,c.estado,c.estado,"o que aconteceu (revisão): "+mo);fechar();return}
@@ -3471,8 +3628,10 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     toast(n+(n>1?" ações criadas":" ação criada")+" no backlog de "+P.nome+" › "+a.n);gFicha(id,a.id);return}
   case "fichapj":gFichaPj(id);return;
   case "reclist":VOLTA=null;gRecList(id||null);return;
-  case "recnovo":gRec(null,id||null);return;
+  case "recnovo":ULT_ACAO={p:MEU,o:{dest:"back",pj:id||undefined}};gRec(null,id||null);return;
   case "recraia":gRec(null,null,{part:b.dataset.p});return;
+  case "quemfezok":quemFezOk(id);return;
+  case "recdesta":if(precisa()&&c&&c.rec&&S.rec[c.rec]){VOLTA=null;gRec(c.rec,null)}return;
   case "recedit":if(b.dataset.bk){const pj=b.dataset.bk;VOLTA=()=>gBacklog(pj)}gRec(id,null);if(VOLTA){const c=document.querySelector('.sheet .bts [data-a=fechar]');if(c)c.dataset.a="edcanc"}return;
   case "recok":{const t=$("rcT").value.trim(),part=[...document.querySelectorAll("[data-rcp]:checked")].map(x=>x.value),R=recLe();["pre","dow","oc","datasTxt"].forEach(k=>delete R[k]);
     const falta=!t?"o nome da atividade":!part.length?"quem participa":!R.ini?"quando começa":R.freq==="sem"&&!R.dias.length?"os dias da semana":R.fim==="data"&&(!R.ate||R.ate<R.ini)?"a data de término (depois do início)":R.fim==="qtd"&&!(R.qtd>=1)?"quantas vezes":"";
@@ -3489,7 +3648,11 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
         const p={};if(mud("t"))p.t=t;["pj","at","cat"].forEach(k=>{if(mud(k))p[k]=N[k]});if(mud("part")){p.dono=part[0];p.com=part.slice(1)}
         if(mud("dur")||(!mudou&&(mud("tu")||mud("pi")))){const b0=mudou&&bl(x)[0];p.esf=dur;p.blocos=recBlocos(b0?{tu:0,pi:pk(b0)[1]/2,dur}:{tu,pi,dur},x.ini,part,x.sprint,sprint(),cid,t)}
         if(Object.keys(p).length)DB.set("cards",cid,{...p,atualizado:Date.now()})})}
-    fechar();const n=S.cfg.sprint?geraRec(S.cfg.sprint):0;toast(n?n+" ocorrência(s) criadas nesta sprint":"Recorrente salva");if(AVLUG.length){VOLTA=null;mostraAvLug();return}if(VOLTA){const v=VOLTA;VOLTA=null;v()}return}
+    /* veio de "Virar ação recorrente": a ação original fica só com o que era antes do início da repetição */
+    const cvId=!id&&REC_CONV;REC_CONV=null;let cvTx="";if(cvId&&S.cards[cvId]){const c0=S.cards[cvId];const fica=bl(c0).filter(k=>k.slice(0,10)<R.ini);
+      if(fica.length){DB.set("cards",cvId,{blocos:fica,esf:fica.length/2,atualizado:Date.now()});logMov(cvId,c0,c0.estado,c0.estado,"virou ação recorrente ("+rid2+"); ficou só o que era antes de "+fDia(R.ini));cvTx=" A ação antiga ficou só com o que era antes de "+fDia(R.ini)+"."}
+      else{DB.set("cards",cvId,{apagado:true,virouRec:rid2,atualizado:Date.now()});logMov(cvId,c0,c0.estado,c0.estado,"virou ação recorrente ("+rid2+")");cvTx=" A ação antiga foi substituída pelas vezes da repetição."}}
+    fechar();const n=S.cfg.sprint?geraRec(S.cfg.sprint):0;toast((n?n+" ocorrência(s) criadas nesta sprint":"Recorrente salva")+cvTx,cvTx?7000:0);if(AVLUG.length){VOLTA=null;mostraAvLug();return}if(VOLTA){const v=VOLTA;VOLTA=null;v()}return}
   case "recfimconf":{const r=S.rec[id]||{};const n=cardsSprint().filter(([,x])=>x.rec===id&&x.ini>HOJE&&x.estado==="prev").length;const V=VOLTA;abrir('<h2>Encerrar a recorrente?</h2><p><b>'+esc(r.t||"")+'</b></p><p class="ct">Ela para de gerar ações a partir de hoje'+(n?' e '+n+(n>1?" ocorrências futuras desta sprint saem":" ocorrência futura desta sprint sai")+' da grade':'')+'. O que já foi feito continua no histórico.</p><div class="bts"><button class="btn" data-a="fechar">Voltar</button><button class="btn pri no" data-a="recfim" data-id="'+id+'">Encerrar hoje</button></div>');VOLTA=V;return}
   case "recfim":{DB.set("rec",id,{ate:HOJE,fim:"data",ativo:false});cardsSprint().filter(([,x])=>x.rec===id&&x.ini>HOJE&&x.estado==="prev").forEach(([cid])=>DB.set("cards",cid,{apagado:true}));fechar();toast("Recorrente encerrada");if(VOLTA){const v=VOLTA;VOLTA=null;v()}return}
   case "recdel":{const r=S.rec[id];if(!r)return;const oc=Object.values(S.cards).filter(x=>x&&!x.apagado&&x.rec===id);const feitas=oc.filter(x=>x.estado==="conc").length;
@@ -3519,8 +3682,8 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     Object.entries(grupos).forEach(([nm,cs])=>{const cont={};cs.forEach(([,x])=>cont[x.dono]=(cont[x.dono]||0)+1);const dono=Object.entries(cont).sort((a,b)=>b[1]-a[1])[0][0];const pid="pj-"+nid();
       DB.set("projetos",pid,{nome:nm,tipo:"projeto",dono,cliente:null,etapas:[],marcos:[],etapa:0,ativo:true});cs.forEach(([cid])=>DB.set("cards",cid,{pj:pid}))});toast(Object.keys(grupos).length+" projetos criados");return}
   case "puxar":PUXA=PUXA===b.dataset.p?null:b.dataset.p;render();return;
-  case "puxarok":if(precisa()){DB.set("cards",id,{ini:HOJE,atualizado:Date.now()});logMov(id,c,"prev","prev","puxada pra hoje");toast("Puxada pra hoje.");render()}return;
-  case "novo":{const inp=b.closest(".foot").querySelector('[data-novo]');const t=inp&&inp.value.trim();if(!t)return;inp.value="";inp.blur();novoCard(alvo(inp,b.dataset.p),t);return}
+  case "puxarok":if(precisa()){DB.set("cards",id,{ini:HOJE,atualizado:Date.now()});logMov(id,c,"prev","prev","puxada pra hoje");toast("Puxada pra hoje.");render();if(MENU_ID===id&&!$("veu").hidden)setTimeout(()=>gMenu(id),60)}return;
+  case "novo":{const inp=b.closest(".foot").querySelector('[data-novo]');const t=inp?inp.value.trim():"";if(inp){inp.value="";inp.blur()}abreNovo(inp?alvo(inp,b.dataset.p):b.dataset.p,t);return}
   case "sortear":sortear();return;
   case "comecar":{if(GIRA)return;const s=dstate();if(!s.pres.length){toast("Ninguém presente.");return}setDaily({fase:"vez",vez:0,q:0,t0:s.inicio?s.t0:Date.now(),acc:s.inicio?s.acc:0,inicio:s.inicio||Date.now()});return}
   case "prox":{const s=dstate();if(s.q<2)setDaily({q:s.q+1});else if(s.vez<s.pres.length-1)setDaily({vez:s.vez+1,q:0});else setDaily({fase:"fim"});scrollTo({top:0,behavior:"smooth"});return}
@@ -3530,6 +3693,32 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "voltardaily":setDaily({fase:"vez"});return;
   case "resumo":{const t=resumoTexto();navigator.clipboard.writeText(t).then(()=>toast("Resumo copiado"),()=>abrir('<h2>Resumo</h2><pre>'+esc(t)+'</pre><div class="bts"><button class="btn" data-a="fechar">Fechar</button></div>'));return}
   case "fechar":fechar();return;
+  /* "Se repete?" na nova ação / na nova repetição: tocar de novo desmarca (volta a ser uma vez) */
+  case "rep":{const g=b.closest(".repg");if(!g)return;const nv=b.dataset.v===g.dataset.r?"":b.dataset.v;const naRec=!!$("rcT");
+    if(!naRec&&nv==="rec"){const tx=$("naT")?$("naT").value:"";const fr=$("naFr")?$("naFr").value:"";const cb=VOLTA;const d0=$("naD")?$("naD").value:"";const ps=[d0,...[...document.querySelectorAll("[data-nacom]:checked")].map(x=>x.value)].filter((x,i,a)=>x&&a.indexOf(x)===i);const e0=$("naE")?lerEsf("naE"):null;TROCA=true;gRec(null,null,{t:tx,fr,parts:ps,dur:e0});VOLTA=cb;if(VOLTA){const k=document.querySelector('.sheet .bts [data-a=fechar]');if(k)k.dataset.a="edcanc"}return}
+    if(naRec&&nv!=="rec"){const tx=$("rcT").value;const fr=$("rcFr")?$("rcFr").value:"";const cb=VOLTA;const u=ULT_ACAO||{p:MEU,o:{dest:"back"}};TROCA=true;gAcao(u.p,{...u.o,rep:nv,tipo:fr.startsWith("c:")?fr.slice(2):u.o.tipo});VOLTA=cb;if($("naT")){$("naT").value=tx;checaAcao($("naT"))}if(VOLTA){const k=document.querySelector('.sheet .bts [data-a=fechar]');if(k)k.dataset.a="edcanc"}return}
+    g.dataset.r=nv;g.querySelectorAll(".modob button").forEach(x=>{const on=x.dataset.v===nv;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});
+    const h=g.querySelector(".repH");if(h)h.textContent=nv==="per"?"Depois de Salvar, abre a tela para escolher os dias, o tempo de cada parcela e o horário.":nv?"":"Sem marcar nenhum, acontece uma vez.";esfParc("naE",nv==="per");ajustaJanela();return}
+  /* Editar: transformar a ação num compromisso que volta sempre */
+  case "virarec":{if(!precisa())return;if(!$("veu").hidden&&$("veu").dataset.sujo){toast("Salve ou cancele o que mudou nesta tela antes.");return}
+    /* já vem com o dia, o horário e a duração que ela tinha na agenda (a próxima vez marcada, ou a primeira) */
+    const B=bl(c).slice().sort(),b0=B.find(k=>k.slice(0,10)>=HOJE)||B[0];const pr={t:c.t,fr:frenteDe(c),parts:[c.dono,...(c.com||[])],dur:c.esf||1,conv:id};
+    if(b0){const [d,s]=pk(b0);const nD=B.filter(k=>k.slice(0,10)===d).length;pr.dow=dow(d);pr.slot=s;pr.dur=nD/2}
+    gRec(null,c.pj||null,pr);return}
+  /* "← Voltar": reabre a tela anterior (o menu é redesenhado com os dados de agora) */
+  case "voltar":{const p=PILHA.pop();if(!p){fechar();return}const v=$("veu");v.replaceChildren(p.el);v.dataset.sujo=p.sujo||"";const vb=v.querySelector('[data-a="voltar"]');if(vb&&!PILHA.length)vb.remove();if(p.menu&&S.cards[p.menu]){gMenu(p.menu,true)}else if(typeof ajustaJanela==="function")ajustaJanela();return}
+  /* menu: escolher estado/prioridade só marca; "Confirmar" aplica */
+  case "mpick":case "mpri":case "mdesf":{if(!precisa())return;if(MSEL.id!==id)MSEL={id,a:null,k:null,pri:null};
+    if(a==="mpick"){if(MSEL.k===b.dataset.k){MSEL.a=null;MSEL.k=null}else{MSEL.a=b.dataset.v;MSEL.k=b.dataset.k}}
+    else if(a==="mpri"){const v=+b.dataset.v;MSEL.pri=v===priDe(c)||MSEL.pri===v?null:v}
+    else MSEL={id,a:null,k:null,pri:null};
+    const tx=$("siN")?$("siN").value:"",ab=[...document.querySelectorAll("#veu details")].map(d=>d.open);gMenu(id,true);
+    if($("siN"))$("siN").value=tx;document.querySelectorAll("#veu details").forEach((d,i)=>{if(ab[i]&&!d.hasAttribute("open"))d.open=true});
+    const cf=document.querySelector('#veu [data-a="mconf"]');if(cf&&!cf.disabled)cf.focus({preventScroll:true});return}
+  case "mconf":{if(!precisa())return;const sel=MSEL.id===id?MSEL:{};MSEL={id:null,a:null,k:null,pri:null};
+    if(sel.pri&&sel.pri!==priDe(c)){DB.set("cards",id,{pri:sel.pri,pv:2,atualizado:Date.now()});PRSEL=null;if(!sel.a){render();toast("Prioridade: "+PRIS[sel.pri-1][1]+".");fechar();return}}
+    if(sel.a){const t=document.createElement("button");t.hidden=true;t.dataset.a=sel.a;t.dataset.id=id;$("veu").appendChild(t);t.click();t.remove()}
+    return}
   case "spnova":{const F=spFutura();if(!sprint()||!F||!ADMIN)return;b.disabled=true;const V=viradaOps(F[0]);
     gravaJunto(V.ops,S.cfg.sprint).then(()=>{fechar();REVSID=null;geraRec(F[0],F[1]);AVLUG=[];toast("Começou: "+spNome(F[1])+"."+(V.abertas?" "+V.abertas+" ações da anterior esperam decisão na Planning.":""),7000);render()}).catch(e=>{console.error(e);b.disabled=false;$("nsErr").textContent="Não gravou nada. Verifique a conexão e tente de novo."});return}
   case "zerarteste":abrir('<h2>Apagar o teste?</h2><p class="ct">Some tudo o que foi feito neste teste: sprint, ações, compromissos, projetos, daily e retro. O banco de verdade não muda.</p><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn or" data-a="zerarok">Apagar e recomeçar</button></div>');return;
@@ -3540,8 +3729,8 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
 function sortear(){if(!ADMIN||GIRA)return;const s=dstate();let k=0;GIRA=s.ordem;
   const iv=setInterval(()=>{GIRA=embaralha(GIRA,Math.random);render();if(++k>=14){clearInterval(iv);const fin=GIRA;GIRA=null;setDaily({ordem:fin,sorteado:true,vez:0,q:0})}},110)}
 document.addEventListener("keydown",e=>{const t=e.target;
-  if(e.key==="Enter"&&t.dataset&&t.dataset.novo){const v=t.value.trim();if(v){const q=alvo(t,t.dataset.novo);t.value="";t.blur();novoCard(q,v)}return}
-  if(e.key==="Enter"&&t.dataset&&t.dataset.feito){const v=t.value.trim();if(v){const q=alvo(t,t.dataset.feito);t.value="";t.blur();registraFeito(q,v)}return}
+  if(e.key==="Enter"&&t.dataset&&t.dataset.novo){e.preventDefault();const v=t.value.trim();const q=alvo(t,t.dataset.novo);t.value="";t.blur();abreNovo(q,v);return}
+  if(e.key==="Enter"&&t.dataset&&t.dataset.feito){e.preventDefault();const v=t.value.trim();const q=alvo(t,t.dataset.feito);t.value="";t.blur();abreFeito(q,v);return}
   if(e.key==="Enter"&&t.dataset&&t.dataset.rnovo){e.preventDefault();document.querySelector('[data-a="rnovo"][data-k="'+t.dataset.rnovo+'"]').click();return}
   if(e.key==="Escape"&&!$("veu").hidden){fecharSuave();return}
   /* Tab fica dentro do modal aberto */
@@ -3564,8 +3753,6 @@ document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches
 document.addEventListener("change",e=>{const t=e.target;
   if(t.matches&&t.matches("[data-revsp]")){REVSID=t.value||null;t.blur();render();return}
 
-  if(t.id==="naTp"&&t.value==="rec"){const tx=$("naT")?$("naT").value:"";const fr=$("naFr")?$("naFr").value:"";const cb=VOLTA;gRec(null,null,{t:tx,fr});VOLTA=cb;if(VOLTA){const c=document.querySelector('.sheet .bts [data-a=fechar]');if(c)c.dataset.a="edcanc"}return}
-  if(t.id==="rcTp"&&t.value==="unica"){const tx=$("rcT")?$("rcT").value:"";const fr=$("rcFr")?$("rcFr").value:"";const cb=VOLTA;const u=ULT_ACAO||{p:MEU,o:{dest:"back"}};gAcao(u.p,{...u.o,tipo:fr.startsWith("c:")?fr.slice(2):u.o.tipo});VOLTA=cb;if($("naT")){$("naT").value=tx;checaAcao($("naT"))}if(VOLTA){const c=document.querySelector('.sheet .bts [data-a=fechar]');if(c)c.dataset.a="edcanc"}return}
   if(t.id==="impArq"&&t.files&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);gImporta(j.dados||j)}catch(err){toast("Arquivo inválido: "+err.message)}t.value=""};fr.readAsText(t.files[0]);return}if(t.dataset&&t.dataset.rt&&t.dataset.rt.endsWith(":q")){const i=t.dataset.rt.split(":")[0];const d=document.querySelector('[data-rt="'+i+':dow"]'),o=document.querySelector('[data-rt="'+i+':oc"]');if(d)d.disabled=t.value==="dia";const di=document.querySelector('[data-rt="'+i+':datas"]');if(d)d.hidden=t.value==="datas";if(di){di.hidden=t.value!=="datas";if(!di.hidden)di.focus()}
     if(o){o.hidden=t.value==="datas";o.disabled=t.value!=="sprint"&&t.value!=="mes";[...o.options].forEach(op=>op.text=OCX[op.value]+(t.value==="mes"?" do mês":" da sprint"))}return}if(t.dataset&&t.dataset.etpde){$(t.dataset.etpde).innerHTML=etpOpts(t.value,"");$(t.dataset.etpde+"L").hidden=!etpsDe(t.value).length;return}if(t.dataset&&t.dataset.spf&&ADMIN){DB.set("sprints",S.cfg.sprint,{[t.dataset.spf]:t.value.trim()});toast("Salvo")}});
 /* arrastar entre colunas */
@@ -3735,12 +3922,56 @@ async function start(){
     if(ADMIN)makeQR();
     if(!iniciado){iniciado=true;if(ESPELHO)carregaEspelho();else assinar()}});
 }
+/* ===== pacote: o Firestore cobra por registro lido. Ações e movimentações (95% dos registros) ficam também num único documento compactado
+   (q2_config/pacote). Quem abre o quadro lê o pacote (1 leitura) e depois só o que mudou desde ele. Um organizador com o quadro aberto refaz o pacote.
+   Sem pacote, ou se ele falhar, o quadro lê tudo, como antes */
+const PAC={base:null,cru:{},mov:{},srv:0,em:0,cheio:"",n:0,t:null,modo:"",lidos:0,lidoEm:0},MOV0=()=>REF-86400000*20;
+/* até esta data, ainda pode haver aba aberta com a versão antiga, que grava sem a hora do servidor */
+const ANTIGA_ATE="2026-12-11";
+const ms=x=>x&&typeof x.toMillis==="function"?x.toMillis():+x||0;
+const semSrv=d=>{const {srv,...x}=d;return x};
+const gz=async(x,S0)=>new Uint8Array(await new Response(new Blob([x]).stream().pipeThrough(new S0("gzip"))).arrayBuffer());
+async function abrePacote(){if(typeof DecompressionStream==="undefined")return null;const s=await Promise.race([fs.doc(COL.cfg+"/pacote").get({source:"server"}),new Promise((_,n)=>setTimeout(()=>n(new Error("pacote demorou")),8000))]);PAC.lidos++;
+  if(!s.exists)return null;const p=s.data();PAC.lidoEm=ms(p.em);if(p.v!==1||!p.gz)return null;const D=JSON.parse(new TextDecoder().decode(await gz(p.gz.toUint8Array(),DecompressionStream)));if(!D.cards||!D.mov||Object.keys(D.cards).length!==p.nc)return null;
+  return {D,srv:+p.srv||0,em:ms(p.em),cheio:p.cheio||""}}
+function poeCards(){S.cards={...PAC.vis};render()}
+async function assinaGrandes(pronto,err){let P=null;try{P=await abrePacote()}catch(e){console.warn("pacote",e&&e.message)}
+  PAC.vis={};PAC.vmov={};
+  const lido=c=>{if(!c.doc.metadata.hasPendingWrites)PAC.lidos++};
+  /* gravação daqui que o servidor ainda não confirmou: vale o que já está na tela (o registro pode estar incompleto na memória do Firestore) */
+  const trata=sn=>{sn.docChanges().forEach(c=>{const id=c.doc.id;lido(c);
+      if(c.type==="removed"){const b=PAC.cru[id],x=b&&limpaDoc(id,semSrv(b));if(x)PAC.vis[id]=x;else delete PAC.vis[id];return}
+      const d=c.doc.data();if(c.doc.metadata.hasPendingWrites){const a=S.cards[id];if(a)PAC.vis[id]=a;else{const x=limpaDoc(id,semSrv(d));if(x)PAC.vis[id]=x}return}
+      const sv=ms(d.srv);if(sv>PAC.srv)PAC.srv=sv;PAC.cru[id]=d;PAC.n++;const x=limpaDoc(id,semSrv(d));if(x)PAC.vis[id]=x;else delete PAC.vis[id]})};
+  const trataM=sn=>{sn.docChanges().forEach(c=>{const id=c.doc.id;lido(c);if(c.type==="removed"){if(!PAC.mov[id])delete PAC.vmov[id];return}const x=limpaDoc(id,c.doc.data());if(x)PAC.vmov[id]=x;if(!c.doc.metadata.hasPendingWrites){if(!PAC.mov[id])PAC.n++;PAC.mov[id]=c.doc.data()}});S.mov={...PAC.vmov}};
+  if(!P){PAC.modo="tudo";let ok1=false;
+    fs.collection(COL.cards).onSnapshot(sn=>{trata(sn);poeCards();if(!sn.metadata.fromCache){CARR.cards=1;pronto();codificar();if(!ok1){ok1=true;PAC.completo=true}agendaPacote()}},err);
+    fs.collection(COL.mov).where("ts",">=",MOV0()).onSnapshot(sn=>{trataM(sn);if(!sn.metadata.fromCache){CARR.mov=1;agendaPacote()}render()},err);return}
+  PAC.modo="pacote";PAC.srv=P.srv;PAC.em=P.em;PAC.cheio=P.cheio;PAC.cru=P.D.cards;
+  Object.entries(P.D.cards).forEach(([id,d])=>{const x=limpaDoc(id,semSrv(d));if(x)PAC.vis[id]=x});
+  Object.entries(P.D.mov).forEach(([id,d])=>{if(d.ts<MOV0())return;PAC.mov[id]=d;const x=limpaDoc(id,d);if(x)PAC.vmov[id]=x});
+  const T=firebase.firestore.Timestamp.fromMillis(Math.max(0,P.srv-60000)),velha=HOJE<=ANTIGA_ATE;let falta=velha?2:1;const conta={};
+  const chega=k=>sn=>{trata(sn);if(!sn.metadata.fromCache&&!conta[k]){conta[k]=1;falta--}if(falta)return;poeCards();if(!sn.metadata.fromCache){CARR.cards=1;pronto();codificar();agendaPacote()}};
+  fs.collection(COL.cards).where("srv",">",T).onSnapshot(chega("srv"),err);
+  if(velha)fs.collection(COL.cards).where("atualizado",">",P.em-3600000).onSnapshot(chega("at"),err);
+  fs.collection(COL.mov).where("ts",">",Math.max(MOV0(),P.em-1800000)).onSnapshot(sn=>{trataM(sn);if(!sn.metadata.fromCache)CARR.mov=1;agendaPacote();render()},err)}
+/* refaz o pacote: quando não existe, quando muita coisa mudou desde o último ou uma vez por dia (aí relendo todas as ações, por garantia) */
+function agendaPacote(){if(!ADMIN||LEITURA||PAC.t||typeof CompressionStream==="undefined"||!CARR.cards||!CARR.mov)return;const dia=PAC.cheio!==diaReal();if(!(PAC.modo==="tudo"&&!PAC.em)&&!dia&&PAC.n<40)return;
+  PAC.t=setTimeout(()=>fazPacote().catch(e=>console.warn("pacote",e&&(e.code||e.message))).finally(()=>{setTimeout(()=>{PAC.t=null;agendaPacote()},120000)}),3000+Math.random()*12000)}
+async function fazPacote(){if(FILA)return;const ref=fs.doc(COL.cfg+"/pacote"),hj=diaReal();let cru=PAC.cru,cheio=PAC.cheio;
+  const at=await ref.get({source:"server"});PAC.lidos++;const em=at.exists?ms(at.data().em):0;
+  /* outro organizador já refez: o meu "o que mudou" recomeça do dele */
+  if(em>Math.max(PAC.em,PAC.lidoEm||0)&&at.data().cheio===hj){PAC.em=em;PAC.cheio=hj;PAC.n=0;return}
+  if(cheio!==hj){if(!PAC.completo){const s=await fs.collection(COL.cards).get({source:"server"});PAC.lidos+=s.size;if(s.docs.some(d=>d.metadata.hasPendingWrites))return;cru={};s.docs.forEach(d=>{cru[d.id]=d.data()});PAC.cru=cru;PAC.vis={};s.docs.forEach(d=>{const x=limpaDoc(d.id,semSrv(d.data()));if(x)PAC.vis[d.id]=x;const v=ms(d.data().srv);if(v>PAC.srv)PAC.srv=v});poeCards()}cheio=hj}PAC.completo=false;
+  const srv=PAC.srv,n0=PAC.n,cards={},mov={};Object.entries(cru).forEach(([id,d])=>{cards[id]=semSrv(d)});Object.entries(PAC.mov).forEach(([id,d])=>{if(d.ts>=MOV0())mov[id]=d});
+  const z=await gz(new TextEncoder().encode(JSON.stringify({cards,mov})),CompressionStream);if(z.length>950000){console.warn("pacote grande demais",z.length);return}
+  await fs.runTransaction(async t=>{const x=await t.get(ref);if((x.exists?ms(x.data().em):0)!==em)throw new Error("outro organizador refez");t.set(ref,{v:1,gz:firebase.firestore.Blob.fromUint8Array(z),nc:Object.keys(cards).length,nm:Object.keys(mov).length,srv,cheio,por:QUEM,em:firebase.firestore.FieldValue.serverTimestamp()})});
+  PAC.em=Date.now();PAC.cheio=cheio;PAC.n-=n0;PAC.tam=z.length}
 function assinar(){PRONTO=true;let ok=false;const tarde=setTimeout(()=>{if(!ok)setSync("O quadro não respondeu ainda","warn")},10000);
   const pronto=()=>{if(!ok){ok=true;clearTimeout(tarde);setSync("Ao vivo","ok")}};
   const err=e=>{clearTimeout(tarde);console.error(e);if(e&&e.code==="permission-denied")gate("Seu acesso terminou. Entre de novo ou escaneie o QR.");else setSync("Conexão caiu: recarregue","warn")};
   /* projeto próprio do v2: não existe board/equipe (era do quadro antigo); a equipe vem só de q2_pessoas */S.pessoasBase=S.pessoasBase||[];
-  fs.collection(COL.cards).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S.cards=o;render();if(!sn.metadata.fromCache){CARR.cards=1;pronto();codificar()}},err);
-  fs.collection(COL.mov).where("ts",">=",REF-86400000*20).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S.mov=o;if(!sn.metadata.fromCache)CARR.mov=1;render()},err);
+  assinaGrandes(pronto,err);
   fs.collection(COL.sprints).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=limpaDoc(d.id,d.data());if(x)o[d.id]=x});S.sprints=o;if(!sn.metadata.fromCache)CARR.sprints=1;render()},err);
   fs.doc(COL.cfg+"/geral").onSnapshot(sn=>{S.cfg=sn.exists?limpaV(sn.data(),false):{};render()},err);
   fs.doc(COL.daily+"/"+HOJE).onSnapshot(sn=>{S.daily=sn.exists?limpaV(sn.data(),false):null;render()},err);

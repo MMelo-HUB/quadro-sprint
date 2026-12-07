@@ -161,6 +161,10 @@ details.rbk>summary b{color:var(--blue2);font-size:1.05em;margin-right:.3em}deta
 @keyframes rszpisca{0%,70%{opacity:.8}100%{opacity:0}}@media (hover:none){.rsz{display:none}}
 .trbt{display:flex;flex-wrap:wrap;gap:.4em;align-items:center;padding:.3em 0}.trbt .ct{width:100%;font-size:.8em}
 .rszov{position:fixed;z-index:98;pointer-events:none;border:2px dashed var(--blue);background:rgba(37,99,235,.10);border-radius:8px;display:flex;align-items:flex-end;justify-content:center;font-weight:800;color:var(--blue2);font-size:.8em;padding-bottom:2px}body.rszando{cursor:ns-resize;user-select:none}
+.dvsel{display:flex;flex-wrap:wrap;align-items:center;gap:.3em;margin:0 0 .45em}.dvsel>span{font-size:.8em;font-weight:700;color:var(--muted,#64748b)}.dvsel>small{font-size:.78em;color:var(--muted,#64748b);margin-left:.3em}
+.dvsel button{font:inherit;font-size:.8em;font-weight:700;padding:.25em .75em;border-radius:999px;border:1px solid var(--line,#cbd5e1);background:var(--paper,#fff);color:inherit;cursor:pointer}.dvsel button.on{background:var(--blue,#2563eb);border-color:var(--blue,#2563eb);color:#fff}
+/* enquanto estica além do previsto: "Precisa de mais tempo?" no canto superior esquerdo, "+X" no inferior direito; se não couber, o "+X" fica e a pergunta é cortada */
+.rszov>.rszx{position:absolute;left:-2px;right:-2px;bottom:-2px;border:2px dashed #ea580c;border-radius:0 0 8px 8px;background:#fff3e8;color:#9a3412;display:flex;align-items:flex-start;justify-content:space-between;gap:.35em;padding:.15em .35em;text-align:left;line-height:1.1;overflow:hidden;font-size:.95em}.rszov>.rszx b{font-weight:700;flex:1 1 auto;min-width:0;max-height:100%;overflow:hidden;overflow-wrap:anywhere}.rszov>.rszx span{font-weight:800;flex:none;white-space:nowrap;align-self:flex-end}
 .grade td.fora{background:repeating-linear-gradient(135deg,rgba(100,116,139,.07) 0 6px,transparent 6px 12px);cursor:not-allowed}
 .grade th.t small.thora{display:block;font-weight:600;color:var(--muted);font-size:max(10px,.75em);white-space:nowrap}.grade th.t .tmin{display:block;margin:.2em auto 0;border:1px solid var(--line);background:var(--paper);border-radius:6px;width:22px;line-height:1.1;color:var(--muted);cursor:pointer}
 tr.tfech td{padding:2px}.tbar{width:100%;border:1px dashed var(--line);background:var(--bg);border-radius:8px;padding:.25em .6em;text-align:left;font-size:.8em;font-weight:700;color:var(--muted);cursor:pointer}.tbar:hover{border-color:var(--blue);color:var(--blue2)}
@@ -1475,7 +1479,11 @@ const concMeias=c=>c&&c.estado==="conc"&&!c.per?Math.max(0,Math.round((+c.hreal|
 const passou=k=>{const [d,q]=pk(k);return d<HOJE||(d===HOJE&&slotMin(q)+30<=agoraMin())};
 const meiasFalta=c=>c.per?perFaltaN(c):!+c.esf?(bl(c).length||c.hreal?0:1):Math.max(0,Math.ceil(+c.esf*2-.01)-meiasCob(c));
 /* ao tirar ou encurtar, a ação guarda o tempo que tinha na agenda (a sem esforço, ou com mais agenda do que esforço, perdia esse tempo) */
-const guardaEsf=c=>{const h=hrsDe(c);return !c.per&&bl(c).length&&h>(+c.esf||0)?{esf:h}:{}};
+/* esforço previsto na planning: nunca é sobrescrito ao esticar na grade; se o esforço for aumentado por dividir/tirar da grade, o previsto fica em esfP */
+const esfPlan=c=>+(c.esfP!=null?c.esfP:c.esf)||0;
+const guardaEsf=c=>{const h=hrsDe(c);return !c.per&&bl(c).length&&h>(+c.esf||0)?{esf:h,esfP:esfPlan(c)}:{}};
+/* meias horas na grade além do esforço previsto (as últimas, em ordem de horário) */
+function excK(c){if(!c||c.per)return null;const P=Math.ceil(esfPlan(c)*2-.01);if(!P)return null;const b=blN(bl(c));return b.length>P?new Set(b.slice(P)):null}
 const hrs=a=>r2(a.reduce((t,[,c])=>t+hrsDe(c),0));
 /* tempo que a ação ocupa de verdade: concluída vale o que foi registrado; em aberto, o previsto (ou o registrado, se já passou dele) */
 const usoH=c=>{const h=+c.hreal||0;if(c.estado==="conc")return h||hrsDe(c);if(c.per)return r2(perFeitoH(c)+perRestoH(c));return Math.max(hrsDe(c),h)};
@@ -1706,9 +1714,18 @@ const fixosDe=y=>y&&y.k!=="card"?[y,...(y.co||[])]:[];
 /* divide a largura do turno entre o que se cruza no horário: cada coisa numa faixa, sem uma cobrir a outra */
 function faixas(m,d,t0,tl){const I=[];let ant={};for(let s=0;s<tl;s++){const y=m[kk(d,t0+s)],at={};if(y)[...fixosDe(y),...(y.xs||[])].forEach(o=>{const i=ant[o.id];if(i)i.n++;else I.push(at[o.id]={id:o.id,s,n:1});if(i)at[o.id]=i});ant=at}
   const M={};let G=[],fim=0,L=[];const fecha=()=>{G.forEach(i=>{i.sh=L.length;M[i.id+"@"+i.s]=i});G=[];L=[]};I.forEach(i=>{if(i.s>=fim){fecha();fim=0}let f=L.findIndex(e=>e<=i.s);if(f<0)f=L.length;L[f]=i.s+i.n;i.lane=f;fim=Math.max(fim,i.s+i.n);G.push(i)});fecha();return M}
-function gradeHtml(p){GRADEP=p;const JG=janela();if(SEL&&S.cards[SEL]&&!ehDe(S.cards[SEL],p))SEL=null;const dias=diasSp();const m=ocup(p);const mk=ritoMarcas(p);const usados=new Map();
+/* visualização da grade (escolha de cada um, guardada no aparelho): a sprint inteira (padrão), 3 dias a partir de hoje ou esta semana */
+let DV="sprint";try{DV=localStorage.getItem("q2-dv")||"sprint"}catch(e){}
+const DVS=[["sprint","Sprint inteira"],["3d","3 dias"],["sem","Esta semana"]];
+const segDe=d=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+function diasVista(){const ds=diasSp();if(DV==="sprint"||!ds.length)return ds;let i=ds.findIndex(d=>d>=HOJE);
+  if(DV==="3d"){if(i<0)i=Math.max(0,ds.length-3);return ds.slice(i,i+3)}
+  const ref=i<0?ds[ds.length-1]:ds[i],s=segDe(ref);return ds.filter(d=>segDe(d)===s)}
+function gradeHtml(p){GRADEP=p;const JG=janela();if(SEL&&S.cards[SEL]&&!ehDe(S.cards[SEL],p))SEL=null;const dias=diasVista();const m=ocup(p);const mk=ritoMarcas(p);const usados=new Map();
   const item=(cls,s,n,attrs,inner,css)=>'<div class="gi '+cls+' n'+Math.min(n,3)+'" style="--s:'+s+';--n:'+n+';'+geoMeia(s,n)+(css||"")+'" '+attrs+'>'+inner+'</div>';
-  let h='<div class="gw"><table class="grade"><thead><tr><th class="t"></th>'+dias.map(d=>'<th class="'+(d===HOJE?"hoje":"")+'">'+SEM[dow(d)]+'<br>'+dm(d)+(d===HOJE?'<small class="faltah">'+faltaDia()+'</small>':'')+'</th>').join("")+'</tr></thead><tbody>';
+  const ds0=diasSp(),fora=DV!=="sprint"&&ds0.length&&dias.length<ds0.length?ds0.length-dias.length:0;
+  let h='<div class="dvsel" role="group" aria-label="Visualização da agenda"><span>Ver:</span>'+DVS.map(([k,t])=>'<button type="button" data-dv="'+k+'"'+(DV===k?' class="on" aria-pressed="true"':' aria-pressed="false"')+(k==="3d"?' title="Hoje e os 2 próximos dias úteis da sprint"':k==="sem"?' title="Os dias desta semana dentro da sprint"':' title="Todos os dias da sprint (padrão)"')+'>'+t+'</button>').join("")+(fora?'<small>'+dm(dias[0])+(dias.length>1?' a '+dm(dias[dias.length-1]):'')+' · '+fora+(fora>1?" dias da sprint fora da vista":" dia da sprint fora da vista")+'</small>':'')+'</div>';
+  h+='<div class="gw"><table class="grade"><thead><tr><th class="t"></th>'+dias.map(d=>'<th class="'+(d===HOJE?"hoje":"")+'">'+SEM[dow(d)]+'<br>'+dm(d)+(d===HOJE?'<small class="faltah">'+faltaDia()+'</small>':'')+'</th>').join("")+'</tr></thead><tbody>';
   /* minimizar: passar o mouse num horário mostra ▲ (esconde o que vem antes dele) e ▼ (esconde dele até o fim do dia) */
   const VI=visDe(p),va=VI.a,vz=VI.z,pe=esc(p);
   const barra=(i0,i1,lado)=>{const ids=new Set();dias.forEach(d=>{for(let j=i0;j<i1;j++){const v=m[kk(d,j)];if(v&&v.k!=="rito")ids.add(v.id)}});return '<tr class="tfech"><td colspan="'+(dias.length+1)+'"><button class="tbar" data-vis="'+pe+'|'+lado+'">'+(lado==="a"?"▴":"▾")+' '+slotHora(i0)+' às '+fimHora(i1)+' minimizado'+(ids.size?' · '+ids.size+(ids.size>1?" itens":" item")+' aqui':'')+' · clique para mostrar</button></td></tr>'};
@@ -1735,10 +1752,11 @@ function gradeHtml(p){GRADEP=p;const JG=janela();if(SEL&&S.cards[SEL]&&!ehDe(S.c
           (v.xs||[]).forEach(xx=>{const em=q=>{if(q<0||q>=NPT)return false;const y=m[kk(d,q)];return !!(y&&(y.xs||[]).some(z=>z.id===xx.id))};if(s&&em(pt-1))return;let n=1;while(pt+n<t0+tl&&em(pt+n))n++;
           /* o bloco pode atravessar turnos: na tela vira um pedaço por turno, mas arrastar e esticar valem para o bloco inteiro */let r0=pt;while(em(r0-1))r0--;let rn=pt+n-r0;while(em(r0+rn))rn++;const ult=r0+rn===pt+n,rk=kk(d,r0);
           /* quem divide a meia hora fica lado a lado */const {sh,lane}=FX[xx.id+"@"+s];let chq=false;for(let q=0;q<n;q++){const y=m[kk(d,pt+q)],X=y.xs,o=fixosDe(y).length;if(o||X.reduce((t,z)=>t+(concLivre(z.id,kk(d,pt+q))?0:z.min),0)>30)chq=true;}
-          const c=S.cards[xx.id]||{};const MB=minsBl(c);let mt=0;for(let q=0;q<rn;q++)mt+=MB.get(kk(d,r0+q))||0;const dur=fhr(mt/60);const fk=frenteK(c),corF=corMinha(p,"frentes",fk)||corFrente(c),cor=corMinha(p,"acoes",acaoK(xx.id,c))||corF;usados.set(projNome(c).split(" › ")[0]||"Sem frente",[corF,fk,corFrente(c)]);
+          const c=S.cards[xx.id]||{};const MB=minsBl(c);let mt=0;for(let q=0;q<rn;q++)mt+=MB.get(kk(d,r0+q))||0;const dur=fhr(mt/60);
+          /* o tempo além do previsto só aparece enquanto se estica o bloco; depois de soltar, o bloco fica normal */const exT="",exH="";const fk=frenteK(c),corF=corMinha(p,"frentes",fk)||corFrente(c),cor=corMinha(p,"acoes",acaoK(xx.id,c))||corF;usados.set(projNome(c).split(" › ")[0]||"Sem frente",[corF,fk,corFrente(c)]);
           x+=item("gcard"+(sh>1?" gdiv":"")+(chq&&(S.cards[xx.id]||{}).estado!=="conc"?" gchq":"")+(SEL===xx.id?" sel":"")+(RECEM&&RECEM.id===xx.id&&Date.now()-RECEM.t<5000?" recem":"")+(c.estado==="conc"?" gconc":""),s,n,
-            'data-k="'+k+'" data-n="'+rn+'" data-po="'+(pt-r0)+'" data-pn="'+n+'"'+(ult?' data-ult="1"':'')+' data-gk="'+rk+'" data-gid="'+xx.id+'"'+(podeMexer(c)?' data-drag="1"':'')+' title="'+esc(c.t+" · "+slotHora(r0)+" · "+dur+" · "+(projNome(c)||"sem frente")+" · "+EST[c.estado])+'"',
-            '<b>'+(c.estado==="conc"||(c.per&&(c.feitos||{})[d])?"✓ ":"")+esc(c.t)+'</b><small>'+slotHora(r0)+' · '+dur+(projNome(c)?' · '+esc(projNome(c)):'')+'</small>'+(podeMexer(c)&&c.estado!=="conc"&&ult?'<i class="rsz" title="Arraste pra aumentar ou diminuir"></i>':''),';--c:'+cor+(sh>1?';left:'+(lane/sh*100)+'%;right:'+((sh-1-lane)/sh*100)+'%':''))})}
+            'data-k="'+k+'" data-n="'+rn+'" data-po="'+(pt-r0)+'" data-pn="'+n+'"'+(ult?' data-ult="1"':'')+' data-gk="'+rk+'" data-gid="'+xx.id+'"'+(podeMexer(c)?' data-drag="1"':'')+' title="'+esc(c.t+" · "+slotHora(r0)+" · "+dur+" · "+(projNome(c)||"sem frente")+" · "+EST[c.estado]+(exT?" · "+exT:""))+'"',
+            exH+'<b>'+(c.estado==="conc"||(c.per&&(c.feitos||{})[d])?"✓ ":"")+esc(c.t)+'</b><small>'+slotHora(r0)+' · '+dur+(projNome(c)?' · '+esc(projNome(c)):'')+'</small>'+(podeMexer(c)&&c.estado!=="conc"&&ult?'<i class="rsz" title="Arraste pra aumentar ou diminuir"></i>':''),';--c:'+cor+(sh>1?';left:'+(lane/sh*100)+'%;right:'+((sh-1-lane)/sh*100)+'%':''))})}
         for(let s=0;s<tl;s++)(mk[kk(d,t0+s)]||[]).forEach(z=>{x+='<span class="mk" data-rito="'+z.i+'" data-dia="'+z.dia+'" style="--s:'+(s+z.o)+';--d:'+z.d+'" title="'+esc(z.t)+'"><span>'+esc(z.t)+'</span></span>'});
         return '<td class="tcol"><div class="tc" data-k="'+kk(d,t0)+'" data-n="'+tl+'" style="--nh:'+nh+'">'+x+(d===HOJE?linhaAgora(t0,tl):'')+'</div></td>'}).join("")+'</tr>'}
   if(vz<NPT)h+=barra(vz,NPT,"z");
@@ -1833,20 +1851,25 @@ let ARRASTOU=false;
     moveTrecho(d.id,d.de,d.n,d.para)};
   document.addEventListener("pointerup",fim);document.addEventListener("pointercancel",fim)})();
 /* quanto um bloco pode crescer: até o fim do turno, sem invadir, usando o que falta encaixar */
-function limTrecho(id,d,p0,n0){const c=S.cards[id],ps=grupoDe(c),m=ocupMin(ps,id),antes=bl(c);const fimT=NPT;let livre=n0,nb=[...antes],p=p0+n0;for(;p<fimT;p++){const k=kk(d,p);if(nb.includes(k)||!cabeBl(c,antes,[...nb,k],m))break;nb.push(k);livre++}const falta=meiasFalta(c);return {pq:porque(c,id,ps,nb,d,{nb,pt:p,fim:p>=fimT}),maxN:Math.max(n0,Math.min(livre,n0+falta)),falta,livre}}
+function limTrecho(id,d,p0,n0){const c=S.cards[id],ps=grupoDe(c),m=ocupMin(ps,id),antes=bl(c);const fimT=NPT;let livre=n0,nb=[...antes],p=p0+n0;for(;p<fimT;p++){const k=kk(d,p);if(nb.includes(k)||!cabeBl(c,antes,[...nb,k],m))break;nb.push(k);livre++}const falta=meiasFalta(c);return {pq:porque(c,id,ps,nb,d,{nb,pt:p,fim:p>=fimT}),maxN:Math.max(n0,c.per?Math.min(livre,n0+falta):livre),falta,livre}}
 function aplicaTrecho(id,d,p0,n0,n,msg){const c=S.cards[id];const velho=new Set(Array.from({length:n0},(_,j)=>kk(d,p0+j)));const nb=bl(c).filter(b=>!velho.has(b));for(let j=0;j<n;j++)nb.push(kk(d,p0+j));
-  const G=n<n0?guardaEsf(c):{};emGrupo(id,n>n0?"Aumentar o tempo na agenda":"Diminuir o tempo na agenda",()=>{salvaBlocos(id,nb,G);RECEM={id,t:Date.now()};render();if(msg)toast(msg)},p=>separa(id,p,{blocos:blN(nb),...G}))}
+  const G={};emGrupo(id,n>n0?"Aumentar o tempo na agenda":"Diminuir o tempo na agenda",()=>{salvaBlocos(id,nb,G);RECEM={id,t:Date.now()};render();if(msg)toast(msg)},p=>separa(id,p,{blocos:blN(nb),...G}))}
 let RECEM=null;
 /* alça do bloco: puxar pra baixo aumenta (até o fim do turno, sem invadir, usando o que falta encaixar); pra cima diminui (volta pra "falta encaixar") */
 (function(){let R=null;
   document.addEventListener("pointerdown",e=>{const h=e.target.closest(".rsz");if(!h||e.button>0)return;
+    /* se um arraste anterior não recebeu o "soltar" (mouse solto fora da janela), descarta o contorno dele */if(R){R.ov.remove();R=null;document.body.classList.remove("rszando")}
     const rt=h.closest(".grade .grito[data-rito]");if(rt){if(!ADMIN)return;e.preventDefault();e.stopPropagation();const n0=+rt.dataset.n||1,[d,p0]=pk(rt.dataset.gk),r=rt.getBoundingClientRect(),tc0=rt.closest(".tc");
       R={rito:+rt.dataset.rito,d,p0,n0,n:n0,po:0,maxN:NPT-p0,falta:1,pq:"",rowH:tc0?tc0.getBoundingClientRect().height/(+tc0.dataset.n||8):r.height/n0,r,ov:document.createElement("div")};R.ov.className="rszov";document.body.appendChild(R.ov);desenha();document.body.classList.add("rszando");return}
     const td=h.closest(".grade [data-gid]");if(!td)return;e.preventDefault();e.stopPropagation();
     const id=td.dataset.gid,c=S.cards[id];if(!c||!podeMexer(c))return;const n0=+td.dataset.n||1;const [d,p0]=pk(td.dataset.gk);
     const {maxN,falta,livre,pq}=limTrecho(id,d,p0,n0);
     const r=td.getBoundingClientRect(),po=+td.dataset.po||0,tc0=td.closest(".tc");R={id,c,d,p0,n0,n:n0,po,maxN,falta,livre,pq,rowH:(tc0?tc0.getBoundingClientRect().height/(+tc0.dataset.n||8):r.height/n0),r,ov:document.createElement("div")};R.ov.className="rszov";document.body.appendChild(R.ov);desenha();document.body.classList.add("rszando")},true);
-  const desenha=()=>{const o=R.ov;o.style.left=R.r.left+"px";o.style.top=R.r.top+"px";o.style.width=R.r.width+"px";const yz=yDe(R.d,R.p0+R.n);o.style.height=Math.max(R.rowH/2,yz!=null?yz-R.r.top:R.rowH*(R.n-R.po))+"px";o.textContent=hx(R.n)};
+  const desenha=()=>{const o=R.ov;o.style.left=R.r.left+"px";o.style.top=R.r.top+"px";o.style.width=R.r.width+"px";const yz=yDe(R.d,R.p0+R.n);o.style.height=Math.max(R.rowH/2,yz!=null?yz-R.r.top:R.rowH*(R.n-R.po))+"px";
+    /* só a parte além do previsto fica laranja, com a pergunta; o resto continua como antes */const ex=Math.min(excDe(R),R.n);o.classList.toggle("exc",ex>0);
+    if(ex>0){const yx=yDe(R.d,R.p0+R.n-ex),tp=Math.max(0,yx!=null?yx-R.r.top:R.rowH*(R.n-ex-R.po));o.innerHTML='<i class="rszx" style="top:'+tp+'px"><b>Precisa de mais tempo?</b><span>+'+hx(ex)+'</span></i>'}else o.textContent=hx(R.n)};
+  /* quantas meias horas o card fica além do esforço previsto se soltar agora */
+  const excDe=x=>{if(!x.c||x.c.per)return 0;const P=Math.ceil(esfPlan(x.c)*2-.01);return P?Math.max(0,bl(x.c).length-x.n0+x.n-P):0};
   /* em que meia hora (com fração) do dia está a altura y, atravessando os turnos */
   const posY=(d,y)=>{const T=[...document.querySelectorAll(".grade .tc")].filter(x=>pk(x.dataset.k)[0]===d);let p=null;for(const tc of T){const a=tc.getBoundingClientRect(),t0=pk(tc.dataset.k)[1],L=+tc.dataset.n||8;if(y<a.top){if(p==null)p=t0;break}p=y>a.bottom?t0+L:t0+(y-a.top)/a.height*L}return p};
   const yDe=(d,p)=>{for(const tc of document.querySelectorAll(".grade .tc")){const [td,t0]=pk(tc.dataset.k),L=+tc.dataset.n||8;if(td===d&&p>t0&&p<=t0+L){const a=tc.getBoundingClientRect();return a.top+(p-t0)/L*a.height}}return null};
@@ -1855,8 +1878,9 @@ let RECEM=null;
     R.r=document.querySelector('.grade [data-gid="'+R.id+'"][data-gk="'+kk(R.d,R.p0)+'"][data-ult]')?.getBoundingClientRect()||R.r});
   const fim=e=>{if(!R)return;const x=R;R=null;x.ov.remove();document.body.classList.remove("rszando");ARRASTOU=true;setTimeout(()=>ARRASTOU=false,50);
     if(x.rito!=null){if(x.n!==x.n0){const r=ritos()[x.rito];if(r){const rd=ritoNoDia(r,x.d);ritoPede(x.rito,x.d,rd.hora,Math.max(5,slotMin(x.p0+x.n)-hmin(rd.hora)))}}return}
-    if(x.n===x.n0){R=x;const alvo=nDe(e.clientY);R=null;if(alvo>x.n0)toast(x.falta?"Não cabe mais aqui. "+x.pq:"Não há mais horas pra encaixar. Pra aumentar, mude o esforço em Editar.");return}
-    aplicaTrecho(x.id,x.d,x.p0,x.n0,x.n,x.n<x.n0?hx(x.n0-x.n)+" voltou pra encaixar: arraste pra outro lugar.":"Agora com "+hx(x.n)+" aqui.")};
+    if(x.n===x.n0){R=x;const alvo=nDe(e.clientY);R=null;if(alvo>x.n0)toast(x.c.per&&!x.falta?"Não há mais horas pra encaixar. Pra aumentar, mude o esforço em Editar.":"Não cabe mais aqui. "+x.pq);return}
+    const ex=excDe(x),ex0=excDe({...x,n:x.n0}),P=esfPlan(x.c);
+    aplicaTrecho(x.id,x.d,x.p0,x.n0,x.n,ex>0&&x.n>x.n0?"Agora com "+hx(x.n)+" aqui (+"+hx(ex)+"). O previsto ("+fhr(P)+") fica guardado.":x.n<x.n0?(ex0>0?(ex>0?"Agora com "+hx(x.n)+" aqui (+"+hx(ex)+").":"De volta ao previsto ("+fhr(P)+").")+(x.n0-x.n>ex0-ex?" "+hx(x.n0-x.n-(ex0-ex))+" voltou pra encaixar.":""):hx(x.n0-x.n)+" voltou pra encaixar: arraste pra outro lugar."):"Agora com "+hx(x.n)+" aqui.")};
   document.addEventListener("pointerup",fim);document.addEventListener("pointercancel",fim)})();
 /* arrastar do Sprint Backlog direto pra grade (um clique continua selecionando) */
 (function(){let D=null;
@@ -1912,7 +1936,7 @@ function sprintBk(p,pode){const L=cardsSprint().filter(([,c])=>ehDe(c,p)&&(!c.re
   const PRC={1:"urg",2:"imp",3:"med"};
   const linha=([id,c])=>{const k=pjDoCard(c)||"__sem";const esf=+c.esf||0,G=gradeDe(c),feito=Math.max(+c.hreal||0,[...minsBl(c)].reduce((t,[k,m])=>t+(k.slice(0,10)<HOJE?m:0),0)/60),falta=meiasFalta(c)>0?(faltaH(c)||.25):0,futH=[...minsBl(c)].reduce((t,[k,m])=>t+(k.slice(0,10)>=HOJE?m:0),0)/60;const conc=c.estado==="conc";const pr=priDe(c);
     const cm=conc?concMeias(c):0;
-    const grade=conc?(cm?"toque para marcar no calendário quando foi feita (até "+hx(cm)+")":""):c.per?(n=>n+" de "+perDias(c).length+" vezes · "+fhr(perFeitoH(c))+" de "+fhr(esf)+""+(falta?" · falta encaixar "+fhr(falta):" · tudo encaixado"))(perFeitas(c)):[!esf?"esforço a definir":"",feito?fhr(feito)+" feitas":"",G.fut?"na grade "+fhr(futH)+"":"",esf?(falta?"falta encaixar "+fhr(falta)+"":"tudo encaixado"):""].filter(Boolean).join(" · ");
+    const grade=conc?(cm?"toque para marcar no calendário quando foi feita (até "+hx(cm)+")":""):c.per?(n=>n+" de "+perDias(c).length+" vezes · "+fhr(perFeitoH(c))+" de "+fhr(esf)+""+(falta?" · falta encaixar "+fhr(falta):" · tudo encaixado"))(perFeitas(c)):[!esf?"esforço a definir":"",feito?fhr(feito)+" feitas":"",G.fut?"na grade "+fhr(futH)+"":"",esf?(falta?"falta encaixar "+fhr(falta)+"":"tudo encaixado"):"",(x=>x?"previsto "+fhr(esfPlan(c))+", +"+hx(x.size)+" na grade":"")(excK(c))].filter(Boolean).join(" · ");
     const sel=(conc?cm>0:falta>0)&&pode&&podeMexer(c);const tag=sel?'button data-sel="'+id+'"':'span';
     return '<div class="sbi'+(conc?' conc':'')+(SEL===id?' on':'')+'"><'+tag+' class="sbm">'+(pr<4?'<span class="prt '+PRC[pr]+'">'+PRIS[pr-1][1]+'</span>':'')+
       '<span class="sbt">'+esc(c.t)+'</span><small>'+[c.rec?"recorrente"+(c.ini?" de "+fDia(c.ini):""):"",c.dono!==p?"de "+nome(c.dono):"",STATX[statusDe(c)],c.fim?(c.fim<HOJE&&!conc?"⚠ prazo vencido "+dm(c.fim):"prazo "+dm(c.fim)):"",grade].filter(Boolean).map(esc).join(" · ")+'</small></'+(sel?'button':'span')+'>'+
@@ -3373,6 +3397,7 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(PEND)render()},50));
 
 /* ================= cliques ================= */
 document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
+  const dvb=e.target.closest("[data-dv]");if(dvb){DV=dvb.dataset.dv;try{localStorage.setItem("q2-dv",DV)}catch(er){}render();return}
   const vb=e.target.closest("[data-vis]");if(vb){const [pp,o,q]=vb.dataset.vis.split("|"),V=visDe(pp);if(o==="a")V.a=0;else if(o==="z")V.z=NPT;else if(o==="cima")V.a=+q;else if(o==="baixo")V.z=+q;if(V.a>=V.z)return;VIS[pp]=V;try{localStorage.setItem("q2-vis",JSON.stringify(VIS))}catch(er){}render();return}
   const tb=e.target.closest("[data-tab]");if(tb){if(PLVOLTA){MEU=PLVOLTA.meu;PLVOLTA=null}const mudou=TAB!==tb.dataset.tab;TAB=tb.dataset.tab;try{localStorage.setItem("q2-tab",TAB);history.replaceState(null,"","#"+TAB)}catch(er){}render();if(mudou)scrollTo(0,0);return}
   const eu=e.target.closest("[data-eu]");if(eu){MEU=eu.dataset.eu||null;try{MEU?localStorage.setItem("q2-eu",MEU):localStorage.removeItem("q2-eu")}catch(er){}render();scrollTo(0,0);return}

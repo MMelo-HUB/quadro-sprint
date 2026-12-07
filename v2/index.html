@@ -557,7 +557,7 @@ table.disp tr.ok td:first-child b::after{content:" ✓";color:#1e7a45}table.disp
 .grade th.t{position:relative;padding:0 .2em}.grade th.t .tlab{position:absolute;top:0;right:.2em;z-index:2}.grade th.t .th2{position:absolute;right:.2em;top:calc(var(--i) * 100% / var(--nh,4) + 2px)}
 .grade td.tcol{padding:0;background:none;border:0;cursor:default;overflow:visible}
 .grade .tc{--H:4.4em;--G:4px;position:relative;height:calc(var(--H) * var(--nh,4) + var(--G) * (var(--nh,4) - 1))}
-.grade tr.turno+tr.turno>td.tcol,.grade tr.turno+tr.turno>th.t{padding-top:1px}.grade .tc>.hb.almoco{border:1.5px dashed #b6bfcd}.grade .tc>.hb.almoco:hover{border-color:var(--blue);border-style:solid}
+.grade tr.turno+tr.turno>td.tcol,.grade tr.turno+tr.turno>th.t{padding-top:1px}.grade .grito .rsz{opacity:0}.grade .grito:hover .rsz{opacity:.8}.grade .grito[data-drag]{cursor:grab}.grade .gi.gaj{border-left-color:#7c3aed}.grade .tc>.hb>.foraq{position:absolute;left:0;right:0;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(100,116,139,.07) 0 6px,transparent 6px 12px),var(--paper)}.grade .tc>.hb.almoco{border:1.5px dashed #b6bfcd}.grade .tc>.hb.almoco:hover{border-color:var(--blue);border-style:solid}
 .grade th.t small.thora:not(.th2){position:relative}.grade th.t small.thora{cursor:default}.grade th.t .hmin{display:none;position:absolute;right:0;top:100%;gap:3px;padding-top:2px;z-index:5}.grade th.t small.thora:hover .hmin,.grade th.t small.thora:focus-within .hmin{display:inline-flex}
 .grade th.t .hmin button{border:1px solid var(--line);background:var(--paper);border-radius:5px;width:20px;height:18px;padding:0;font-size:10px;line-height:1;color:var(--muted);cursor:pointer}.grade th.t .hmin button:hover{border-color:var(--blue);color:var(--blue2)}
 @media (hover:none){.grade th.t small.thora{cursor:pointer}}
@@ -1489,7 +1489,7 @@ const folgaEq=d=>Object.values(S.comp).find(x=>x&&!x.apagado&&x.folga&&x.pessoa=
 /* horários que o compromisso ocupa. Feriado da equipe é sempre o dia todo, com a noite, mesmo nos registros antigos que só tinham manhã e tarde */
 const compBl=x=>x.folga?[...new Set(blN(x.blocos).map(k=>k.slice(0,10)))].flatMap(d=>trechoK(d,0,NPT)):blN(x.blocos);
 /* minutos ocupados de um grupo numa sprint (a atual usa a própria grade) */
-function ocupBase(parts,sid,sp,id){if(!sid||sid===S.cfg.sprint)return ocupMin(parts,id);const m={};parts.forEach(p=>{const u={},x=pessoa(p);ritos().forEach(r=>{if(ritoParticipa(r,x)){const pts=ritoPartes(r);ritoDias(r,sp).forEach(d=>pts.forEach(q=>u[kk(d,q)]=30))}});
+function ocupBase(parts,sid,sp,id){if(!sid||sid===S.cfg.sprint)return ocupMin(parts,id);const m={};parts.forEach(p=>{const u={},x=pessoa(p);ritos().forEach(r=>{if(ritoParticipa(r,x)){ritoDias(r,sp).forEach(d=>ritoPartes(ritoNoDia(r,d,sp)).forEach(q=>u[kk(d,q)]=30))}});
     Object.values(S.comp).forEach(c=>{if(c&&!c.apagado&&c.sprint===sid&&(c.pessoa===p||c.pessoa==="equipe"))compBl(c).forEach(k=>u[k]=30)});
     Object.entries(S.cards).forEach(([i,c])=>{if(c&&!c.apagado&&i!==id&&c.sprint===sid&&ehDe(c,p))minsBl(c).forEach((v,k)=>u[k]=(u[k]||0)+v)});Object.entries(u).forEach(([k,v])=>m[k]=Math.max(m[k]||0,v))});return m}
 /* primeiro o horário pedido; se ocupado, o livre mais perto no mesmo dia (antes no mesmo turno). Sem lugar, devolve null */
@@ -1503,7 +1503,7 @@ function noLugar(m,d,ini,n,min,t){n=Math.min(n,NPT);const s=Math.min(ini,NPT-n);
 function mostraAvLug(){const L=AVLUG;AVLUG=[];if(!L.length)return false;const g=new Map();L.forEach(x=>{const k=x.t;if(!g.has(k))g.set(k,[]);g.get(k).push(x)});
   abrir('<h2>Alguns horários já estavam ocupados</h2><p class="hint">Nada mudou de lugar. Estes ficaram no mesmo horário de outra coisa. Na Minha raia, o choque aparece em vermelho, com a opção de achar outro horário.</p><div class="lst avlug">'+[...g].map(([tt,xs])=>'<div class="li"><span><b>'+esc(tt)+'</b><small>'+xs.map(x=>esc(fDia(x.d)+", às "+slotHora(x.s))).join("<br>")+'</small></span></div>').join("")+'</div><div class="bts"><button class="btn pri" data-a="fechar">Entendi</button></div>');return true}
 /* o que ocupa cada meia hora da pessoa. Rito ou compromisso no mesmo horário de outro vai para "co", e a grade mostra lado a lado */
-function ocup(p){const m={},fixo=(k,o)=>{if(!m[k])m[k]=o;else if(m[k].id!==o.id)(m[k].co=m[k].co||[]).push(o)};const x=pessoa(p);ritos().forEach((r,i)=>{if(!ritoParticipa(r,x))return;const pts=ritoPartes(r);ritoDias(r).forEach(d=>pts.forEach(pt=>fixo(kk(d,pt),{k:"rito",id:"rito-"+i+"-"+d,ri:i,t:r.n,h:r.hora,min:r.min})))});compsSprint().forEach(([id,x])=>{if(x.pessoa===p||x.pessoa==="equipe")compBl(x).forEach(b=>fixo(b,{k:"comp",id,t:x.t}))});
+function ocup(p){const m={},fixo=(k,o)=>{if(!m[k])m[k]=o;else if(m[k].id!==o.id)(m[k].co=m[k].co||[]).push(o)};const x=pessoa(p);ritos().forEach((r,i)=>{if(!ritoParticipa(r,x))return;ritoDias(r).forEach(d=>{const rd=ritoNoDia(r,d);ritoPartes(rd).forEach(pt=>fixo(kk(d,pt),{k:"rito",id:"rito-"+i+"-"+d,ri:i,d,t:r.n,h:rd.hora,min:rd.min,aj:!!rd.aj}))})});compsSprint().forEach(([id,x])=>{if(x.pessoa===p||x.pessoa==="equipe")compBl(x).forEach(b=>fixo(b,{k:"comp",id,t:x.t}))});
   cardsSprint().forEach(([id,c])=>{if(!ehDe(c,p)||!bl(c).length)return;minsBl(c).forEach((mi,b)=>{const v=m[b];if(!v)m[b]={k:"card",id,t:c.t,min:mi,xs:[{id,min:mi}]};else if(v.k==="card"){v.xs.push({id,min:mi});v.min+=mi}else (v.xs=v.xs||[]).push({id,min:mi})})});return m}
 /* ação já concluída não segura horário de hoje em diante */
 const concLivre=(id,k)=>k.slice(0,10)>=HOJE&&(S.cards[id]||{}).estado==="conc";
@@ -1533,6 +1533,11 @@ function salvaRitos(R,extra){const velho=Array.isArray(S.cfg.ritos)?S.cfg.ritos:
   DB.set("cfg","geral",{ritos:R,...(extra||{})});return n}
 const ritoNaSp=(r,sp)=>{const o=r.q==="sprint"&&sp&&sp.agenda&&sp.agenda[r.n];return o&&o.d?{...r,q:"datas",datas:[o.d],hora:o.hora||r.hora,min:+o.min||r.min,so:true}:r};
 const ritos=()=>{const sp=sprint();return ritosDe(sp).map(r=>ritoNaSp(r,sp))};
+/* ajuste de um rito num dia (o horário em que aconteceu de fato), feito pelo organizador. Fica na sprint: sp.ritoAj["nome|data"]={hora,min}.
+   Planning e Revisão (uma vez por sprint) são ajustadas em sp.agenda, que também marca o começo e o fim da sprint */
+const ritoAjK=(r,d)=>r.n+"|"+d;
+const ritoNoDia=(r,d,sp)=>{sp=sp||sprint();const o=sp&&sp.ritoAj&&sp.ritoAj[ritoAjK(r,d)];return o&&o.hora?{...r,hora:o.hora,min:+o.min||r.min,aj:true}:r};
+const umaVez=r=>r.q==="sprint"||!!r.so;
 /* Planning, Revisão e outros ritos "uma vez por sprint" de uma sprint qualquer: quando é, e qual seria o padrão */
 const agendaDe=sp=>ritosDe(sp).filter(r=>r.q==="sprint"&&r.n).map(r=>{const x=ritoNaSp(r,sp);const pd=ritoDias(r,sp)[0]||"";return {n:r.n,d:x.so?x.datas[0]:pd,hora:x.hora||"",min:+x.min||0,so:!!x.so,pd,ph:r.hora||"",pm:+r.min||0}});
 /* em que dias da sprint o rito acontece */
@@ -1550,12 +1555,12 @@ function ritoPartes(r,marca){const hm=x=>{const [h,m]=String(x||"").split(":").m
   for(let pt=0;pt<NPT;pt++){const a=slotMin(pt);const cob=Math.min(fim,a+30)-Math.max(ini,a);if(cob>0&&(marca?cob<30:cob>=30))L.push(pt)}return L}
 /* ritos curtos (menos de meia hora numa parte) não bloqueiam: viram lembrete dentro da parte */
 function ritoMarcas(p){const m={};const x=pessoa(p);const hm=v=>{const [h,mm]=String(v||"").split(":").map(Number);return (h||0)*60+(mm||0)};const E=expd();
-  ritos().forEach((r,ri)=>{if(!ritoParticipa(r,x))return;const pts=ritoPartes(r,true);const ini=hm(r.hora),fim=ini+(+r.min||0);
-    ritoDias(r).forEach(d=>pts.forEach(pt=>{const a=slotMin(pt);const o=Math.max(0,ini-a),f=Math.min(30,fim-a);const k=kk(d,pt);(m[k]=m[k]||[]).push({i:ri,t:r.n+" "+r.hora,o:o/30,d:Math.max(5,f-o)/30})}))});return m}
+  ritos().forEach((r,ri)=>{if(!ritoParticipa(r,x))return;
+    ritoDias(r).forEach(d=>{const rd=ritoNoDia(r,d),pts=ritoPartes(rd,true),ini=hm(rd.hora),fim=ini+(+rd.min||0);pts.forEach(pt=>{const a=slotMin(pt);const o=Math.max(0,ini-a),f=Math.min(30,fim-a);const k=kk(d,pt);(m[k]=m[k]||[]).push({i:ri,dia:d,t:r.n+" "+rd.hora,o:o/30,d:Math.max(5,f-o)/30})})})});return m}
 const ritoParticipa=(r,x)=>x&&!x.bol&&temRaia(x)&&(r.quem!=="daily"||x.daily);
 /* quantas ações, de hoje em diante, estão no horário de um rito. Elas ficam onde estão; o choque aparece na raia de quem faz */
 function choqRitos(){let n=0;cardsSprint().forEach(([id,c])=>{if(c.estado==="conc")return;const parts=[c.dono,...(c.com||[])].filter(Boolean);const bloq=new Set();
-  parts.forEach(p=>{const x=pessoa(p);ritos().forEach(r=>{if(!ritoParticipa(r,x))return;const pts=ritoPartes(r);ritoDias(r).forEach(d=>pts.forEach(pt=>bloq.add(kk(d,pt))))})});
+  parts.forEach(p=>{const x=pessoa(p);ritos().forEach(r=>{if(!ritoParticipa(r,x))return;ritoDias(r).forEach(d=>ritoPartes(ritoNoDia(r,d)).forEach(pt=>bloq.add(kk(d,pt))))})});
   if(bl(c).some(b=>b.slice(0,10)>=HOJE&&bloq.has(b)))n++});return n}
 const choqRitosTxt=n=>n+(n===1?" ação está":" ações estão")+" no horário de um rito, com aviso de choque para quem faz";
 /* datas da sprint mudaram: o que caiu fora volta pra "Para encaixar"; ocorrência recorrente fora some (é gerada de novo na sprint dela) */
@@ -1563,22 +1568,27 @@ const nomeAuto=(ini,fim)=>"Sprint "+dm(ini)+" a "+dm(fim);
 function foraSprint(ini,fim){let lib=0,rec=0;cardsSprint().forEach(([id,c])=>{if(c.estado==="conc")return;
   if(c.rec&&c.ini&&(c.ini<ini||c.ini>fim)){DB.set("cards",id,{apagado:true,foraDatas:true,atualizado:Date.now()});rec++;return}
   const b0=bl(c);const nb=b0.filter(b=>{const d=pk(b)[0];return d>=ini&&d<=fim});if(nb.length!==b0.length){lib++;salvaBlocos(id,nb)}});return {lib,rec}}
-function ritosH(p){const x=pessoa(p);const m=ritos().reduce((t,r)=>ritoParticipa(r,x)?t+(+r.min||0)*ritoDias(r).length:t,0);return r2(m/60)}
+function ritosH(p){const x=pessoa(p);const m=ritos().reduce((t,r)=>ritoParticipa(r,x)?t+ritoDias(r).reduce((s,d)=>s+(+ritoNoDia(r,d).min||0),0):t,0);return r2(m/60)}
 /* a sprint vai do começo da Planning ao fim da Revisão. O que vem antes ou depois (no mesmo dia também) é refinamento e cadastro: fica fora das horas */
 const agoraMin=()=>{const [h,m]=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).split(":");return +h*60+ +m};
-function janela(sp){sp=sp||sprint();if(!sp||!sp.ini)return {};const A=agendaDe(sp).filter(x=>x.d&&x.hora),a=A.find(x=>/planning|planejamento/i.test(x.n)),z=A.find(x=>/revis/i.test(x.n));return {a:a?{d:a.d,m:hmin(a.hora)}:null,z:z?{d:z.d,m:hmin(z.hora)+(+z.min||0)}:null}}
+function janela(sp){sp=sp||sprint();if(!sp||!sp.ini)return {};const A=agendaDe(sp).filter(x=>x.d&&x.hora),a=A.find(x=>/planning|planejamento/i.test(x.n)),z=A.find(x=>/revis/i.test(x.n));return {a:a?{d:a.d,m:hmin(a.hora),f:hmin(a.hora)+(+a.min||0)}:null,z:z?{d:z.d,i:hmin(z.hora),m:hmin(z.hora)+(+z.min||0)}:null}}
+/* minutos de [x,y) do dia d que ficam dentro da sprint (do começo da Planning ao fim da Revisão) */
+const minJ=(J,d,x,y)=>{if(J.a&&d<J.a.d)return 0;if(J.z&&d>J.z.d)return 0;if(J.a&&d===J.a.d)x=Math.max(x,J.a.m);if(J.z&&d===J.z.d)y=Math.min(y,J.z.m);return Math.max(0,y-x)};
+const minPad=(x,y)=>QPAD.reduce((t,q)=>t+Math.max(0,Math.min(y,slotMin(q)+30)-Math.max(x,slotMin(q))),0);
+/* Planning ou Revisão que passa do expediente (almoço, depois das 17h): esse tempo também é da sprint */
+const diaX=(J,d)=>{let t=0;if(J.a&&d===J.a.d&&J.a.f>J.a.m)t+=minJ(J,d,J.a.m,J.a.f)-minPad(Math.max(J.a.m,0),J.a.f);if(J.z&&d===J.z.d&&J.z.i!=null&&J.z.m>J.z.i&&!(J.a&&J.a.d===d&&J.z.i<J.a.f))t+=minJ(J,d,J.z.i,J.z.m)-minPad(J.z.i,J.z.m);return Math.max(0,t)/60};
 /* -1 antes da Planning, 1 depois da Revisão, 0 dentro */
 const posJ=(J,d,m,m2)=>J.a&&(d<J.a.d||(d===J.a.d&&(m2==null?m:m2)<=J.a.m-(m2==null?1:0)))?-1:J.z&&(d>J.z.d||(d===J.z.d&&m>=J.z.m))?1:0;
 const posSlot=(J,d,q)=>posJ(J,d,slotMin(q),slotMin(q)+30);
 /* horas do expediente que o dia tem dentro da sprint */
-const diaH=(J,d)=>QPAD.filter(q=>!posSlot(J,d,q)).length/2;
+const diaH=(J,d)=>QPAD.reduce((t,q)=>t+minJ(J,d,slotMin(q),slotMin(q)+30),0)/60;
 const posAgora=()=>{const sp=sprint();if(!sp)return 0;return posJ(janela(sp),diaReal(),agoraMin())};
 /* concluída fora da sprint: sai da contagem e fica no backlog como concluída */
 const vaiFora=c=>!c.per&&!!c.sprint&&posAgora()!==0;
 const foraP=c=>({sprint:null,foraSp:c.sprint||S.cfg.sprint,destino:null,just:null});
 const FORATX="Concluída fora da sprint: fica registrada no backlog e não entra nas horas.";
 const ehBol=p=>{const x=pessoa(p);return !!(x&&x.bol)};
-function capS(p){const J=janela(),pd=partesDia(p),DH=Object.fromEntries(diasSp().map(d=>[d,Math.min(pd,diaH(J,d))]));const total=r2(Object.values(DH).reduce((a,b)=>a+b,0));const m=ocup(p);let comp=0,aloc=0;const cd={};Object.entries(m).forEach(([k,v])=>{const [d,q]=pk(k);if(v.k!=="card"){if(posSlot(J,d,q))return;const x=cd[d]=cd[d]||{d:0,n:0,r:0};if(v.k==="rito"){if(PAD(q))x.r++}else if(PAD(q))x.d++;else if(q>=20)x.n++}else aloc+=Math.min(30,v.min)/60});/* manhã e tarde já tomadas: a noite fica bloqueada, mas não desconta mais horas da capacidade */
+function capS(p){const J=janela(),pd=partesDia(p),DH=Object.fromEntries(diasSp().map(d=>[d,Math.min(pd,diaH(J,d))+(ehBol(p)?0:diaX(J,d))]));const total=r2(Object.values(DH).reduce((a,b)=>a+b,0));const m=ocup(p);let comp=0,aloc=0;const cd={};Object.entries(m).forEach(([k,v])=>{const [d,q]=pk(k);if(v.k!=="card"){if(posSlot(J,d,q))return;const x=cd[d]=cd[d]||{d:0,n:0,r:0};if(v.k==="rito"){if(PAD(q))x.r++}else if(PAD(q))x.d++;else if(q>=20)x.n++}else aloc+=Math.min(30,v.min)/60});/* manhã e tarde já tomadas: a noite fica bloqueada, mas não desconta mais horas da capacidade */
   comp=Object.entries(cd).reduce((s,[d,x])=>{const h=d in DH?DH[d]:pd;return s+Math.min((x.d+(x.d&&x.d+x.r>=2*diaH(J,d)?0:x.n))/2,h)},0);aloc=r2(aloc);
   const rit=ritosH(p);const reserva=ehBol(p)?0:Math.round(total*0.2);/* bolsista cumpre as horas da semana por inteiro: sem reserva */const meta=Math.max(0,r2(total-reserva-comp-rit));
   const my=cardsSprint().filter(([,c])=>ehDe(c,p));
@@ -1670,8 +1680,8 @@ setInterval(()=>{const v=+((S.cfg||{}).verMin)||0;if(v<=VER||DEMO)return;let ja=
   try{sessionStorage.setItem("q2-ver",String(v))}catch(e){}location.replace(location.pathname+"?v="+v+location.hash)},20000);
 /* ritmo: o que ainda está previsto contra o tempo livre que resta até o fim da Revisão */
 function ritmo(p){const sp=sprint();if(!sp||emVista()||sp.foto||HOJE>sp.fim||posAgora()!==0||!pessoa(p))return null;const J=janela(sp),ag=agoraMin(),m=ocup(p),pd=partesDia(p),x=pessoa(p);let rest=0;
-  diasSp().filter(d=>d>=HOJE).forEach(d=>{let liv=0,fx=0;for(const q of QPAD){if(posSlot(J,d,q))continue;const v=m[kk(d,q)],f=v&&v.k!=="card";if(f)fx++;const h=(d>HOJE?30:Math.max(0,Math.min(30,slotMin(q)+30-ag)))/60;if(!f)liv+=h}rest+=Math.min(liv,Math.max(0,pd-fx/2))});
-  ritos().forEach(r=>{if(!ritoParticipa(r,x))return;const mi=Math.max(0,(+r.min||0)-30*ritoPartes(r).length);rest-=ritoDias(r).filter(d=>d>HOJE||(d===HOJE&&hmin(r.hora)>=ag)).length*mi/60});rest=Math.max(0,r2(rest));
+  diasSp().filter(d=>d>=HOJE).forEach(d=>{let liv=0,fx=0;for(const q of QPAD){const w=minJ(J,d,slotMin(q),slotMin(q)+30);if(!w)continue;const v=m[kk(d,q)],f=v&&v.k!=="card";if(f)fx++;const h=(d>HOJE?w:Math.max(0,Math.min(w,slotMin(q)+30-ag)))/60;if(!f)liv+=h}rest+=Math.min(liv,Math.max(0,pd-fx/2))});
+  ritos().forEach(r=>{if(!ritoParticipa(r,x))return;ritoDias(r).forEach(d=>{const rd=ritoNoDia(r,d);if(d>HOJE||(d===HOJE&&hmin(rd.hora)>=ag))rest-=Math.max(0,(+rd.min||0)-30*ritoPartes(rd).length)/60})});rest=Math.max(0,r2(rest));
   let pend=0,sem=0;const atras=[];cardsSprint().filter(([,c])=>ehDe(c,p)&&c.estado!=="conc").forEach(([id,c])=>{if(c.per){pend+=perHoras(c,perDias(c).filter(d=>d>=HOJE&&!(c.feitos||{})[d]).length);return}
     const e=hrsDe(c);if(!e){sem++;return}let pas=0,fut=0;minsBl(c).forEach((mi,k)=>{const [d,q]=pk(k);if(d<HOJE||(d===HOJE&&slotMin(q)+30<=ag))pas+=mi;else fut+=mi});const H=+c.hreal||0;pend+=Math.max(0,e-(c.estado==="prev"?H:Math.max(H,pas/60)));if(pas&&!fut&&!H&&c.estado==="prev")atras.push([id,c])});
   pend=r2(pend);return {pend,rest,sem,atras,n:pend>rest+.01?2:pend>.9*rest&&pend>0?1:0}}
@@ -1710,13 +1720,17 @@ function gradeHtml(p){GRADEP=p;const JG=janela();if(SEL&&S.cards[SEL]&&!ehDe(S.c
     h+='<tr class="turno"><th class="t" style="--nh:'+nh+'"><div class="tlab">'+hl(t0)+'</div>'+
       Array.from({length:nh-1},(_,j)=>hl(t0+2*(j+1))).join("")+'</th>'+
       dias.map(d=>{const hj=d===HOJE?" hj":"";let x="";
-        for(let i=0;i<nh;i++){const k=kk(d,t0+2*i);const fj=posSlot(JG,d,t0+2*i)&&posSlot(JG,d,t0+2*i+1),xt=t0+2*i===8;x+='<div class="hb'+hj+(fj?" fora":"")+(xt?" almoco":"")+'"'+(fj?' title="'+(fj<0?"Antes da Planning":"Depois da Revisão")+': fora da sprint"':'')+' style="--i:'+i+'" data-k="'+k+'" data-n="2" data-g="'+k+'" data-gp="'+esc(p)+'"></div>'}
+        /* no dia da Planning e no da Revisão, a hachura vai até o minuto exato (abaixo); nos dias inteiros fora, fica na hora */const parc=(JG.a&&d===JG.a.d)||(JG.z&&d===JG.z.d);
+        for(let i=0;i<nh;i++){const k=kk(d,t0+2*i),h0=slotMin(t0+2*i);
+          /* parte da hora fora da sprint (de cima: antes da Planning; de baixo: depois da Revisão) */const fa=parc&&JG.a&&d===JG.a.d?Math.max(0,Math.min(60,JG.a.m-h0))/60:0,fz=parc&&JG.z&&d===JG.z.d?Math.max(0,Math.min(60,h0+60-JG.z.m))/60:0;
+          const fj=parc?(fa>=1?-1:fz>=1?1:0):posSlot(JG,d,t0+2*i)&&posSlot(JG,d,t0+2*i+1),xt=t0+2*i===8;const q=fj?"":(fa>0?'<i class="foraq" style="top:0;height:'+(fa*100)+'%"></i>':'')+(fz>0?'<i class="foraq" style="bottom:0;height:'+(fz*100)+'%"></i>':'');
+          x+='<div class="hb'+hj+(fj?" fora":"")+(xt?" almoco":"")+'"'+(fj?' title="'+(fj<0?"Antes da Planning":"Depois da Revisão")+': fora da sprint"':'')+' style="--i:'+i+'" data-k="'+k+'" data-n="2" data-g="'+k+'" data-gp="'+esc(p)+'">'+q+'</div>'}
         const FX=faixas(m,d,t0,tl);for(let s=0;s<tl;s++){const pt=t0+s,k=kk(d,pt),v=m[k];if(!v)continue;
           
           /* ritos e compromissos: um por faixa quando dividem o horário */
           fixosDe(v).forEach(f=>{const fa=FX[f.id+"@"+s];if(!fa)return;const nc=fa.n,sh=fa.sh,lane=fa.lane;
             const lg=sh>1?";left:"+(lane/sh*100)+"%;right:"+((sh-1-lane)/sh*100)+"%":"",dv=sh>1?" gdiv":"";
-            if(f.k==="rito")x+=item("gcomp grito"+dv,s,nc,'data-k="'+k+'" data-n="'+nc+'" data-rito="'+f.ri+'" title="'+esc(f.t+" · "+f.h+" · "+f.min+" min")+'"','<b>'+esc(f.t)+'</b><small>'+esc(f.h)+' · '+f.min+' min</small>',lg);
+            if(f.k==="rito")x+=item("gcomp grito"+dv+(f.aj?" gaj":""),s,nc,'data-k="'+k+'" data-n="'+nc+'" data-gk="'+k+'" data-rito="'+f.ri+'" data-dia="'+d+'"'+(ADMIN?' data-drag="1"':'')+' title="'+esc(f.t+" · "+f.h+" · "+f.min+" min"+(f.aj?" · ajustado neste dia":"")+(ADMIN?" · arraste para mudar o horário deste dia":""))+'"','<b>'+esc(f.t)+'</b><small>'+esc(f.h)+' · '+f.min+' min</small>'+(ADMIN?'<i class="rsz" title="Arraste pra aumentar ou diminuir"></i>':''),lg);
             else x+=item("gcomp"+dv,s,nc,'data-k="'+k+'" data-n="'+nc+'" data-gc="'+f.id+'" title="'+esc(f.t+" · "+slotHora(pt)+" às "+fimHora(pt+nc))+'"','<b>'+esc(f.t)+'</b><small>'+slotHora(pt)+" · "+hx(nc)+'</small>',lg)});
           (v.xs||[]).forEach(xx=>{const em=q=>{if(q<0||q>=NPT)return false;const y=m[kk(d,q)];return !!(y&&(y.xs||[]).some(z=>z.id===xx.id))};if(s&&em(pt-1))return;let n=1;while(pt+n<t0+tl&&em(pt+n))n++;
           /* o bloco pode atravessar turnos: na tela vira um pedaço por turno, mas arrastar e esticar valem para o bloco inteiro */let r0=pt;while(em(r0-1))r0--;let rn=pt+n-r0;while(em(r0+rn))rn++;const ult=r0+rn===pt+n,rk=kk(d,r0);
@@ -1725,7 +1739,7 @@ function gradeHtml(p){GRADEP=p;const JG=janela();if(SEL&&S.cards[SEL]&&!ehDe(S.c
           x+=item("gcard"+(sh>1?" gdiv":"")+(chq&&(S.cards[xx.id]||{}).estado!=="conc"?" gchq":"")+(SEL===xx.id?" sel":"")+(RECEM&&RECEM.id===xx.id&&Date.now()-RECEM.t<5000?" recem":"")+(c.estado==="conc"?" gconc":""),s,n,
             'data-k="'+k+'" data-n="'+rn+'" data-po="'+(pt-r0)+'" data-pn="'+n+'"'+(ult?' data-ult="1"':'')+' data-gk="'+rk+'" data-gid="'+xx.id+'"'+(podeMexer(c)?' data-drag="1"':'')+' title="'+esc(c.t+" · "+slotHora(r0)+" · "+dur+" · "+(projNome(c)||"sem frente")+" · "+EST[c.estado])+'"',
             '<b>'+(c.estado==="conc"||(c.per&&(c.feitos||{})[d])?"✓ ":"")+esc(c.t)+'</b><small>'+slotHora(r0)+' · '+dur+(projNome(c)?' · '+esc(projNome(c)):'')+'</small>'+(podeMexer(c)&&c.estado!=="conc"&&ult?'<i class="rsz" title="Arraste pra aumentar ou diminuir"></i>':''),';--c:'+cor+(sh>1?';left:'+(lane/sh*100)+'%;right:'+((sh-1-lane)/sh*100)+'%':''))})}
-        for(let s=0;s<tl;s++)(mk[kk(d,t0+s)]||[]).forEach(z=>{x+='<span class="mk" data-rito="'+z.i+'" style="--s:'+(s+z.o)+';--d:'+z.d+'" title="'+esc(z.t)+'"><span>'+esc(z.t)+'</span></span>'});
+        for(let s=0;s<tl;s++)(mk[kk(d,t0+s)]||[]).forEach(z=>{x+='<span class="mk" data-rito="'+z.i+'" data-dia="'+z.dia+'" style="--s:'+(s+z.o)+';--d:'+z.d+'" title="'+esc(z.t)+'"><span>'+esc(z.t)+'</span></span>'});
         return '<td class="tcol"><div class="tc" data-k="'+kk(d,t0)+'" data-n="'+tl+'" style="--nh:'+nh+'">'+x+(d===HOJE?linhaAgora(t0,tl):'')+'</div></td>'}).join("")+'</tr>'}
   if(vz<NPT)h+=barra(vz,NPT,"z");
   h+='</tbody></table></div>';
@@ -1791,7 +1805,7 @@ function moveTrecho(id,de,n,para){const c=S.cards[id];if(!c||!podeMexer(c)||de==
 /* meia hora da grade que está na altura y de um turno */
 function slotEm(tc,y){if(!tc.querySelector(".hb"))return null;const H=[...tc.querySelectorAll(".hb")],[d,t0]=pk(tc.dataset.k);let i=0;while(i<H.length-1&&y>=H[i+1].getBoundingClientRect().top)i++;const r=H[i].getBoundingClientRect();return kk(d,t0+2*i+(y>=r.top+r.height/2?1:0))}
 /* moldura de onde a ação vai cair (passos de 30 min). Vermelha quando o começo já está ocupado, com o nome de quem */
-function moldura(id,k,n,base){document.querySelectorAll(".grade .dropbox").forEach(x=>x.remove());if(!k)return;const c=S.cards[id];if(!c)return;const [pd,ps]=pk(k);const L=quemOcupa(c,id,grupoDe(c),base,k);n=Math.max(1,Math.min(n,NPT-ps));let sp=null;
+function moldura(id,k,n,base){document.querySelectorAll(".grade .dropbox").forEach(x=>x.remove());if(!k)return;const c=S.cards[id];const [pd,ps]=pk(k);/* rito (sem cartão): só a moldura */const L=c?quemOcupa(c,id,grupoDe(c),base,k):[];n=Math.max(1,Math.min(n,NPT-ps));let sp=null;
   /* a moldura também atravessa os turnos: um pedaço em cada um */
   document.querySelectorAll(".grade .tc").forEach(tc=>{const [td,t0]=pk(tc.dataset.k),L=+tc.dataset.n||8;if(td!==pd)return;const a=Math.max(ps,t0),z=Math.min(ps+n,t0+L);if(z<=a)return;const s0=a-t0,q=z-a,b=document.createElement("div");b.className="dropbox"+(L.length?" no":"");b.style.cssText="--s:"+s0+";--n:"+q+";"+geoMeia(s0,q);tc.appendChild(b);if(!sp){sp=document.createElement("span");b.appendChild(sp)}});
   if(!sp)return;sp.textContent=slotHora(ps)+(L.length?" · "+(L.some(x=>x.p===GRADEP)?"ocupado":L.length>1?L.length+" ocupados":nome(L[0].p).split(" ")[0]+" não pode"):"")}
@@ -1813,6 +1827,8 @@ let ARRASTOU=false;
     if(D.para!==D.pv){D.pv=D.para;const tr=trechoK(...pk(D.de),D.n);moldura(D.id,D.para,D.n,bl(S.cards[D.id]).filter(k=>!tr.includes(k)))}});
   const fim=e=>{if(!D)return;const d=D;D=null;document.querySelectorAll(".grade .dropbox").forEach(x=>x.remove());document.querySelectorAll(".grade .drop,.grade .dropno,.grade .arrastando").forEach(t=>t.classList.remove("drop","dropno","arrastando"));document.body.classList.remove("tirando");
     if(!d.on)return;ARRASTOU=true;setTimeout(()=>ARRASTOU=false,50);d.g.remove();
+    /* rito arrastado pelo organizador: muda o horário só naquele dia, depois de confirmar */
+    if(d.td.dataset.rito!=null){if(!d.para)return;const [pd,pp]=pk(d.para),[od,op]=pk(d.de);if(pd!==od){toast("O rito muda de horário só dentro do mesmo dia. Para outro dia, ajuste na aba Sprint.",6000);return}if(pp!==op)ritoMove(+d.td.dataset.rito,od,pp-op);return}
     if(d.fora){moveTrecho(d.id,d.de,d.n,null);return}if(!d.para){toast("Não cabe aí: solte num horário livre da grade.");return}
     moveTrecho(d.id,d.de,d.n,d.para)};
   document.addEventListener("pointerup",fim);document.addEventListener("pointercancel",fim)})();
@@ -1823,7 +1839,10 @@ function aplicaTrecho(id,d,p0,n0,n,msg){const c=S.cards[id];const velho=new Set(
 let RECEM=null;
 /* alça do bloco: puxar pra baixo aumenta (até o fim do turno, sem invadir, usando o que falta encaixar); pra cima diminui (volta pra "falta encaixar") */
 (function(){let R=null;
-  document.addEventListener("pointerdown",e=>{const h=e.target.closest(".rsz");if(!h||e.button>0)return;const td=h.closest(".grade [data-gid]");if(!td)return;e.preventDefault();e.stopPropagation();
+  document.addEventListener("pointerdown",e=>{const h=e.target.closest(".rsz");if(!h||e.button>0)return;
+    const rt=h.closest(".grade .grito[data-rito]");if(rt){if(!ADMIN)return;e.preventDefault();e.stopPropagation();const n0=+rt.dataset.n||1,[d,p0]=pk(rt.dataset.gk),r=rt.getBoundingClientRect(),tc0=rt.closest(".tc");
+      R={rito:+rt.dataset.rito,d,p0,n0,n:n0,po:0,maxN:NPT-p0,falta:1,pq:"",rowH:tc0?tc0.getBoundingClientRect().height/(+tc0.dataset.n||8):r.height/n0,r,ov:document.createElement("div")};R.ov.className="rszov";document.body.appendChild(R.ov);desenha();document.body.classList.add("rszando");return}
+    const td=h.closest(".grade [data-gid]");if(!td)return;e.preventDefault();e.stopPropagation();
     const id=td.dataset.gid,c=S.cards[id];if(!c||!podeMexer(c))return;const n0=+td.dataset.n||1;const [d,p0]=pk(td.dataset.gk);
     const {maxN,falta,livre,pq}=limTrecho(id,d,p0,n0);
     const r=td.getBoundingClientRect(),po=+td.dataset.po||0,tc0=td.closest(".tc");R={id,c,d,p0,n0,n:n0,po,maxN,falta,livre,pq,rowH:(tc0?tc0.getBoundingClientRect().height/(+tc0.dataset.n||8):r.height/n0),r,ov:document.createElement("div")};R.ov.className="rszov";document.body.appendChild(R.ov);desenha();document.body.classList.add("rszando")},true);
@@ -1835,6 +1854,7 @@ let RECEM=null;
   document.addEventListener("pointermove",e=>{if(!R)return;e.preventDefault();const n=Math.max(1,Math.min(R.maxN,nDe(e.clientY)));R.y=e.clientY;if(n!==R.n){R.n=n}desenha();
     R.r=document.querySelector('.grade [data-gid="'+R.id+'"][data-gk="'+kk(R.d,R.p0)+'"][data-ult]')?.getBoundingClientRect()||R.r});
   const fim=e=>{if(!R)return;const x=R;R=null;x.ov.remove();document.body.classList.remove("rszando");ARRASTOU=true;setTimeout(()=>ARRASTOU=false,50);
+    if(x.rito!=null){if(x.n!==x.n0){const r=ritos()[x.rito];if(r){const rd=ritoNoDia(r,x.d);ritoPede(x.rito,x.d,rd.hora,Math.max(5,slotMin(x.p0+x.n)-hmin(rd.hora)))}}return}
     if(x.n===x.n0){R=x;const alvo=nDe(e.clientY);R=null;if(alvo>x.n0)toast(x.falta?"Não cabe mais aqui. "+x.pq:"Não há mais horas pra encaixar. Pra aumentar, mude o esforço em Editar.");return}
     aplicaTrecho(x.id,x.d,x.p0,x.n0,x.n,x.n<x.n0?hx(x.n0-x.n)+" voltou pra encaixar: arraste pra outro lugar.":"Agora com "+hx(x.n)+" aqui.")};
   document.addEventListener("pointerup",fim);document.addEventListener("pointercancel",fim)})();
@@ -2979,11 +2999,19 @@ function gMarco(pj,at,i){const P=pj&&S.projetos[pj];const A=P&&at?(P.atendidos||
    '<button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="marcook" data-pj="'+(pj||"")+'" data-at="'+(at||"")+'" data-i="'+(m?i:"")+'">Salvar</button></div>')}
 function salvaMarcos(pj,at,fn){const P=S.projetos[pj];if(!P)return;if(at){const ats=(P.atendidos||[]).map(a=>a.id===at?{...a,marcos:fn([...(a.marcos||[])]).sort((x,y)=>x.data.localeCompare(y.data))}:a);DB.set("projetos",pj,{atendidos:ats})}
   else DB.set("projetos",pj,{marcos:fn([...(P.marcos||[])]).sort((x,y)=>x.data.localeCompare(y.data))})}
-function gRitoVer(i){const r=ritos()[i];if(!r)return;const ds=ritoDias(r);const pts=ritoPartes(r);const quem=S.pessoas.filter(x=>ritoParticipa(r,x)).map(x=>x.n);
+function gRitoVer(i,dia){const r=ritos()[i];if(!r)return;const ds=ritoDias(r);const pts=ritoPartes(r);const rd=dia?ritoNoDia(r,dia):null;const quem=S.pessoas.filter(x=>ritoParticipa(r,x)).map(x=>x.n);
   abrir('<h2>'+esc(r.n)+'</h2><p class="ct">Rito da equipe · configurado na aba Sprint</p><table class="capt det">'+
    [["Quando",ritoQuando(r)+" às "+(r.hora||"—")],["Duração",(+r.min||0)+" min"],
     ["Nesta sprint",!ds.length?"não cai nesta sprint":ds.length>4?ds.length+" dias":ds.map(d=>SEM[dow(d)]+" "+dm(d)).join(", ")],["Na grade",pts.length?"bloqueia "+pts.length+" parte(s) de 1h":"lembrete dentro da parte (não bloqueia)"],["Quem participa",quem.join(", ")]].map(([k,v])=>'<tr><td>'+k+'</td><td>'+esc(v)+'</td></tr>').join("")+'</table>'+
-   '<div class="bts">'+(ADMIN?'<button class="btn esq" data-a="irsprint">Mudar na aba Sprint</button>':'')+'<button class="btn" data-a="fechar">Fechar</button></div>')}
+   (rd&&ADMIN?'<div class="flab" style="margin-top:.8em">Neste dia: '+esc(SEMX[dow(dia)]+" "+dm(dia))+'</div><p class="hint" style="margin:0 0 .4em">Ajuste para o horário em que aconteceu de fato. Muda a agenda de todos que participam; se cair no horário de outra coisa, nada muda de lugar sozinho.'+(rd.aj?' <b>Ajustado neste dia</b> (padrão: '+esc(r.hora)+', '+(+r.min||0)+' min).':'')+'</p>'+
+     '<div class="row"><label class="f">Começou às<input type="time" id="raH" step="300" value="'+esc(rd.hora||"")+'"></label><label class="f">Duração (min)<input type="number" id="raM" min="5" max="600" step="5" value="'+(+rd.min||0)+'"></label></div><p class="ct" id="raErr" style="color:var(--no)"></p>':(rd&&rd.aj?'<p class="ct">Neste dia: '+esc(rd.hora)+', '+(+rd.min||0)+' min (ajustado pelo organizador).</p>':''))+
+   '<div class="bts">'+(ADMIN?'<button class="btn esq" data-a="irsprint">Mudar na aba Sprint</button>':'')+(rd&&ADMIN&&rd.aj&&!umaVez(r)?'<button class="btn" data-a="ritopad" data-i="'+i+'" data-dia="'+dia+'">Voltar ao padrão</button>':'')+'<button class="btn" data-a="fechar">Fechar</button>'+(rd&&ADMIN?'<button class="btn pri" data-a="ritoaj" data-i="'+i+'" data-dia="'+dia+'">Ajustar este dia</button>':'')+'</div>')}
+/* organizador ajusta um rito num dia: confirma antes, porque muda a agenda de todos que participam. Nada mais muda de lugar: o choque aparece como aviso */
+const fimH=(h,m)=>{const x=hmin(h)+(+m||0);return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")};
+let RAJ=null;
+function ritoPede(ri,d,hora,min){const r=ritos()[ri];if(!r||!ADMIN)return;const rd=ritoNoDia(r,d);const quem=S.pessoas.filter(x=>ritoParticipa(r,x));RAJ={ri,d,hora,min:+min};
+  abrir('<h2>Ajustar '+esc(r.n)+'</h2><p class="ct">'+esc(SEMX[dow(d)]+" "+dm(d))+'</p><p class="aviso" style="margin:.4em 0">Isto muda a agenda de <b>todos os '+quem.length+'</b> que participam: '+esc(nomesE(quem.map(x=>x.id)))+'.</p><p style="margin:.4em 0"><b>De '+esc(rd.hora)+' às '+esc(fimH(rd.hora,rd.min))+' para '+esc(hora)+' às '+esc(fimH(hora,min))+'</b></p><p class="ct">Se cair no horário de outra coisa, nada muda de lugar: o choque aparece na agenda de quem participa, para cada um ajustar.</p><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="ritoajok">Sim, ajustar para todos</button></div>')}
+function ritoMove(ri,d,delta){const r=ritos()[ri];if(!r)return;const rd=ritoNoDia(r,d),min=+rd.min||0;const ini=Math.max(slotMin(0),Math.min(slotMin(NPT)-min,hmin(rd.hora)+delta*30));ritoPede(ri,d,fimH("00:00",ini),min)}
 function gCompVer(id){const x=S.comp[id];const pode=x.pessoa==="equipe"?ADMIN:podeRaia(x.pessoa);
   abrir('<h2>'+esc(x.t)+'</h2><p class="ct">'+(x.pessoa==="equipe"?"Compromisso da equipe":"Compromisso fixo de "+esc(nome(x.pessoa)))+'</p><table class="capt det"><tr><td>Quando</td><td>'+esc(compQuando(x))+'</td></tr>'+(/dia inteiro/.test(compQuando(x))?'':'<tr><td>Total</td><td>'+hx(bl(x).length)+' na sprint</td></tr>')+(x.por?'<tr><td>Registrado por</td><td>'+esc(x.por==="demo"||x.por==="simulação"?"simulação":nome(x.por)||x.por)+'</td></tr>':'')+'</table><div class="bts">'+(pode?'<button class="btn esq" data-a="compdel" data-id="'+id+'">Apagar</button>':'')+'<button class="btn" data-a="fechar">Fechar</button>'+(pode?'<button class="btn pri" data-a="comped" data-id="'+id+'">Editar</button>':'')+'</div>')}
 function gSit(id){const c=S.cards[id];abrir('<h2>Situação atual</h2><p class="ct">'+esc(c.t)+'</p><label class="f">Situação atual<input id="siT" value="'+esc(c.sit||"")+'" placeholder="Modelagem 70% feita; falta a parte elétrica"></label><div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="sitok" data-id="'+id+'">Salvar</button></div>')}
@@ -3358,7 +3386,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   const se=e.target.closest("[data-sel]");if(se){SEL=SEL===se.dataset.sel?null:se.dataset.sel;render();return}
   /* com uma ação escolhida, o toque vale na meia hora livre: hora inteira livre começa no começo dela; com a metade de cima tomada, vale a de baixo. O lembrete de um rito curto não atrapalha */
   const tcl=SEL&&GRADEP&&podeRaia(GRADEP)&&S.cards[SEL]&&e.target.closest(".hb,.mk")&&e.target.closest(".grade .tc");if(tcl){const c=S.cards[SEL],[cd,cs]=pk(slotEm(tcl,e.clientY)),a=kk(cd,cs-cs%2),z=kk(cd,cs-cs%2+1),liv=k=>!bl(c).includes(k)&&!quemOcupa(c,SEL,[GRADEP],bl(c),k).length;encaixa(SEL,liv(a)||!liv(z)?a:z);render();return}
-  const rt=e.target.closest(".mk,.grito");if(rt){gRitoVer(+rt.dataset.rito);return}
+  const rt=e.target.closest(".mk,.grito");if(rt){gRitoVer(+rt.dataset.rito,rt.dataset.dia||null);return}
   const gv=e.target.closest("[data-g]");if(gv){const p=gv.dataset.gp;if(!podeRaia(p))return;if(!SEL){toast("Escolha primeiro uma ação no Sprint Backlog.");return}encaixa(SEL,gv.dataset.g);return}
   const gk=e.target.closest("[data-gid]");if(gk&&SEL&&SEL!==gk.dataset.gid&&GRADEP&&podeRaia(GRADEP)){const rr=gk.getBoundingClientRect(),n=+gk.dataset.pn||+gk.dataset.n||1,po=+gk.dataset.po||0,[gd,gp]=pk(gk.dataset.gk);const k=kk(gd,gp+po+Math.max(0,Math.min(n-1,Math.floor((e.clientY-rr.top)/rr.height*n))));const v=ocup(GRADEP)[k];if(v&&v.k==="card"&&S.cards[SEL]&&!quemOcupa(S.cards[SEL],SEL,[GRADEP],bl(S.cards[SEL]),k).length){encaixa(SEL,k);render();return}}if(gk){TRECHO={id:gk.dataset.gid,k:gk.dataset.gk,n:+gk.dataset.n||1};gMenu(gk.dataset.gid);return}
   const gc=e.target.closest("[data-gc]");if(gc){gCompVer(gc.dataset.gc);return}
@@ -3542,6 +3570,12 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
         '<div class="bts"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="'+a+'" data-ok="1"'+(k?' data-k="'+esc(k)+'"':'')+'>Sim, mudar para todos</button></div>');return}
     GRU=null;fechar();if(a==="grlivre")g.oc&&g.oc.vai(b.dataset.k);else if(a==="grforca")g.oc&&g.oc.forca();else if(a==="grtodos")g.todosFn&&g.todosFn();else g.minhaFn&&g.minhaFn(g.p);render();return}
   case "tempook":{if(!precisa())return;fechar();encaixa(id,b.dataset.k,+b.dataset.v);render();return}
+  case "ritoaj":{if(!ADMIN)return;const hh=($("raH")||{}).value||"",mm=+(($("raM")||{}).value)||0,er=m=>{$("raErr").textContent=m};if(!/^\d\d:\d\d$/.test(hh)){er("Informe o horário em que começou.");return}if(mm<5||mm>600){er("A duração precisa estar entre 5 e 600 minutos.");return}if(hmin(hh)<slotMin(0)||hmin(hh)+mm>slotMin(NPT)){er("Precisa ficar entre "+slotHora(0)+" e "+fimHora(NPT)+".");return}ritoPede(+b.dataset.i,b.dataset.dia,hh,mm);return}
+  case "ritopad":{if(!ADMIN)return;const r=ritos()[+b.dataset.i];if(r)ritoPede(+b.dataset.i,b.dataset.dia,r.hora,+r.min||0);return}
+  case "ritoajok":{const x=RAJ;RAJ=null;if(!x||!ADMIN)return;const r=ritos()[x.ri],sp=sprint(),sid=S.cfg.sprint;if(!r||!sp||!sid)return;
+    if(umaVez(r))DB.set("sprints",sid,{agenda:{...(sp.agenda||{}),[r.n]:{d:x.d,hora:x.hora,min:x.min}}});
+    else{const pad=x.hora===r.hora&&x.min===(+r.min||0);DB.set("sprints",sid,{ritoAj:{...(sp.ritoAj||{}),[ritoAjK(r,x.d)]:pad?null:{hora:x.hora,min:x.min}}})}
+    fechar();render();toast(r.n+" de "+fDia(x.d)+": "+x.hora+" às "+fimH(x.hora,x.min)+". Se bater com outra coisa, o aviso de choque aparece para quem participa.",6000);return}
   case "irsprint":fechar();TAB="sprint";try{history.replaceState(null,"","#sprint")}catch(er){}render();return;
   case "ritonovo":{const R=lerRitos();R.push({n:"",q:"sprint",dow:5,oc:"u",hora:"",min:60,quem:"todos"});salvaRitos(R);return}
   case "ritodel":{const R=lerRitos();const R0=R.slice();const x=R.splice(+b.dataset.i,1)[0];salvaRitos(R);toast("Rito tirado"+(x&&x.n?": "+x.n:"")+".",0,()=>DB.set("cfg","geral",{ritos:R0}));return}

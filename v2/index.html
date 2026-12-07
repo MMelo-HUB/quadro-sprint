@@ -1702,9 +1702,10 @@ function gradeHtml(p){GRADEP=p;const JG=janela();if(SEL&&S.cards[SEL]&&!ehDe(S.c
   /* minimizar: passar o mouse num horário mostra ▲ (esconde o que vem antes dele) e ▼ (esconde dele até o fim do dia) */
   const VI=visDe(p),va=VI.a,vz=VI.z,pe=esc(p);
   const barra=(i0,i1,lado)=>{const ids=new Set();dias.forEach(d=>{for(let j=i0;j<i1;j++){const v=m[kk(d,j)];if(v&&v.k!=="rito")ids.add(v.id)}});return '<tr class="tfech"><td colspan="'+(dias.length+1)+'"><button class="tbar" data-vis="'+pe+'|'+lado+'">'+(lado==="a"?"▴":"▾")+' '+slotHora(i0)+' às '+fimHora(i1)+' minimizado'+(ids.size?' · '+ids.size+(ids.size>1?" itens":" item")+' aqui':'')+' · clique para mostrar</button></td></tr>'};
-  const hl=q=>'<small class="thora'+(q>va&&q>T0[turnoDe(q)]?" th2":"")+'" tabindex="0"'+(q>va&&q>T0[turnoDe(q)]?' style="--i:'+((q-Math.max(T0[turnoDe(q)],va))/2)+'"':'')+'>'+slotHora(q)+(q>va?'<span class="hmin"><button type="button" data-vis="'+pe+'|cima|'+q+'" title="Minimizar antes das '+slotHora(q)+'">▲</button><button type="button" data-vis="'+pe+'|baixo|'+q+'" title="Minimizar a partir das '+slotHora(q)+'">▼</button></span>':'')+'</small>';
+  const hl=q=>'<small class="thora'+(q>va?" th2":"")+'" tabindex="0"'+(q>va?' style="--i:'+((q-va)/2)+'"':'')+'>'+slotHora(q)+(q>va?'<span class="hmin"><button type="button" data-vis="'+pe+'|cima|'+q+'" title="Minimizar antes das '+slotHora(q)+'">▲</button><button type="button" data-vis="'+pe+'|baixo|'+q+'" title="Minimizar a partir das '+slotHora(q)+'">▼</button></span>':'')+'</small>';
   if(va>0)h+=barra(0,va,"a");let prim=va===0;
-  for(let t=0;t<3;t++){const t0=Math.max(T0[t],va),tl=Math.min(tFim(t),vz)-t0,nh=tl/2;if(tl<=0)continue;
+  /* o dia é uma coluna só (de va a vz): um bloco que atravessa 12h ou 17h aparece inteiro, com o título uma vez */
+  for(let t=0;t<1;t++){const t0=va,tl=vz-va,nh=tl/2;if(tl<=0)continue;
     /* turnos colados: o espaço entre eles é o mesmo que entre as horas (3px da tabela + 1px abaixo) */prim=false;
     h+='<tr class="turno"><th class="t" style="--nh:'+nh+'"><div class="tlab">'+hl(t0)+'</div>'+
       Array.from({length:nh-1},(_,j)=>hl(t0+2*(j+1))).join("")+'</th>'+

@@ -868,7 +868,9 @@ let VIS={};try{VIS=JSON.parse(localStorage.getItem("q2-vis")||"{}")}catch(e){}
 const visDe=p=>{const v=VIS[p]||{};let a=Math.max(0,Math.min(NPT-2,(+v.a||0)&~1)),z=v.z==null?NPT:Math.max(2,Math.min(NPT,(+v.z)&~1));if(a>=z){a=0;z=NPT}return {a,z}};
 /* a raia é minha ou de um bolsista meu (sem contar o poder de organizador) */
 const minhaP=p=>{if(!MEU)return false;if(MEU===p)return true;const x=pessoa(p);return !!(x&&x.bol&&x.resp===MEU)};
-const podeRaia=p=>{if(LEITURA)return false;if(ADMIN||MEU===p)return true;const x=pessoa(p);return !!(x&&x.bol&&x.resp===MEU)};
+/* quem conduz a daily mexe nas ações de todos enquanto ela está aberta (até 2h depois de começar); a regra do banco faz a mesma conta */
+const conduzindo=()=>{if(LEITURA||!MEU)return false;const d=S.daily||{};return d.cond===MEU&&["vez","fim"].includes(d.fase)&&!!d.inicio&&Date.now()-d.inicio<2*36e5};
+const podeRaia=p=>{if(LEITURA)return false;if(ADMIN||MEU===p||conduzindo())return true;const x=pessoa(p);return !!(x&&x.bol&&x.resp===MEU)};
 const sprint=()=>S.sprints[S.cfg.sprint]||null;
 /* toast: aviso curto, anunciado pro leitor de tela; com "desfaz", ganha o botão Desfazer e fica 6s */
 function toast(t,ms,desfaz){const el=$("toast");el.textContent=t;toast.fn=null;
@@ -938,7 +940,12 @@ function raia(p){const my=cardsSprint().filter(([,c])=>ehDe(c,p));
   return {k,antes,resto,my}}
 function capacidade(p){const sp=sprint();if(!sp)return null;const dias=diasUteis(sp.ini,sp.fim).length;const base=Math.round(dias*8*0.8*10)/10;
   const desc=+((sp.cap||{})[p]||0);return {dias,base,desc,disp:Math.max(0,Math.round((base-desc)*10)/10)}}
-function logMov(id,c,de,para,motivo){DB.add("mov",{card:id,t:c.t,dono:c.dono,de,para,ts:Date.now(),dia:HOJE,por:QUEM,motivo:motivo||""})}
+/* onde a mudança foi feita: a daily só conta enquanto está aberta; fora dela vale a aba */
+const ondeAgora=()=>{if(TAB==="daily"){const f=(S.daily||{}).fase;return f==="vez"||f==="fim"?"daily":"dailyabre"}return TAB||""};
+function logMov(id,c,de,para,motivo){DB.add("mov",{card:id,t:c.t,dono:c.dono,de,para,ts:Date.now(),dia:HOJE,por:QUEM,quem:MEU||null,onde:ondeAgora(),motivo:motivo||""})}
+const ONDE={daily:"na Daily",dailyabre:"na tela da Daily",eu:"na Minha raia",plan:"na Planning",rev:"na Revisão",proj:"em Projetos",painel:"no Painel",sprint:"na aba Sprint"};
+const ondeTx=m=>m.onde==="daily"?"na Daily de "+dm(m.dia||isoDia(new Date(m.ts))):(ONDE[m.onde]||"");
+const quemTx=m=>m.quem&&pessoa(m.quem)?nome(m.quem):m.por==="demo"?"simulação":quemPor(m.por);
 function mover(id,para,extra,motivo){const c=S.cards[id];if(!c)return;if(!podeMexer(c)){toast("Só quem é da raia mexe nesse cartão.");return}
   const de=c.estado,now=Date.now();const p={...(extra||{}),estado:para,atualizado:now};
   if(para==="conc"){p.concEm=now;if(p.foraSp===undefined&&vaiFora(c))Object.assign(p,foraP(c));if(p.foraSp)setTimeout(()=>toast(FORATX,5000),50);else delete p.foraSp}else if(de==="conc"){p.concEm=null;if(c.foraSp){p.foraSp=null;if(c.foraSp===S.cfg.sprint)p.sprint=c.foraSp}}
@@ -3262,8 +3269,11 @@ function gMenu(id,mesmo){const c=S.cards[id];if(!c)return;mesmo=mesmo||(MENU_ID=
     return '<div class="mgr"><b>Participantes '+(c.ini?'em '+SEM[dow(c.ini)]+' '+dm(c.ini):'desta vez')+'</b><div class="chk" role="group" aria-label="Participantes desta vez">'+ps.map(p=>'<label><input type="checkbox" data-qv value="'+esc(p)+'"'+(g.includes(p)?' checked':'')+'> '+esc(nome(p))+'</label>').join("")+'</div><button class="btn sm" data-a="recquem" data-id="'+id+'">Salvar participantes</button> <span class="hint">Desmarque quem não vai ou não foi. Vale só para esta vez: a repetição continua com todos.</span></div>'})():"";
   /* 3. atualizações com histórico (quem, quando, o quê) */
   const H=sitHist(id);const ult=H[0]&&H[0].motivo.slice(10);
+  /* histórico completo do card: mudanças de coluna, travas e atualizações, com quem e onde */
+  const HM=Object.values(S.mov||{}).filter(m=>m&&m.card===id).sort((a,b)=>b.ts-a.ts);
+  const movTx=m=>/^situação: /.test(m.motivo||"")?m.motivo.slice(10):m.de!==m.para?(EST[m.de]||m.de||"nova")+" → "+(EST[m.para]||m.para)+(m.motivo?": "+m.motivo:""):(m.motivo||"alterada");
   const ups='<div class="mup"><h3>Atualizações</h3>'+(pode&&e!=="conc"?'<div class="mupf"><textarea id="siN" rows="1" placeholder="Em que ponto está?" aria-label="Nova atualização"></textarea><button class="btn sm pri" data-a="sitadd" data-id="'+id+'">Registrar</button></div>':'')+
-    (H.length||c.sit?'<ol>'+(c.sit&&c.sit!==ult?'<li>'+esc(c.sit)+'<small>situação registrada antes do histórico</small></li>':'')+H.slice(0,8).map(m=>'<li>'+esc(m.motivo.slice(10))+'<small>'+dhCurto(m.ts)+' · '+esc(quemPor(m.por))+'</small></li>').join("")+'</ol>':'<p class="ct" style="margin:.4em 0 0">Nenhuma atualização ainda.</p>')+'</div>';
+    (HM.length||c.sit?'<ol>'+(c.sit&&c.sit!==ult?'<li>'+esc(c.sit)+'<small>situação registrada antes do histórico</small></li>':'')+HM.slice(0,12).map(m=>'<li>'+esc(movTx(m))+'<small>'+dhCurto(m.ts)+' · '+esc(quemTx(m))+(ondeTx(m)?' · '+esc(ondeTx(m)):'')+'</small></li>').join("")+(HM.length>12?'<li><small>+ '+(HM.length-12)+' registros mais antigos</small></li>':'')+'</ol>':'<p class="ct" style="margin:.4em 0 0">Nenhuma atualização ainda.</p>')+'</div>';
   /* 4. agenda: onde está e ajustes do bloco tocado */
   const onde=gradeTexto(c);let tr="";if(TRECHO&&TRECHO.id===id&&pode&&e!=="conc"){const [d,p0]=pk(TRECHO.k);const lm=limTrecho(id,d,p0,TRECHO.n);const bts=[];
     if(lm.maxN>TRECHO.n)bts.push('<button class="btn sm" data-a="trmais" data-id="'+id+'">＋30 min</button>');if(TRECHO.n>1)bts.push('<button class="btn sm" data-a="trmenos" data-id="'+id+'">−30 min</button>');if(TRECHO.n>1&&!c.per)bts.push('<button class="btn sm" data-a="dividir" data-id="'+id+'">Dividir em dois horários</button>');
@@ -3495,7 +3505,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "dest":if(precisa())gDest(id);return;
   case "destok":{const t=$("dvT").value,x=$("dvX").value.trim();const ant=mover(id,$("dvP").value,{},(t==="sozinho"?"destravei sozinho":"destravou com ajuda")+(x?": "+x:""));fechar();if(ant)toast("Destravada.",0,()=>desfazer(id,ant));return}
   case "ajuda":if(precisa())gAjuda(id);return;
-  case "ajudaok":{const aj=$("ajP").value,k=$("ajK").value.trim();DB.set("cards",id,{trava:{...(c.trava||{}),ajuda:aj||null},atualizado:Date.now()});if(k){const quem=aj&&aj!=="fora"?aj:c.dono;novoCard(quem,k,{pai:id,destrava:true,proj:c.proj||null});toast("Tarefa pra destravar criada pra "+nome(quem)+".")}fechar();return}
+  case "ajudaok":{const aj=$("ajP").value,k=$("ajK").value.trim();DB.set("cards",id,{trava:{...(c.trava||{}),ajuda:aj||null},atualizado:Date.now()});if(aj!==((c.trava||{}).ajuda||""))logMov(id,c,c.estado,c.estado,"quem ajuda: "+(aj==="fora"?"alguém de fora":aj?nome(aj):"ninguém"));if(k){const quem=aj&&aj!=="fora"?aj:c.dono;novoCard(quem,k,{pai:id,destrava:true,proj:c.proj||null});toast("Tarefa pra destravar criada pra "+nome(quem)+".")}fechar();return}
   case "remarcar":if(precisa())gRemarcar(id);return;
   case "remok":{const mo=$("remM").value.trim();if(!mo){$("remErr").textContent="Escreva o motivo antes de remarcar.";$("remM").focus();return}
     const d=b.dataset.dia||null;const p={ini:d,remarc:(c.remarc||0)+1,atualizado:Date.now(),blocos:bl(c).filter(x=>d&&x>=d)};if(c.estado==="and")p.estado="prev";if(d&&c.fim&&c.fim<d)p.fim=d;
@@ -3947,7 +3957,7 @@ function startDemo(){try{DEMOST=JSON.parse(localStorage.getItem(DKEY)||"{}")}cat
   if(SIMLOC){const eq=Q.get("eu");if(eq&&!LEITURA){MEU=eq;FIXO=true;try{localStorage.setItem("q2-eu",eq)}catch(e){}}simPainel();render()}}
 /* painel da simulação: só no teste do computador (localhost + modo teste), nunca no quadro publicado */
 function simPainel(){if(!SIMLOC||$("simBt"))return;
-  const st=document.createElement("style");st.textContent='#simBt{position:fixed;left:12px;bottom:12px;z-index:60;background:#1b1b1b;color:#fff;border:0;border-radius:999px;padding:.55em 1em;font:600 .85rem system-ui;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}#simBox{position:fixed;left:12px;bottom:56px;z-index:61;background:var(--card,#fff);color:inherit;border:1px solid #ccc;border-radius:12px;padding:1em;width:270px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:.9rem}#simBox h3{margin:0 0 .3em;font-size:1rem}#simBox label{display:block;margin:.55em 0 0}#simBox input,#simBox select{width:100%;box-sizing:border-box;padding:.35em;margin-top:.2em}#simBox .r{display:flex;gap:.5em;margin-top:.9em}#simBox .r button{flex:1}#simBox small{opacity:.7}';document.head.appendChild(st);
+  const st=document.createElement("style");st.textContent='#simBt{position:fixed;right:12px;bottom:12px;z-index:60;background:#1b1b1b;color:#fff;border:0;border-radius:999px;padding:.55em 1em;font:600 .85rem system-ui;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}#simBox{position:fixed;right:12px;bottom:56px;z-index:61;background:var(--card,#fff);color:inherit;border:1px solid #ccc;border-radius:12px;padding:1em;width:270px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:.9rem}#simBox h3{margin:0 0 .3em;font-size:1rem}#simBox label{display:block;margin:.55em 0 0}#simBox input,#simBox select{width:100%;box-sizing:border-box;padding:.35em;margin-top:.2em}#simBox .r{display:flex;gap:.5em;margin-top:.9em}#simBox .r button{flex:1}#simBox small{opacity:.7}';document.head.appendChild(st);
   const bt=document.createElement("button");bt.id="simBt";document.body.appendChild(bt);
   const ac=LEITURA?"leitura":ADMIN?"org":"membro";const AC={org:"organizador",membro:"membro",leitura:"só leitura"};
   bt.textContent="Simulação · "+(LEITURA?"só leitura":nome(MEU)||"ninguém")+" · "+dm(HOJE)+(HORA_SIM?" "+HORA_SIM:"");

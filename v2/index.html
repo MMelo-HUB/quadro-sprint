@@ -661,6 +661,7 @@ body.comqr main,body.combolha main{padding-bottom:230px}
 @media(min-width:1700px){:root{--fs:clamp(18px,0.85vw + 2px,26px)}.abre{max-width:85em}.box{max-width:80em}.spgrid{max-width:80em}.fim{max-width:75em}.eu{max-width:100em}}
 .revsp{font-size:.85em;color:var(--muted);font-weight:600;display:flex;gap:.4em;align-items:center}.revsp select{width:auto;max-width:16em}
 body.membro .adm{display:none!important}
+.cdz{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin-top:.5em;font-size:.85rem;opacity:.9}
 body:not(.admin) .adm{display:none!important}
 body.leitura .tabs .tab.ver{display:inline-block!important}
 body.leitura [data-a="rfeito"],body.leitura [data-a="atedit"]{pointer-events:none}
@@ -782,6 +783,9 @@ const ESPELHO=Q.has("espelho");
 const DEMO=Q.has("demo")||ESPELHO;
 const DKEY=ESPELHO?"q2-espelho":"q2-demo";
 const HOJE=(/^\d{4}-\d\d-\d\d$/.test(Q.get("dia")||"")?Q.get("dia"):isoDia(new Date()));
+/* simulação (só no teste do computador): ?hora=HH:MM finge o horário */
+const SIMLOC=DEMO&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const HORA_SIM=SIMLOC&&/^\d\d:\d\d$/.test(Q.get("hora")||"")?Q.get("hora"):null;
 const meioDia=iso=>new Date(iso+"T12:00:00-03:00");
 const addDias=(iso,n)=>{const d=meioDia(iso);d.setUTCDate(d.getUTCDate()+n);return isoDia(d)};
 const dow=iso=>meioDia(iso).getUTCDay();
@@ -1166,7 +1170,15 @@ function dstate(){const ids=S.pessoas.filter(p=>p.daily!==false).map(p=>p.id);co
   let ordem=(d.ordem||embaralha(ids,seeded("q2-"+HOJE))).filter(x=>ids.includes(x));ids.forEach(x=>{if(!ordem.includes(x))ordem.push(x)});
   const aus=(d.aus||[]).filter(x=>ids.includes(x));const pres=ordem.filter(x=>!aus.includes(x));
   return {fase:d.fase||"abre",ordem,aus,pres,vez:Math.min(d.vez||0,Math.max(0,pres.length-1)),q:d.q||0,t0:d.t0||null,acc:d.acc||0,inicio:d.inicio||null,sorteado:!!d.sorteado}}
-function setDaily(p){if(!ADMIN)return;const s=dstate();DB.set("daily",HOJE,{fase:s.fase,ordem:s.ordem,aus:s.aus,vez:s.vez,q:s.q,t0:s.t0,acc:s.acc,inicio:s.inicio,...p,dia:HOJE})}
+/* quem conduz a daily: qualquer pessoa com raia (ou organizador) clica "Conduzir a Daily" e ganha as ferramentas neste aparelho;
+   ao começar, grava cond no banco e os outros passam a ver "Fulano está conduzindo" */
+let CONDUZ=(()=>{try{return localStorage.getItem("q2-conduz")}catch(e){return null}})();
+const euD=()=>MEU||QUEM;
+const podeDaily=()=>PRONTO&&!LEITURA&&(ADMIN||!!MEU);
+function conduzo(){if(!podeDaily())return false;const d=S.daily||{};if(d.cond)return d.cond===euD();return CONDUZ===HOJE}
+function setConduz(v){CONDUZ=v?HOJE:null;try{v?localStorage.setItem("q2-conduz",HOJE):localStorage.removeItem("q2-conduz")}catch(e){}}
+const condNome=()=>{const d=S.daily||{};return d.condN||(d.cond?nome(d.cond):"")};
+function setDaily(p){if(!conduzo())return;const s=dstate();const d=S.daily||{};DB.set("daily",HOJE,{fase:s.fase,ordem:s.ordem,aus:s.aus,vez:s.vez,q:s.q,t0:s.t0,acc:s.acc,inicio:s.inicio,cond:d.cond||null,condN:d.condN||null,...p,dia:HOJE})}
 const decorrido=s=>s.acc+(s.t0?(Date.now()-s.t0)/1000:0);
 const mmss=x=>{const a=Math.abs(Math.round(x));return (x<0?"+":"")+Math.floor(a/60)+":"+String(a%60).padStart(2,"0")};
 let GIRA=null;
@@ -1202,17 +1214,23 @@ function drawAbre(s,sp){const dias=diasUteis(sp.ini,sp.fim);const idx=dias.index
       '<div class="stat"><b>'+fhr(hc)+'</b><span>feitas, de '+fhr(ht)+' na sprint</span></div>'+
       '<div class="stat"><b>'+np+'</b><span>entraram fora da planning</span></div>'+
     '</div>'+
-    (ADMIN?'<div class="acts"><button class="btn big" data-a="sortear">↻ Sortear ordem</button><button class="btn or big" data-a="comecar"'+(GIRA?' disabled title="Esperando o sorteio terminar"':'')+'>Começar a daily →</button>'+
-      ((s.sorteado||GIRA)?'<span class="ordem'+(GIRA?" girando":"")+'">Ordem: <b>'+ordem.map(nome).map(esc).join(" · ")+'</b></span>':'')+'</div>':'<p class="sub">A daily ainda não começou.</p>')+'</div>'}
+    (conduzo()?'<div class="acts"><button class="btn big" data-a="sortear">↻ Sortear ordem</button><button class="btn or big" data-a="comecar"'+(GIRA?' disabled title="Esperando o sorteio terminar"':'')+'>Começar a daily →</button>'+
+      ((s.sorteado||GIRA)?'<span class="ordem'+(GIRA?" girando":"")+'">Ordem: <b>'+ordem.map(nome).map(esc).join(" · ")+'</b></span>':'')+
+      ((S.daily||{}).cond?'<button class="btn sm" data-a="soltardaily">Deixar a condução</button>':'<button class="btn sm" data-a="naoconduz">Não vou conduzir</button>')+'</div>':
+     (S.daily||{}).cond?'<div class="acts"><p class="sub"><b>'+esc(condNome())+'</b> está conduzindo a Daily de hoje.</p>'+(ADMIN?'<button class="btn sm" data-a="assumirdaily">Assumir a condução</button>':'')+'</div>':
+     (s.sorteado?'<p class="sub">Ordem sorteada: <b>'+ordem.map(nome).map(esc).join(" · ")+'</b></p>':'')+
+     (ADMIN&&podeDaily()?'<div class="acts"><button class="btn or big" data-a="assumirdaily">Assumir a condução</button><span class="sub">Ao assumir, ninguém mais consegue conduzir nem começar a daily.</span></div>':
+      podeDaily()?'<div class="acts"><button class="btn or big" data-a="conduzir">Conduzir a Daily</button><span class="sub">Quem clicar sorteia a ordem e começa a daily.</span></div>':'<p class="sub">A daily ainda não começou.</p>'))+'</div>'}
 function drawVez(s){const id=s.pres[s.vez];if(!id)return '<div class="empty">Ninguém presente.</div>';
   /* quem não conduz vê a fila, mas os botões não fingem que fazem algo */
-  const dis=ADMIN?'':' disabled';
-  const fila=s.ordem.map(x=>{const i=s.pres.indexOf(x);if(i<0)return '<button class="aus" data-volta="'+esc(x)+'"'+(ADMIN?' title="Ausente: clique se chegou"':' title="Ausente"')+dis+'>'+esc(nome(x))+'</button>';
-    return '<button class="'+(i<s.vez?"ja":i===s.vez?"vez":"")+'" data-pula="'+i+'"'+(ADMIN?' title="Ir pra '+esc(nome(x))+'"':'')+(i===s.vez?' aria-current="true"':'')+dis+'>'+esc(nome(x))+'</button>'});
+  const CD=conduzo();const dis=CD?'':' disabled';
+  const fila=s.ordem.map(x=>{const i=s.pres.indexOf(x);if(i<0)return '<button class="aus" data-volta="'+esc(x)+'"'+(CD?' title="Ausente: clique se chegou"':' title="Ausente"')+dis+'>'+esc(nome(x))+'</button>';
+    return '<button class="'+(i<s.vez?"ja":i===s.vez?"vez":"")+'" data-pula="'+i+'"'+(CD?' title="Ir pra '+esc(nome(x))+'"':'')+(i===s.vez?' aria-current="true"':'')+dis+'>'+esc(nome(x))+'</button>'});
+  const quemCd=!CD&&(S.daily||{}).cond?'<small class="cdz"><b>'+esc(condNome())+'</b> está conduzindo'+(ADMIN?' · <button class="btn sm" data-a="assumirdaily">Assumir</button>':'')+'</small>':'';
   const ordF=[...fila.filter(f=>!f.includes('class="aus"')),...fila.filter(f=>f.includes('class="aus"'))];
-  return '<div class="faixa"><div class="quem"><small>Vez de</small><div class="nl"><div class="nm">'+esc(nome(id))+'</div>'+(ADMIN?'<button class="ausb" data-a="ausente" title="Marcar que '+esc(nome(id))+' faltou hoje">Marcar ausente</button>':'')+'</div><div class="fila">'+ordF.join("")+'</div></div>'+
-    (ADMIN?'<div class="ctl"><button class="pri" data-a="prox">'+(s.q<2?"Próxima pergunta →":s.vez<s.pres.length-1?"Próxima pessoa →":"Fechar a daily →")+'</button><div class="row"><button data-a="ant" style="flex:1">← Voltar</button></div></div>':'')+'</div>'+
-    '<div class="perg">'+PERG.map((p,i)=>'<button class="'+(i===s.q?"on":"")+'" data-q="'+i+'"'+(ADMIN?'':' disabled')+'><span class="n">'+(i+1)+'</span>'+p[0]+'</button>').join("")+'</div>'+
+  return '<div class="faixa"><div class="quem"><small>Vez de</small><div class="nl"><div class="nm">'+esc(nome(id))+'</div>'+(CD?'<button class="ausb" data-a="ausente" title="Marcar que '+esc(nome(id))+' faltou hoje">Marcar ausente</button>':'')+'</div><div class="fila">'+ordF.join("")+'</div>'+quemCd+'</div>'+
+    (CD?'<div class="ctl"><button class="pri" data-a="prox">'+(s.q<2?"Próxima pergunta →":s.vez<s.pres.length-1?"Próxima pessoa →":"Fechar a daily →")+'</button><div class="row"><button data-a="ant" style="flex:1">← Voltar</button></div></div>':'')+'</div>'+
+    '<div class="perg">'+PERG.map((p,i)=>'<button class="'+(i===s.q?"on":"")+'" data-q="'+i+'"'+(CD?'':' disabled')+'><span class="n">'+(i+1)+'</span>'+p[0]+'</button>').join("")+'</div>'+
     kanban(id,PERG[s.q][1])+bolsKanban(id,PERG[s.q][1])}
 function bolsKanban(resp,acesas){const bs=bolsistas().filter(b=>b.resp===resp);if(!bs.length)return "";
   return '<div class="bolh"><h3>Bolsistas de '+esc(nome(resp))+' · '+esc(bs.map(b=>b.n).join(", "))+'</h3>'+kanban(bs.map(b=>b.id),acesas)+'</div>'}
@@ -1221,11 +1239,11 @@ function drawFim(s){const trav=cardsSprint().filter(([,c])=>c.estado==="trav").s
   return '<div class="fim"><h1>Depois da daily</h1>'+
     '<div class="fbox"><h2>Travas pra resolver agora ('+trav.length+')</h2><div class="fl">'+(trav.length?trav.map(([id,c])=>'<div class="fi"><span class="p">'+esc(nome(c.dono))+'</span><div>'+esc(c.t)+'<small>'+esc((c.trava&&c.trava.txt)||"")+'</small></div><div>'+(c.trava&&c.trava.ajuda?'<b>'+esc(nome(c.trava.ajuda))+'</b> ajuda':(podeMexer(c)?'<button class="btn sm" data-a="ajuda" data-id="'+id+'">Quem ajuda?</button>':''))+'</div></div>').join(""):'<div class="empty">Nenhuma trava. Boa.</div>')+'</div></div>'+
     '<div class="fbox"><h2>Entrou hoje fora da planning ('+np.length+')</h2>'+(np.length?'<div class="fl">'+np.map(([,c])=>'<div>'+esc(nome(c.dono))+': '+esc(c.t)+'</div>').join("")+'</div>':'<div class="empty">Nada.</div>')+'</div>'+
-    (ADMIN?'<div class="dacts"><button class="btn" data-a="voltardaily">← Voltar pra daily</button><button class="btn pri" data-a="resumo">Copiar resumo</button></div>':'')+'</div>'}
+    (conduzo()?'<div class="dacts"><button class="btn" data-a="voltardaily">← Voltar pra daily</button><button class="btn pri" data-a="resumo">Copiar resumo</button></div>':'')+'</div>'}
 /* bolha do timer: 15 min da daily inteira, arrastável e redimensionável */
 /* a mesma bolha serve à Revisão: 45 min da reunião inteira, aparece na aba Revisão e, enquanto estiver correndo, em qualquer aba */
 const rtim=()=>(S.sprints[revSid()]||{}).rtimer||{};let bAjusta=null;
-function bModo(){if(!PRONTO||!ADMIN)return null;if(TAB==="daily"&&dstate().fase==="vez")return "daily";if(S.sprints[revSid()]&&(TAB==="rev"||rtim().t0))return "rev";return null}
+function bModo(){if(!PRONTO)return null;if(TAB==="daily"&&dstate().fase==="vez"&&conduzo())return "daily";if(!ADMIN)return null;if(S.sprints[revSid()]&&(TAB==="rev"||rtim().t0))return "rev";return null}
 function tick(){const tp=document.querySelector(".top");if(tp){const v=tp.offsetHeight+"px";if(document.documentElement.style.getPropertyValue("--toph")!==v)document.documentElement.style.setProperty("--toph",v)}const b=$("bolha");const modo=bModo();const mostra=!!modo;const era=b.hidden;b.hidden=!mostra;document.body.classList.toggle("combolha",mostra);if(!mostra)return;if(era&&bAjusta)bAjusta();
   let r,dur,on,acc;if(modo==="daily"){const s=dstate();dur=DUR_DAILY;r=dur-decorrido(s);on=!!s.t0;acc=s.acc}else{const t=rtim();dur=DUR_REV;r=dur-((t.acc||0)+(t.t0?(Date.now()-t.t0)/1000:0));on=!!t.t0;acc=t.acc}
   b.dataset.m=modo;b.setAttribute("aria-label",modo==="daily"?"Tempo da daily":"Tempo da revisão e retrospectiva");
@@ -1578,7 +1596,7 @@ function foraSprint(ini,fim){let lib=0,rec=0;cardsSprint().forEach(([id,c])=>{if
   const b0=bl(c);const nb=b0.filter(b=>{const d=pk(b)[0];return d>=ini&&d<=fim});if(nb.length!==b0.length){lib++;salvaBlocos(id,nb)}});return {lib,rec}}
 function ritosH(p){const x=pessoa(p);const m=ritos().reduce((t,r)=>ritoParticipa(r,x)?t+ritoDias(r).reduce((s,d)=>s+(+ritoNoDia(r,d).min||0),0):t,0);return r2(m/60)}
 /* a sprint vai do começo da Planning ao fim da Revisão. O que vem antes ou depois (no mesmo dia também) é refinamento e cadastro: fica fora das horas */
-const agoraMin=()=>{const [h,m]=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).split(":");return +h*60+ +m};
+const agoraMin=()=>{if(HORA_SIM){const [h,m]=HORA_SIM.split(":");return +h*60+ +m}const [h,m]=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).split(":");return +h*60+ +m};
 function janela(sp){sp=sp||sprint();if(!sp||!sp.ini)return {};const A=agendaDe(sp).filter(x=>x.d&&x.hora),a=A.find(x=>/planning|planejamento/i.test(x.n)),z=A.find(x=>/revis/i.test(x.n));return {a:a?{d:a.d,m:hmin(a.hora),f:hmin(a.hora)+(+a.min||0)}:null,z:z?{d:z.d,i:hmin(z.hora),m:hmin(z.hora)+(+z.min||0)}:null}}
 /* minutos de [x,y) do dia d que ficam dentro da sprint (do começo da Planning ao fim da Revisão) */
 const minJ=(J,d,x,y)=>{if(J.a&&d<J.a.d)return 0;if(J.z&&d>J.z.d)return 0;if(J.a&&d===J.a.d)x=Math.max(x,J.a.m);if(J.z&&d===J.z.d)y=Math.min(y,J.z.m);return Math.max(0,y-x)};
@@ -1794,7 +1812,7 @@ function porque(c,id,parts,base,d,R){if(R.fim){const f=slotMin(R.pt-1)+30;return
   const eu=parts.length<2||(L.length===1&&L[0].p===GRADEP&&GRADEP===MEU),x=L.slice(0,3).map(o=>(eu?"":nome(o.p)+" já tem ")+"“"+o.t+"”").join("; ")+(L.length>3?"; e mais "+(L.length-3):"");
   return h[0].toUpperCase()+h.slice(1)+(eu?" já tem ":": ")+x+"."}
 /* horários em que a ação cabe inteira para todo mundo, os mais perto do pedido primeiro */
-function livresTodos(c,id,parts,base,d0,pt0,qt){const n=Math.min(qt,NPT),m=ocupMin(parts,id),antes=bl(c),agora=new Date(),am=agora.getHours()*60+agora.getMinutes(),L=[],a=pt0>=20?20:0,z=pt0>=20?NPT:18;const ds=diasSp();
+function livresTodos(c,id,parts,base,d0,pt0,qt){const n=Math.min(qt,NPT),m=ocupMin(parts,id),antes=bl(c),am=agoraMin(),L=[],a=pt0>=20?20:0,z=pt0>=20?NPT:18;const ds=diasSp();
   /* sugere só horário padrão (ou a noite, se o pedido era de noite) */const fp=s=>{for(let j=0;j<n;j++)if(EXTRA(s+j))return true;return false};
   ds.forEach((d,i)=>{if(d<HOJE||(c.per&&base.some(k=>k.startsWith(d))))return;for(let s=a;s+n<=z;s++){if(fp(s)||(d===HOJE&&slotMin(s)<am))continue;const ks=trechoK(d,s,n);if(ks.some(k=>base.includes(k))||!cabeBl(c,antes,[...base,...ks],m))continue;L.push([d,s,Math.abs(i-ds.indexOf(d0))*100+Math.abs(s-pt0)])}});
   L.sort((x,y)=>x[2]-y[2]);const q={},o=[];for(const [d,s] of L){if((q[d]||0)>=2||o.some(k=>pk(k)[0]===d&&Math.abs(pk(k)[1]-s)<Math.min(n,2)))continue;q[d]=(q[d]||0)+1;o.push(kk(d,s));if(o.length>=6)break}return o.sort(ordK)}
@@ -3421,10 +3439,10 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   const vb=e.target.closest("[data-vis]");if(vb){const [pp,o,q]=vb.dataset.vis.split("|"),V=visDe(pp);if(o==="a")V.a=0;else if(o==="z")V.z=NPT;else if(o==="cima")V.a=+q;else if(o==="baixo")V.z=+q;if(V.a>=V.z)return;VIS[pp]=V;try{localStorage.setItem("q2-vis",JSON.stringify(VIS))}catch(er){}render();return}
   const tb=e.target.closest("[data-tab]");if(tb){if(PLVOLTA){MEU=PLVOLTA.meu;PLVOLTA=null}const mudou=TAB!==tb.dataset.tab;TAB=tb.dataset.tab;try{localStorage.setItem("q2-tab",TAB);history.replaceState(null,"","#"+TAB)}catch(er){}render();if(mudou)scrollTo(0,0);return}
   const eu=e.target.closest("[data-eu]");if(eu){MEU=eu.dataset.eu||null;try{MEU?localStorage.setItem("q2-eu",MEU):localStorage.removeItem("q2-eu")}catch(er){}render();scrollTo(0,0);return}
-  const pu=e.target.closest("[data-pula]");if(pu&&ADMIN){setDaily({vez:+pu.dataset.pula,q:0});scrollTo({top:0,behavior:"smooth"});return}
-  const vo=e.target.closest("[data-volta]");if(vo&&ADMIN){const s=dstate();const id=vo.dataset.volta;const aus=s.aus.filter(x=>x!==id);const pres=s.ordem.filter(x=>!aus.includes(x));
+  const pu=e.target.closest("[data-pula]");if(pu&&conduzo()){setDaily({vez:+pu.dataset.pula,q:0});scrollTo({top:0,behavior:"smooth"});return}
+  const vo=e.target.closest("[data-volta]");if(vo&&conduzo()){const s=dstate();const id=vo.dataset.volta;const aus=s.aus.filter(x=>x!==id);const pres=s.ordem.filter(x=>!aus.includes(x));
     setDaily({aus,vez:pres.indexOf(id),q:0});toast(nome(id)+" chegou");return}
-  const qb=e.target.closest("[data-q]");if(qb&&ADMIN){setDaily({q:+qb.dataset.q});return}
+  const qb=e.target.closest("[data-q]");if(qb&&conduzo()){setDaily({q:+qb.dataset.q});return}
   const em=e.target.closest("[data-eumodo]");if(em){EUMODO=em.dataset.eumodo;try{localStorage.setItem("q2-eumodo",EUMODO)}catch(er){}SEL=null;render();return}
   const tgl=e.target.closest("[data-tog]");if(tgl){const k=tgl.dataset.tog;ABERTOS.has(k)?ABERTOS.delete(k):ABERTOS.add(k);render();return}
   const ev=e.target.closest("[data-euver]");if(ev){EUVER=ev.dataset.euver;SEL=null;render();return}
@@ -3828,7 +3846,11 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "puxarok":if(precisa()){DB.set("cards",id,{ini:HOJE,atualizado:Date.now()});logMov(id,c,"prev","prev","puxada pra hoje");toast("Puxada pra hoje.");render();if(MENU_ID===id&&!$("veu").hidden)setTimeout(()=>gMenu(id),60)}return;
   case "novo":{const inp=b.closest(".foot").querySelector('[data-novo]');const t=inp?inp.value.trim():"";if(inp){inp.value="";inp.blur()}abreNovo(inp?alvo(inp,b.dataset.p):b.dataset.p,t);return}
   case "sortear":sortear();return;
-  case "comecar":{if(GIRA)return;const s=dstate();if(!s.pres.length){toast("Ninguém presente.");return}setDaily({fase:"vez",vez:0,q:0,t0:s.inicio?s.t0:Date.now(),acc:s.inicio?s.acc:0,inicio:s.inicio||Date.now()});return}
+  case "conduzir":{if(!podeDaily())return;const d=S.daily||{};if(d.cond&&d.cond!==euD()){toast(condNome()+" já está conduzindo a Daily de hoje.");render();return}setConduz(true);render();return}
+  case "naoconduz":setConduz(false);render();return;
+  case "assumirdaily":{if(!ADMIN||LEITURA)return;const d=S.daily||{};if(d.cond&&d.cond!==euD()&&!confirm(condNome()+" está conduzindo. Assumir a condução da Daily de hoje?"))return;setConduz(true);DB.set("daily",HOJE,{cond:euD(),condN:nome(euD())||"Organizador",dia:HOJE});toast("Agora você conduz a Daily de hoje.");return}
+  case "soltardaily":{const d=S.daily||{};if(d.cond!==euD())return;setConduz(false);DB.set("daily",HOJE,{cond:null,condN:null,dia:HOJE});toast("Condução liberada: qualquer pessoa pode conduzir.");return}
+  case "comecar":{if(GIRA||!conduzo())return;const s=dstate();if(!s.pres.length){toast("Ninguém presente.");return}const d=S.daily||{};if(d.cond&&d.cond!==euD()){toast(condNome()+" já começou a Daily de hoje.");render();return}setDaily({fase:"vez",vez:0,q:0,t0:s.inicio?s.t0:Date.now(),acc:s.inicio?s.acc:0,inicio:s.inicio||Date.now(),cond:euD(),condN:nome(euD())||"Organizador"});return}
   case "prox":{const s=dstate();if(s.q<2)setDaily({q:s.q+1});else if(s.vez<s.pres.length-1)setDaily({vez:s.vez+1,q:0});else setDaily({fase:"fim"});scrollTo({top:0,behavior:"smooth"});return}
   case "ant":{const s=dstate();if(s.q>0)setDaily({q:s.q-1});else if(s.vez>0)setDaily({vez:s.vez-1,q:2});else setDaily({fase:"abre"});return}
   case "ausente":{const s=dstate();const id=s.pres[s.vez];if(!id)return;const aus=[...s.aus,id];const pres=s.ordem.filter(x=>!aus.includes(x));
@@ -3871,7 +3893,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "importar":importar();return;
   case "importarok":importarOk();return;
   }});
-function sortear(){if(!ADMIN||GIRA)return;const s=dstate();let k=0;GIRA=s.ordem;
+function sortear(){if(!conduzo()||GIRA)return;const s=dstate();let k=0;GIRA=s.ordem;
   const iv=setInterval(()=>{GIRA=embaralha(GIRA,Math.random);render();if(++k>=14){clearInterval(iv);const fin=GIRA;GIRA=null;setDaily({ordem:fin,sorteado:true,vez:0,q:0})}},110)}
 document.addEventListener("keydown",e=>{const t=e.target;
   if(e.key==="Enter"&&t.dataset&&t.dataset.novo){e.preventDefault();const v=t.value.trim();const q=alvo(t,t.dataset.novo);t.value="";t.blur();abreNovo(q,v);return}
@@ -3880,7 +3902,7 @@ document.addEventListener("keydown",e=>{const t=e.target;
   if(e.key==="Escape"&&!$("veu").hidden){fecharSuave();return}
   /* Tab fica dentro do modal aberto */
   if(e.key==="Tab"&&!$("veu").hidden){const F=[...$("veu").querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);if(F.length){const i=F.indexOf(document.activeElement);if(e.shiftKey&&(i<=0)){e.preventDefault();F[F.length-1].focus()}else if(!e.shiftKey&&(i===-1||i===F.length-1)){e.preventDefault();F[0].focus()}}return}
-  if(TAB==="daily"&&ADMIN&&$("veu").hidden&&!/INPUT|TEXTAREA|SELECT/.test(t.tagName)&&dstate().fase==="vez"){
+  if(TAB==="daily"&&conduzo()&&$("veu").hidden&&!/INPUT|TEXTAREA|SELECT/.test(t.tagName)&&dstate().fase==="vez"){
     if(e.key==="ArrowRight"){e.preventDefault();document.querySelector('[data-a="prox"]')?.click()}
     if(e.key==="ArrowLeft"){e.preventDefault();document.querySelector('[data-a="ant"]')?.click()}
     if(e.key===" "&&t.tagName!=="BUTTON"){e.preventDefault();$("bGo").click()}}});
@@ -3921,7 +3943,29 @@ function gate(msg,err){$("gate").hidden=false;$("gMsg").textContent=msg||"Entre 
 function startDemo(){try{DEMOST=JSON.parse(localStorage.getItem(DKEY)||"{}")}catch(e){DEMOST={}}
   S.pessoasBase=(window.DEMO_ANTIGO&&window.DEMO_ANTIGO.equipe||[]).map(c=>({id:c.id,n:c.n}));S.pessoas=S.pessoasBase;
   LEITURA=Q.has("leitura");ADMIN=!Q.has("membro")&&!LEITURA;MEMBRO=!ADMIN&&!LEITURA;QUEM="demo";if(LEITURA)MEU=null;document.body.classList.toggle("admin",ADMIN);document.body.classList.toggle("membro",MEMBRO);
-  PRONTO=true;setSync(ESPELHO?"Espelho do banco: só leitura, nada é salvo no Firebase":"Teste local (não é o banco de verdade)","warn");if(ADMIN)makeQR();aplicarDemo();codificar()}
+  PRONTO=true;setSync(ESPELHO?"Espelho do banco: só leitura, nada é salvo no Firebase":"Teste local (não é o banco de verdade)","warn");if(ADMIN)makeQR();aplicarDemo();codificar();
+  if(SIMLOC){const eq=Q.get("eu");if(eq&&!LEITURA){MEU=eq;FIXO=true;try{localStorage.setItem("q2-eu",eq)}catch(e){}}simPainel();render()}}
+/* painel da simulação: só no teste do computador (localhost + modo teste), nunca no quadro publicado */
+function simPainel(){if(!SIMLOC||$("simBt"))return;
+  const st=document.createElement("style");st.textContent='#simBt{position:fixed;left:12px;bottom:12px;z-index:60;background:#1b1b1b;color:#fff;border:0;border-radius:999px;padding:.55em 1em;font:600 .85rem system-ui;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}#simBox{position:fixed;left:12px;bottom:56px;z-index:61;background:var(--card,#fff);color:inherit;border:1px solid #ccc;border-radius:12px;padding:1em;width:270px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:.9rem}#simBox h3{margin:0 0 .3em;font-size:1rem}#simBox label{display:block;margin:.55em 0 0}#simBox input,#simBox select{width:100%;box-sizing:border-box;padding:.35em;margin-top:.2em}#simBox .r{display:flex;gap:.5em;margin-top:.9em}#simBox .r button{flex:1}#simBox small{opacity:.7}';document.head.appendChild(st);
+  const bt=document.createElement("button");bt.id="simBt";document.body.appendChild(bt);
+  const ac=LEITURA?"leitura":ADMIN?"org":"membro";const AC={org:"organizador",membro:"membro",leitura:"só leitura"};
+  bt.textContent="Simulação · "+(LEITURA?"só leitura":nome(MEU)||"ninguém")+" · "+dm(HOJE)+(HORA_SIM?" "+HORA_SIM:"");
+  bt.onclick=()=>{let bx=$("simBox");if(bx){bx.remove();return}
+    const ps=(S.pessoas||[]).filter(p=>p&&p.id&&!p.bolsista).slice().sort((a,b)=>String(a.n).localeCompare(String(b.n),"pt"));
+    bx=document.createElement("div");bx.id="simBox";
+    bx.innerHTML='<h3>Simulação</h3><small>Só neste teste. O quadro de verdade não muda.</small>'+
+      '<label>Data<input type="date" id="simDia" value="'+HOJE+'"></label>'+
+      '<label>Hora<input type="time" id="simHora" value="'+(HORA_SIM||"")+'"><small>Em branco: hora real do computador.</small></label>'+
+      '<label>Quem está acessando<select id="simEu">'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===MEU?" selected":"")+'>'+esc(p.n)+'</option>').join("")+'</select></label>'+
+      '<label>Nível de acesso<select id="simAc">'+Object.entries(AC).map(([k,v])=>'<option value="'+k+'"'+(k===ac?" selected":"")+'>'+v+'</option>').join("")+'</select></label>'+
+      '<div class="r"><button class="btn" id="simAgora">Voltar ao agora</button><button class="btn pri" id="simOk">Aplicar</button></div>';
+    document.body.appendChild(bx);
+    const vai=agora=>{const u=new URL(location.href);const p=u.searchParams;["dia","hora","eu","membro","leitura"].forEach(k=>p.delete(k));
+      if(!agora){const d=$("simDia").value,h=$("simHora").value;if(d)p.set("dia",d);if(h)p.set("hora",h)}
+      const a=$("simAc").value;if(a==="membro")p.set("membro","");if(a==="leitura")p.set("leitura","");if(a!=="leitura")p.set("eu",$("simEu").value);
+      try{localStorage.removeItem("q2-conduz")}catch(e){}location.href=u.toString().replace(/=(&|#|$)/g,"$1")};
+    $("simOk").onclick=()=>vai(false);$("simAgora").onclick=()=>vai(true)}}
 /* modo espelho: lê o quadro antigo ao vivo (só leitura) e monta tudo só neste navegador */
 async function carregaEspelho(){setSync("Lendo o banco do quadro antigo…","");
   try{const A={};for(const k of ["cards","dly","mov"]){const sn=await fs.collection(k).get();A[k]={};sn.docs.forEach(d=>A[k][d.id]=d.data())}

@@ -1070,7 +1070,7 @@ document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closes
 document.addEventListener("keydown",e=>{const q=e.target.closest&&e.target.closest(".decq");if(!q)return;const r=q.closest(".decr"),i=q.querySelector("[data-dect]"),O=[...q.querySelectorAll(".decs button")],k=O.indexOf(e.target);
   if(e.key==="Escape"&&O.length){e.preventDefault();e.stopPropagation();i.focus();decEsconde(r)}else if(e.key==="ArrowDown"&&O.length){e.preventDefault();O[Math.min(k+1,O.length-1)].focus()}else if(e.key==="ArrowUp"&&k>=0){e.preventDefault();k?O[k-1].focus():i.focus()}
   else if(e.key==="Enter"&&e.target===i){e.preventDefault();if(i.value.trim())decNova(r,true)}},true);
-document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches("[data-nacom],[data-edcom],[data-com],[data-rcp],[data-decp],[data-decq],[data-esf],#naD,#edDo,#psD,#rcDo,#rcD"))setTimeout(modoGrupo,0)});
+document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches("[data-nacom],[data-edcom],[data-com],[data-rcp],[data-decp],[data-decq],[data-esf],#naD,#edDo,#psD,#rcDo"))setTimeout(modoGrupo,0)});
 /* "Envolve mais pessoas?": conjunta (todos juntos, uma ação só) ou compartilhada (cada pessoa com a sua). Sem escolha, é só do responsável */
 /* "md" é o bloco da própria ação; cada ação ligada nova tem o seu, dentro de .decr */
 const mdPri=()=>[...document.querySelectorAll("#veu .modog")].find(m=>!m.closest(".decr"))||null;
@@ -1083,7 +1083,7 @@ function contaTxt(v,T,esf){const n=T.length,h=esf?fhr(esf):"",falta=" Sem esfor�
   return (v==="cada"?n+" ações, uma para cada pessoa: "+nomesE(T)+".":"Uma ação só, no mesmo horário: "+nomesE(T)+".")+(h?" Conta "+h+" na agenda de cada pessoa ("+fhr(esf*n)+" no total).":falta)}
 function modoGrupo(){pgSync();document.querySelectorAll("#veu .modog").forEach(m=>{const v=m.dataset.m,ps=grMarc(m),r=m.closest(".decr");m.querySelectorAll("[data-a=modo]").forEach(b=>{const on=b.dataset.v===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});m.querySelector(".modoq").hidden=!v;
   if(!v||ps.length)["naErr","edErr","psErr","decErr"].map($).forEach(e=>{if(e&&/^Marque quem participa/.test(e.textContent))e.textContent=""});
-  const d=r?$(r.dataset.dec+"P"):["naD","edDo","psD","rcDo"].map($).find(Boolean);const T=[d&&d.value,...(v?ps:[])].filter(Boolean);const ef=r?lerEsf(r.dataset.dec+"E"):$("naE")?lerEsf("naE"):$("edE")?lerEsf("edE"):$("rcD")?recDur():(S.cards[(document.querySelector("#veu [data-a=pessoasok]")||{dataset:{}}).dataset.id]||{}).esf;
+  const d=r?$(r.dataset.dec+"P"):["naD","edDo","psD","rcDo"].map($).find(Boolean);const T=[d&&d.value,...(v?ps:[])].filter(Boolean);const ef=r?lerEsf(r.dataset.dec+"E"):$("naE")?lerEsf("naE"):$("edE")?lerEsf("edE"):$("rcE")?recDur():(S.cards[(document.querySelector("#veu [data-a=pessoasok]")||{dataset:{}}).dataset.id]||{}).esf;
   m.querySelector(".modox").textContent=r?contaTxt(v,T,ef):!v||!ps.length?"":contaTxt(v,T,ef)})}
 const modogHtml=(attr,com,so,v0)=>{const v=(com||[]).length?(v0||"juntos"):"";const b=(k,t,s)=>'<button type="button" class="'+(v===k?"on":"")+'" aria-pressed="'+(v===k)+'" data-a="modo" data-v="'+k+'"><b>'+t+'</b><small>'+s+'</small></button>';
   return '<div class="modog" data-m="'+v+'"><div class="flab">Envolve mais pessoas?'+infoB(TX_GRUPO)+'</div><div class="modob">'+b("juntos","Ação conjunta","Todos fazem juntos, no mesmo horário.")+(so?'<button type="button" disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed"><b>Ação compartilhada</b><small>'+esc(typeof so==="string"?so:"Não disponível para esta ação.")+'</small></button>':b("cada","Ação compartilhada","Cada um faz no seu tempo."))+'</div><div class="modoq"'+(v?"":" hidden")+'><div class="dech"><span>Quem participa<span class="req">*</span></span></div>'+todosChk(attr,com||[],null)+'</div><p class="ct modox" aria-live="polite"></p></div>'};
@@ -2969,15 +2969,14 @@ function gRec(rid,pj,pre){pre=pre||{};const r=rid?S.rec[rid]:{t:pre.t||"",freq:"
    '<div class="flab">Quando é feita?</div><div class="chk" role="radiogroup" aria-label="Quando é feita"><label><input type="radio" name="rcQd" value="hora"'+(r.prazo?"":" checked")+'> Em horário marcado <small class="ct">(ex.: reunião toda segunda, 14h)</small></label><label><input type="radio" name="rcQd" value="prazo"'+(r.prazo?" checked":"")+'> Só com prazo: cada um escolhe quando fazer <small class="ct">(ex.: entregar o relatório até sexta)</small></label></div>'+
    '<p class="hint rcPz"'+(r.prazo?"":" hidden")+' style="margin:.3em 0 0">O dia da repetição é o <b>prazo</b>. A ação entra na sprint sem horário, e cada pessoa põe na própria agenda quando for fazer.</p>'+
    '<div class="row"><label class="f rcHr"'+(r.prazo?" hidden":"")+'>Começa às<select id="rcH">'+horaOpts(recIni(r))+'</select></label>'+
-   /* só com prazo: o mesmo seletor de esforço da ação comum; com horário: a duração do bloco */
-   '<div class="rcPz"'+(r.prazo?"":" hidden")+'>'+esfSel("rcE",r.prazo?r.dur:"")+'</div>'+
-   '<label class="f rcHr"'+(r.prazo?" hidden":"")+'><span>Duração</span><select id="rcD">'+opts((L=>L.some(x=>x[0]===+r.dur)?L:[...L,[+r.dur,fhr(r.dur)]])([.25,.5,.75,1,1.5,2,2.5,3,3.5,4].map(v=>[v,fhr(v)])),r.dur)+'</select></label></div><p class="hint rcHr"'+(r.prazo?" hidden":"")+' style="margin:0">Se nesse horário já houver compromisso, rito ou outra ação, ela fica nesse horário mesmo assim, com aviso de choque para quem faz. Nada muda de lugar sozinho.</p>'+
+   /* o mesmo seletor de esforço da ação comum nos dois casos; com horário marcado, o esforço é o tamanho do bloco na agenda */
+   '<div>'+esfSel("rcE",r.dur||"")+'</div></div><p class="hint rcHr"'+(r.prazo?" hidden":"")+' style="margin:0">Se nesse horário já houver compromisso, rito ou outra ação, ela fica nesse horário mesmo assim, com aviso de choque para quem faz. Nada muda de lugar sozinho.</p>'+
    '<p class="ct" id="rcErr" style="color:var(--no)"></p><div class="bts">'+(rid?'<button class="btn esq no" data-a="recdel" data-id="'+rid+'">Excluir</button>':'')+(rid&&r.ativo!==false?'<button class="btn" data-a="recfimconf" data-id="'+rid+'">Encerrar hoje</button>':'')+'<button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="recok" data-id="'+(rid||"")+'">Salvar</button></div>');modoGrupo()}
 const recLeH=()=>recSalva(+$("rcH").value);
 const recPrazo=()=>((document.querySelector('#veu [name=rcQd]:checked')||{}).value==="prazo");
 document.addEventListener("change",e=>{if(!e.target||e.target.name!=="rcQd")return;const pz=e.target.value==="prazo";document.querySelectorAll("#veu .rcHr").forEach(x=>{x.hidden=pz});document.querySelectorAll("#veu .rcPz").forEach(x=>{x.hidden=!pz})});
-/* esforço/duração da recorrente: com prazo vem do seletor de esforço; com horário, da duração */
-const recDur=()=>recPrazo()?(lerEsf("rcE")||0):+$("rcD").value;
+/* esforço da recorrente: sempre o seletor padrão (com horário marcado, é o tamanho do bloco) */
+const recDur=()=>lerEsf("rcE")||0;
 /* texto do horário: a de prazo não tem horário */
 const recQdTx=r=>r.prazo?"prazo no dia, sem horário marcado":recHora(r);
 function gMem(id){const m=id?S.pessoasX[id]:{daily:true,hdia:8};
@@ -3817,7 +3816,7 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
   case "recok":{if(faltaGente($("rcErr")))return;const t=$("rcT").value.trim(),dono=$("rcDo").value,com=grMarc().filter(p=>p!==dono),part=dono?[dono,...com]:[],modo=com.length&&cadaUm()?"cada":"juntos",prazo=recPrazo(),R=recLe();["pre","dow","oc","datasTxt"].forEach(k=>delete R[k]);
     const falta=!t?"o nome da atividade":!dono?"o responsável":!R.ini?"quando começa":R.freq==="sem"&&!R.dias.length?"os dias da semana":R.fim==="data"&&(!R.ate||R.ate<R.ini)?"a data de término (depois do início)":R.fim==="qtd"&&!(R.qtd>=1)?"quantas vezes":"";
     if(!falta&&prazo&&!confEsf($("rcE"),$("rcErr")))return;
-    if(!falta&&!prazo){const m=passaTurno(+$("rcH").value,recN({dur:+$("rcD").value}));if(m){$("rcErr").textContent=m;return}}
+    if(!falta&&!prazo){if(!recDur()){$("rcErr").textContent="Escolha o esforço: com horário marcado, ele é o tamanho do bloco na agenda.";return}const m=passaTurno(+$("rcH").value,recN({dur:recDur()}));if(m){$("rcErr").textContent=m;return}}
     if(falta){$("rcErr").textContent="Falta preencher "+falta+".";return}
     if(R.fim!=="data")R.ate=null;if(R.fim!=="qtd")R.qtd=null;
     const fr=lerFrente($("rcFr").value);const rid2=id||("rc-"+nid());const old={...((id&&S.rec[id])||{})};

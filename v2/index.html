@@ -2770,6 +2770,8 @@ function gBacklog(id,abreEt,atId){numerarPj(id);const P=pjObj(id);if(!P)return;c
   const ATS=!vt&&!A?(P.atendidos||[]):[];const todasPj=doPj(id);const todas=A?todasPj.filter(([,c])=>c.at===A.id):todasPj;
   const semAt=ATS.length?todas.filter(([,c])=>!c.at||!atDe(P,c.at)):todas;const catK=n=>Object.keys(CATS).find(k=>CATS[k]===n)||"";
   const recs=vt?Object.entries(S.rec).filter(([,r])=>r&&!r.apagado&&!r.pj):[];
+  /* 11/12: no backlog de projeto, as recorrentes dele ficam numa seção própria, mesmo sem vez nesta sprint */
+  const recsPj=!vt&&!A?Object.entries(S.rec).filter(([,r])=>r&&!r.apagado&&r.pj===id):[];
   const recLi=([rid,r])=>'<div class="li bki rec"><span class="bkn">↻</span><span class="bkc"><b class="bkt">'+esc(r.t)+'</b><small>'+[recTxt(r),recHora(r)+" · "+fhr(r.dur)+"",(r.part||[]).map(nome).join(", "),r.ativo===false?"encerrada":recFimTxt(r)].filter(Boolean).map(esc).join(" · ")+'</small></span><span class="bt"><span class="eapst rec">recorrente</span><button class="btn sm" data-a="recedit" data-id="'+rid+'" data-bk="'+id+'">Editar</button></span></div>';
   const st=c=>{const x=statusDe(c);return x==="afazer"?["back",""]:[x,x==="prog"?"programado "+dm(c.ini):STATX[x]]};
   const pOrd=(a,b)=>ordDe(a[1])-ordDe(b[1]);
@@ -2795,6 +2797,7 @@ function gBacklog(id,abreEt,atId){numerarPj(id);const P=pjObj(id);if(!P)return;c
        (cs.length?'<div class="lst">'+arvore(cs,i>=0?(i+1)+".":"").map(([x,cod,nv])=>li(x,cod,nv,n)).join("")+'</div>':(rs.length?'':'<p class="ct">Nenhuma ação ainda.</p>'))+
        (rs.length?'<div class="lst recl">'+rs.map(recLi).join("")+'</div>':'')+
        (pode&&i>=0?'<button class="btn sm" style="margin-top:.4em" data-a="novaacao" data-p="'+esc(vt?(MEU||""):(P.dono||MEU||""))+'" data-pj="'+(vt?"":id)+'" data-bkid="'+id+'"'+(vt?' data-tipo="'+catK(n)+'"':'')+' data-etp="'+esc(n)+'"'+(A?' data-at="'+A.id+'"':'')+' data-dest="back">+ ação '+(vt?"nesta categoria":"nesta etapa")+'</button>':'')+'</details>'}).join("")+atgHtml:'<p class="ct">Nada no backlog.</p>')+
+   (recsPj.length?'<details class="eap" open><summary><b>Recorrentes</b><span class="eapn">'+recsPj.length+'</span></summary><div class="lst recl">'+recsPj.map(recLi).join("")+'</div></details>':'')+
    '<div class="bts">'+(pode&&!vt?'<button class="btn esq" data-a="novaacao" data-p="'+esc(P.dono||MEU||"")+'" data-pj="'+id+'" data-bkid="'+id+'" data-dest="back"'+(A?' data-at="'+A.id+'"':'')+'>+ ação no backlog</button>':'')+(A?'<button class="btn" data-a="pjback" data-id="'+id+'">← Backlog do projeto</button>':'')+'<button class="btn" data-a="fechar">Fechar</button></div>','larga')}
 
 /* arrastar no backlog: solta antes/depois de outra ação da mesma etapa e pede confirmação */
@@ -2887,13 +2890,14 @@ const recHora=r=>slotHora(recIni(r));
 /* começo + duração passam do fim do turno: avisa, em vez de puxar o começo para trás sem dizer */
 const passaTurno=(s,n)=>s+n>NPT?"Não cabe: a agenda do dia vai até as "+fimHora(NPT)+". Comece mais cedo ou diminua a duração.":"";
 function recBlocos(r,d,part,sid,sp,id,t){const ini=recIni(r),n=recN(r);const s=noLugar(ocupBase(part,sid,sp,id),d,ini,n,(+r.dur||1)*60,t||r.t);return trechoK(d,s,Math.min(n,NPT))}
-function geraRec(sid,sp){sp=sp||S.sprints[sid];if(!sp)return 0;let n=0;const now=Date.now();
+/* novaRid: recorrente recém-criada. Ela também ganha as vezes que já passaram nesta sprint (desde o início dela), para registrar o que já foi feito */
+function geraRec(sid,sp,novaRid){sp=sp||S.sprints[sid];if(!sp)return 0;let n=0;const now=Date.now();
   /* compromisso já fechado: só a recorrente que estava nele continua contando como planejada */
   const fe=sid===S.cfg.sprint&&sp.fechado&&sp.compromisso,ja=new Set(fe?Object.keys(fe).map(i=>(S.cards[i]||{}).rec).filter(Boolean):[]);
   Object.entries(S.rec).forEach(([rid,r])=>{if(!r||r.ativo===false)return;
     /* 11/12: "prazo" = o dia da regra é o prazo; entra sem horário e a pessoa põe na agenda. "cada" = uma ação para cada pessoa (compartilhada) */
     const JR=janela(sp),part=r.part||[];if(!part.length)return;const cada=r.modo==="cada"&&part.length>1;
-    diasUteis(sp.ini,sp.fim).filter(d=>d>=HOJE&&caiEm(r,d)&&!folgaEq(d)&&(r.prazo||!posSlot(JR,d,recIni(r)))).forEach(d=>{
+    diasUteis(sp.ini,sp.fim).filter(d=>(d>=HOJE||(rid===novaRid&&d>=(r.ini||HOJE)))&&caiEm(r,d)&&!folgaEq(d)&&(r.prazo||!posSlot(JR,d,recIni(r)))).forEach(d=>{
       (cada?part.map(p=>[p]):[part]).forEach(ps=>{const cid="rec-"+rid+"-"+(cada?ps[0]+"-":"")+d;if(S.cards[cid]&&!(S.cards[cid].apagado&&S.cards[cid].foraDatas))return;
         const c={t:r.t,pj:r.pj||null,at:r.at||null,cat:r.cat||null,dono:ps[0],com:ps.slice(1),esf:+r.dur,estado:"prev",sprint:sid,plan:!fe||ja.has(rid),rec:rid,
           ...(r.prazo?{ini:null,fim:d,blocos:[]}:{ini:d,fim:null,blocos:recBlocos(r,d,ps,sid,sp,cid)}),...(cada?{gi:"rec-"+rid+"-"+d}:{gi:null}),partDia:null,
@@ -3838,7 +3842,9 @@ document.addEventListener("click",e=>{if(ARRASTOU){ARRASTOU=false;return}
     const cvId=!id&&REC_CONV;REC_CONV=null;let cvTx="";if(cvId&&S.cards[cvId]){const c0=S.cards[cvId];const fica=bl(c0).filter(k=>k.slice(0,10)<R.ini);
       if(fica.length){DB.set("cards",cvId,{blocos:fica,esf:fica.length/2,atualizado:Date.now()});logMov(cvId,c0,c0.estado,c0.estado,"virou ação recorrente ("+rid2+"); ficou só o que era antes de "+fDia(R.ini));cvTx=" A ação antiga ficou só com o que era antes de "+fDia(R.ini)+"."}
       else{DB.set("cards",cvId,{apagado:true,virouRec:rid2,atualizado:Date.now()});logMov(cvId,c0,c0.estado,c0.estado,"virou ação recorrente ("+rid2+")");cvTx=" A ação antiga foi substituída pelas vezes da repetição."}}
-    fechar();const n=S.cfg.sprint?geraRec(S.cfg.sprint):0;toast((n?n+" ocorrência(s) criadas nesta sprint":"Recorrente salva")+cvTx,cvTx?7000:0);if(AVLUG.length){VOLTA=null;mostraAvLug();return}if(VOLTA){const v=VOLTA;VOLTA=null;v()}return}
+    /* nova, ou que ainda não tem nenhuma vez nesta sprint: ganha também as vezes que já passaram */
+    const semVez=!Object.values(S.cards).some(x=>x&&x.rec===rid2&&x.sprint===S.cfg.sprint);
+    fechar();const n=S.cfg.sprint?geraRec(S.cfg.sprint,null,!id||semVez?rid2:null):0;const np=n?cardsSprint().filter(([,x])=>x.rec===rid2&&!x.apagado&&(x.ini||x.fim)<HOJE).length:0;toast((n?n+" ocorrência(s) criadas nesta sprint"+(np?" ("+np+" já passou: conclua com o tempo usado ou marque que não aconteceu)":""):"Recorrente salva. Nesta sprint não há vez dela: aparece no backlog do projeto")+cvTx,cvTx?7000:0);if(AVLUG.length){VOLTA=null;mostraAvLug();return}if(VOLTA){const v=VOLTA;VOLTA=null;v()}return}
   case "recfimconf":{const r=S.rec[id]||{};const n=cardsSprint().filter(([,x])=>x.rec===id&&x.ini>HOJE&&x.estado==="prev").length;const V=VOLTA;abrir('<h2>Encerrar a recorrente?</h2><p><b>'+esc(r.t||"")+'</b></p><p class="ct">Ela para de gerar ações a partir de hoje'+(n?' e '+n+(n>1?" ocorrências futuras desta sprint saem":" ocorrência futura desta sprint sai")+' da grade':'')+'. O que já foi feito continua no histórico.</p><div class="bts"><button class="btn" data-a="fechar">Voltar</button><button class="btn pri no" data-a="recfim" data-id="'+id+'">Encerrar hoje</button></div>');VOLTA=V;return}
   case "recfim":{DB.set("rec",id,{ate:HOJE,fim:"data",ativo:false});cardsSprint().filter(([,x])=>x.rec===id&&x.ini>HOJE&&x.estado==="prev").forEach(([cid])=>DB.set("cards",cid,{apagado:true}));fechar();toast("Recorrente encerrada");if(VOLTA){const v=VOLTA;VOLTA=null;v()}return}
   case "recdel":{const r=S.rec[id];if(!r)return;const oc=Object.values(S.cards).filter(x=>x&&!x.apagado&&x.rec===id);const feitas=oc.filter(x=>x.estado==="conc").length;
